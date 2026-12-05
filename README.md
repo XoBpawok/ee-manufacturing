@@ -1,7 +1,7 @@
 # EVE Echoes Manufacturing Calculator
 
 Калькулятор ресурсів, вартості та часу для виробництва предметів у EVE Echoes.
-Дані тягнуться наживо з [echoes.mobi API](https://echoes.mobi/api).
+Дані тягнуться наживо зі статичного датасету [echoes.mobi](https://echoes.mobi/docs) (`/data/*.json`), зі снапшотом у збірці як запасним варіантом.
 
 ## Можливості
 

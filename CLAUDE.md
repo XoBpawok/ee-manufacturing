@@ -7,94 +7,72 @@
 
 - Vite + React + TypeScript
 - Ant Design (UI)
-- Дані з echoes.mobi через серверний снапшот (CI), кеш у `localStorage`
+- Дані з echoes.mobi `/data/*.json` наживо, снапшот у CI як запасний варіант
 
-## Джерело даних: echoes.mobi API
+## Джерело даних: echoes.mobi static dataset
 
-API Platform (Symfony/Hydra). За замовчуванням віддає `text/csv`; для JSON слати заголовок `Accept: application/json`.
-**Важливо:** запити вимагають браузерний `User-Agent` — без нього Cloudflare віддає `403`.
+Старий API (`/api/v2/*`) **вимкнено 2026-10-28**. Тепер дані беруться зі статичних файлів
+`https://echoes.mobi/data/*.json` (список і sha256 — `/data/version.json`; новий REST — `/api/v1`, документація
+`https://echoes.mobi/docs`). CORS відкритий (`*`), браузерний `User-Agent` бажаний.
 
-**CORS вимкнено (станом на 2026-06):** echoes.mobi через Cloudflare **більше не віддає**
-`Access-Control-Allow-Origin`, тож браузерний SPA на github.io **не може** тягнути API напряму
-(сервер відповідає `200`, але браузер блокує читання відповіді). Тому застосунок **не** фетчить API
-в рантаймі.
+### Завантаження: наживо + снапшот як запасний варіант
 
-### Снапшот даних (обхід CORS)
+`src/api/client.ts` вантажить 6 файлів **наживо** з echoes.mobi (`cache: "no-cache"` — дешева ревалідація, ~700 KB gzip,
+~0.4 с). Якщо хоч один не вантажиться — бере **увесь** набір із same-origin снапшота `public/data/`
+(ніколи не змішує джерела). `localStorage`-кешу даних немає (7 MB не влазять у квоту); старий ключ
+`ec-manufacturing:gamedata:v3` видаляється при завантаженні.
 
-`scripts/fetch-data.mjs` (Node, без CORS) тягне 4 ендпоінти з браузерним `User-Agent` і зберігає сирі
-JSON-масиви у `public/data/*.json`. Vite копіює `public/` у `dist/`, тож SPA вантажить ці файли
-**same-origin** (`src/api/client.ts` → `${import.meta.env.BASE_URL}data/<file>.json`).
+- Снапшот: `scripts/fetch-data.mjs` (Node) качає ті самі 6 файлів і перевіряє обовʼязковий ключ кожного
+  (інакше exit 1 — CI падає, а не деплоїть порожнє). CI запускає його перед `npm run build` і по cron кожні 6 год.
+- Локально: `npm run dev` → `fetch-data.mjs --if-missing`; `npm run fetch-data` — примусово свіже.
+- `public/data/` у `.gitignore`.
+- Перетворення сирих файлів у доменні типи — чиста функція `normalizeGameData` (`src/api/normalize.ts`, з тестами).
 
-- **CI:** `.github/workflows/deploy.yml` запускає `node scripts/fetch-data.mjs` перед `npm run build`,
-  плюс `schedule` cron «кожні 6 годин» оновлює снапшот цін/рецептів і передеплоює Pages.
-- **Локально:** `npm run dev` запускає `fetch-data.mjs --if-missing` (тягне лише якщо файлів ще нема);
-  `npm run fetch-data` — примусово свіже.
-- `public/data/` у `.gitignore` (генерується, не комітиться).
+### Файли
 
-Entrypoint: `https://echoes.mobi/api` (`Accept: application/json` дає мапу ресурс → URL).
+| Файл | Що беремо |
+|---|---|
+| `blueprints.json` | `blueprints[]`: `blueprint_type_id`, `product_type_id`, `category_id`, `group_id`, `output_num`, `base_money`, `base_time`, `material_amend_att`, `groups[{key, materials[{type_id, icon_id, base_qty}]}]` (1909) |
+| `re-recipes.json` | `recipes[]`: `product_type_id`, `relic_type_id`×`relic_num`, `modules`/`components`/`datacores` (`{type_id,num}`), `pass_rate`, `output_num`, `base_money`, `base_time` (1443) |
+| `prices.json` | `prices{id: {avg, avg_no_outliers}}`, `fetched_at` |
+| `skills.json` | `material_floor` (75), `by_material_attr{attr: {material_base (150), skills[{skill_id, tier, material_reduction_per_level, time_fraction_per_level}]}}` |
+| `names.en.json` | `items` (назви предметів **і скілів**), `categories`, `groups`, `species` (назви груп матеріалів: Components, Mineral…) |
+| `items.json` | `{id: {icon_id}}` |
 
-### Ключові ендпоінти
-
-| Ресурс | URL | Що віддає |
-|---|---|---|
-| Items | `/api/items` | Предмети (ПАГІНОВАНО 500/стор, `?page=N`): `id`, `name`, `category_name`, `group_name`, `weekly_average_price`, `icon_url` |
-| Item categories | `/api/item_categories` | 38 категорій, кожна з `group_names` |
-| Blueprints (рецепти) | `/api/v2/item_blueprints` | ≈1528 рецептів одним запитом (пагінація `?page` ігнорується — віддає все) |
-| Prices | `/api/v2/item_prices` | 6151 предмет: `id`, `name`, `estimated_price`, `icon_id`, `category_name`, `group_name` |
-| Reverse engineering | `/api/v2/item_reverse_engineering` | 1347 рецептів: та сама структура, що й блюпрінти, **плюс** `pass_rate` (ймовірність успіху) |
-| Industry skills | `/api/v2/industry_skills` | 66 скілів: `name`, `efficiency`, `time` |
-| Invention skills | `/api/v2/invention_skills` | Скіли реверсу: `name`, `rate` (бонус до pass_rate), `time` — поки НЕ використовуємо |
-| Weekly avg (історія) | `/api/item_weekly_average_prices` | Часовий ряд цін по тижнях (`week`, `year`, `price`) — НЕ використовуємо для калькулятора |
-
-Снапшот охоплює 4 ендпоінти: `item_blueprints`, `item_reverse_engineering`, `item_prices`, `industry_skills`.
+Маппінг у `Recipe`: `itemId = product_type_id`, `blueprintId = blueprint_type_id` (для реверсу 0), кількості — **база без
+скілів**; `skills` — англійські назви скілів з `by_material_attr[material_amend_att]` (немає атрибута → `[]`, база 150);
+тип матеріалу — `species[group.key]`. Реверс: матеріали = реліква (`type "Relic"`) + modules + components + datacores (`"Datacore"`).
 
 ### Два джерела рецептів (не перетинаються)
 
-Предмет може вироблятися (`item_blueprints`) **або** реверс-інжинірингом (`item_reverse_engineering`), але **ніколи обома** — множини `item_id` не перетинаються (перевірено: 0 спільних). Тому в коді вони злиті в одну мапу `recipeByItemId` з полем `kind: 'manufacture' | 'reverse'`.
+Предмет виробляється (`blueprints.json`) **або** реверсом (`re-recipes.json`), ніколи обома (0 спільних `product_type_id`).
+В коді — одна мапа `recipeByItemId` з `kind: 'manufacture' | 'reverse'`.
 
-Реверс має `pass_rate` (напр. 0.25) — ймовірність успіху. Очікувана кількість спроб на один успіх = `1 / pass_rate`, тому матеріали, вартість job і час множаться на `attempts = runs / pass_rate`. Скіли реверсу (invention) поки моделюються як фіксований pass_rate з рецепту (припущення).
+Реверс має `pass_rate` (напр. 0.4) — ймовірність успіху. Очікувана кількість спроб = `runs / pass_rate`; матеріали,
+вартість job і час множаться на `attempts`. Скіли реверсу поки не моделюються (фіксований pass_rate).
 
 ### Іконки
 
-`item_prices` містить `icon_id` для всіх 6151 предметів (для матеріалів `icon_id == id`). URL: `https://echoes.mobi/public/icons/{icon_id}.png`. Будуємо мапу `iconByItemId`.
-
-### Структура блюпрінта (`/api/v2/item_blueprints`)
-
-```jsonc
-{
-  "id": "60701000201",
-  "name": "Naglfar",
-  "category_name": "Ship",
-  "group_name": "Dreadnoughts",
-  "output_number": "1",          // скільки штук виходить за один job
-  "skill_level": "10",           // рівень рецепту (не плутати зі скілами гравця)
-  "manufacture_cost": "2500000000",   // вартість job (ISK)
-  "manufacture_time": "2400000",      // час job (секунди)
-  "decryptor_amount": "35",
-  "iconId": "10701000411",
-  "item_id": "10701000201",      // = id предмета, який виробляється
-  "skills": "Dreadnought Manufacture,Advanced Dreadnought Manufacture,...", // релевантні індустрі-скіли
-  "materials": [
-    { "id": 27011000000, "name": "Capital Ship Maintenance Bay", "type": "Capital Construction Components", "quantity": 5 },
-    ...
-  ]
-}
-```
+`https://echoes.mobi/api/icons/{icon_id}.webp`. `iconByItemId`: спершу `items.json`, далі `icon_id` з рецептів/матеріалів.
 
 ### Рекурсивне дерево крафту
 
-Матеріали блюпрінта можуть самі бути craftable-предметами (мати власний блюпрінт за своїм `item_id`).
-Naglfar → 13 «Capital Construction Components» → кожен компонент має блюпрінт із мінералів (Tritanium, Pyerite…) та планетарних матеріалів.
-Лист дерева — сирі матеріали без блюпрінта (мінерали, планетарка).
+Матеріали блюпрінта можуть самі бути craftable (мати власний рецепт за своїм id).
+Naglfar → 13 Capital Ship Components → кожен компонент — з мінералів і планетарки. Лист — сирі матеріали без рецепта.
+Список craftable-предметів для селектора виводиться з рецептів.
 
-Звʼязок: `blueprint.item_id` дорівнює `item.id`. Мапа `blueprintByItemId` дозволяє визначити, чи матеріал craftable.
+### Ринок (ордербук) — для наступної фічі
 
-**Важливо:** `/api/items` пагінований (500/стор), і навіть Naglfar/Tritanium не на першій сторінці. Тому застосунок **не** залежить від `/api/items`: список craftable-предметів для селектора виводиться з блюпрінтів (кожен блюпрінт має `name`/`category_name`/`group_name`), а назви й типи матеріалів беруться з масиву `materials` батьківського блюпрінта. Завантажуються лише 3 ендпоінти: blueprints, prices, industry_skills.
+`GET https://echoes.mobi/api/market/orderbook/{type_id}/sellers?page=N` — недокументований, наживо з гри, CORS `*`,
+є rate limit (`429`). Ордери відсортовані за ціною, сторінками по ~10–16, `has_more`. Поля ордера: `price`,
+`vol_remaining`, `station_id`, `region_id`, `npc` (NPC-ордери — фіксована ціна, ~необмежений обсяг), `bid` (0 = продаж).
+`summary` — **старіший знімок** (не збігається з живими ордерами). `source:"stored", reason:"refused"` + порожні
+`orders` = даних немає. Назви станцій — `/data/stations.en.json`.
 
 ## Ціни
 
-`estimated_price` (з `/api/v2/item_prices`) **збігається** з `weekly_average_price` предмета там, де обидва присутні (перевірено: 81/81 на сторінці).
-`estimated_price` — повніший (6151 предмет), тому це **єдине джерело ціни** в калькуляторі.
+Ринкова ціна = `avg_no_outliers ?? avg` з `prices.json` (лише > 0; те саме правило, що й на echoes.mobi) — середньотижнева.
+Базові ціни гри (`base-prices.json`) не використовуються. Немає ціни → `priceKnown: false`, внесок 0.
 Користувач може вручну перевизначити ціну будь-якого матеріалу. Override'и зберігаються
 **виключно в Supabase** (таблиця `prices`) — спільне джерело правди для калькулятора й сторінки
 рейтингу; локального кешу (`localStorage`) більше немає (без налаштованого Supabase оверрайдів немає).
@@ -141,27 +119,27 @@ Manufacture-job споживає блюпрінт (один на спробу, �
 набір **вимкнених** категорій під ключем `ec-manufacturing:ratingDisabledCategories:v1` (порожньо = усі
 ввімкнені; нові категорії з оновлених даних з'являються ввімкненими).
 
-## Скіли індустрії
+## Скіли індустрії (формула гри, звірено з echoes.mobi `/api/v1/blueprints/{id}/estimate`)
 
-Кожен скіл має `efficiency` (зниження кількості матеріалів, % по рівнях 1-5) та `time` (зниження часу job, множник по рівнях 1-5).
+Кількості, час і вартість job у даних — **база без скілів**.
 
-Приклад (`efficiency` / `time`):
+- **Material amend %** = `max(material_floor 75, material_base 150 − Σ material_reduction(level))` (сума очок скілів рецепта).
+  Без скілів 150%, Naglfar на макс. скілах 95%.
+- **Кількість на один прогін** = `ceil(base_qty × amend/100)`; job з N прогонів = N × це (**округлення на прогін**,
+  як у грі — рішення користувача 2026-12-05). `ceilClean` ігнорує float-шум (100×1.09).
+- **Час** = `ceil(base_time × Π(1 + time_fraction(level)))` — множення, не сума. Naglfar на макс: 2 400 000 → 895 796 с.
+- Вартість job = `base_money` (жоден рецепт не має money-скілів).
+- Ручне поле «Ефективність матеріалів» = amend % гри (75–150), перекриває скіли лише для кількості.
+- Передумови тирів (Advanced ≥4 базового, Expert = 5 Advanced) — за англійськими назвами; рівні зберігаються за назвами.
+- Знижка `capComponentCostReduction` діє на рецепти з `groupId === 1200050` (Capital Ship Components).
+
+Приклад (Naglfar, `material_reduction` / `time_fraction`):
 ```
 Dreadnought Manufacture           4,8,12,16,20    0,-0.05,-0.1,-0.15,-0.2
 Advanced Dreadnought Manufacture  3,6,9,12,15     0,-0.05,-0.1,-0.15,-0.2
 Expert Dreadnought Manufacture    1,2,3,4,5       0,-0.05,-0.1,-0.15,-0.2
-Capital Ship Manufacture          1,2,3,4,5       0,0,-0.03,-0.06,-0.1
-Capital Ship Component Manufacture 6,12,18,24,30  -0.05,-0.1,-0.15,-0.2,-0.25
+Capital Ship Manufacture (×3 тири) 1,2,3,4,5      0,0,-0.03,-0.06,-0.1
 ```
-
-**Кількості в блюпрінті задані для МАКСИМАЛЬНИХ скілів (рівень 5) — найефективніший набір.**
-Тому:
-- база без скілів: `qty_base = qty_bp / (1 − Σeff_max/100)`
-- при обраних рівнях: `qty(levels) = qty_bp × (1 − Σeff(levels)/100) / (1 − Σeff_max/100)`, округлення вгору
-- зниження рівня скіла **збільшує** кількість матеріалів
-- комбінування скілів **адитивне** (сума %) — припущення, винесене в окрему чисту функцію з тестами
-
-`blueprint.skills` перелічує, які саме скіли впливають на цей рецепт.
 
 ## Поза скоупом (наразі)
 
@@ -171,5 +149,7 @@ Invention, reverse engineering, killmails, планетарка як окрем�
 
 ```bash
 UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-curl -s -A "$UA" -H "Accept: application/json" "https://echoes.mobi/api/v2/item_blueprints"
+curl -s -A "$UA" "https://echoes.mobi/data/version.json"
+curl -s -A "$UA" "https://echoes.mobi/api/v1/blueprints/60701000201/estimate?skills=49510000032:5,49510000033:5"
+curl -s -A "$UA" "https://echoes.mobi/api/market/orderbook/27011000000/sellers?page=0"
 ```
