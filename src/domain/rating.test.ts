@@ -129,14 +129,39 @@ describe("rankCraftProfits", () => {
     expect(row.craftCost).toBe(400);
   });
 
-  it("невідома ціна блюпрінта = 0, предмет лишається в рейтингу", () => {
+  it("блюпрінт без ринкової ціни, але з рецептом — береться вартість його крафту", () => {
     const widget = mk({
       itemId: 1, blueprintId: 901, manufactureCost: 1000,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
-    const data = gameData([widget], [[1, 5000], [2, 100]]); // 901 has no price
+    const bp = mk({
+      itemId: 901, kind: "reverse", manufactureCost: 200, passRate: 0.5,
+      materials: [{ id: 7, name: "Datacore", type: "Datacore", quantity: 2 }],
+    });
+    const data = gameData([widget, bp], [[1, 5000], [2, 100], [7, 50]]); // 901 has no price
+    const row = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels }).find((r) => r.itemId === 1)!;
+    // blueprint craft = (200 + 50×2)/0.5 = 600 → widget = 1000 + 600 + 100×2 = 1800
+    expect(row.craftCost).toBe(1800);
+    expect(row.craftCostMarket).toBe(1800);
+  });
+
+  it("блюпрінт без ціни й без рецепта — вартість невідома, предмет випадає з рейтингу", () => {
+    const widget = mk({
+      itemId: 1, blueprintId: 901, manufactureCost: 1000,
+      materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
+    });
+    const data = gameData([widget], [[1, 5000], [2, 100]]); // 901: no price, no recipe
+    expect(rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels })).toEqual([]);
+  });
+
+  it("рецепт без блюпрінта (blueprintId 0) не вимагає ціни блюпрінта", () => {
+    const widget = mk({
+      itemId: 1, manufactureCost: 1000,
+      materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
+    });
+    const data = gameData([widget], [[1, 5000], [2, 100]]);
     const [row] = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels });
-    expect(row.craftCost).toBe(1200); // blueprint = 0
+    expect(row.craftCost).toBe(1200);
   });
 
   it("override ціни блюпрінта застосовується; craftCostMarket лишається ринковим", () => {

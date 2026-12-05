@@ -90,10 +90,24 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
     }
     inProgress.delete(itemId);
     // Reverse does not consume blueprints (it produces them), so for kind === "reverse"
-    // we do not charge the cost of its own blueprint.
-    const blueprintCost = recipe.kind === "reverse" ? 0 : buyPrice(recipe.blueprintId) ?? 0;
-    const blueprintCostMarket =
-      recipe.kind === "reverse" ? 0 : marketPrice(recipe.blueprintId) ?? 0;
+    // we do not charge the cost of its own blueprint. A manufacture blueprint is bought at
+    // its price; with no price it is priced at its own craft cost (reverse recipe); with
+    // neither, the cost is unknown and the item drops out of the rating.
+    let blueprintCost = 0;
+    let blueprintCostMarket = 0;
+    if (recipe.kind === "manufacture" && recipe.blueprintId !== 0) {
+      const bpId = recipe.blueprintId;
+      const bpPrice = buyPrice(bpId);
+      const bpMarket = marketPrice(bpId);
+      const bpCraft =
+        (bpPrice == null || bpMarket == null) && data.recipeByItemId.has(bpId) ? unit(bpId) : null;
+      if (bpPrice != null) blueprintCost = bpPrice;
+      else if (bpCraft) {
+        blueprintCost = bpCraft.cost;
+        if (!bpCraft.known) known = false;
+      } else known = false;
+      blueprintCostMarket = bpMarket ?? bpCraft?.costMarket ?? blueprintCost;
+    }
     const denom = recipe.outputNumber * recipe.passRate;
     const cost = (recipe.manufactureCost + blueprintCost + materialsCost) / denom;
     const costMarket = (recipe.manufactureCost + blueprintCostMarket + materialsCostMarket) / denom;
