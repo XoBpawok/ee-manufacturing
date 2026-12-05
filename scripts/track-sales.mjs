@@ -84,5 +84,7 @@ async function main() {
 
 main().catch((err) => {
   console.error("track-sales: error —", err.message);
+  // In CI the step may fail without failing the run: surface it on the run page.
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=Track sales::${err.message}`);
   process.exit(1);
 });
