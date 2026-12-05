@@ -1,9 +1,9 @@
 import type { GameData, Recipe, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
-import { effectiveTime, materialFactor, sortSkillsByTier, type SkillLevels } from "./skills";
+import { effectiveQuantity, effectiveTime, sortSkillsByTier, type SkillLevels } from "./skills";
 
-/** Material type for capital components (value from echoes.mobi blueprints). */
-export const CAPITAL_COMPONENT_TYPE = "Capital Construction Components";
+/** echoes.mobi group_id of "Capital Ship Components" (the cap-component job discount applies to them). */
+export const CAPITAL_COMPONENTS_GROUP_ID = 1200050;
 
 export type NodeMode = "build" | "buy";
 
@@ -78,13 +78,12 @@ function buildNode(
     const attempts = r.kind === "reverse" ? runs / r.passRate : runs;
     const nextVisited = new Set(visited).add(itemId);
     const children = r.materials.map((m, idx) => {
-      // Manufacture: efficiency skills reduce quantity, rounded once over the whole
-      // job (runs × baseQuantity × factor), not per run — matches EVE's "per job"
-      // rounding, where batching several runs together can save fractional units.
+      // Manufacture: skills scale the untrained base quantity; the game rounds per
+      // run (ceil per run × runs), matching echoes.mobi /estimate.
       // Reverse: materials are consumed per attempt → × attempts.
       const childQty =
         r.kind === "manufacture"
-          ? Math.ceil(m.quantity * materialFactor(r, levels, data.skillByName, materialEfficiency) * runs)
+          ? effectiveQuantity(m.quantity, r, levels, data.skillByName, materialEfficiency) * runs
           : Math.ceil(m.quantity * attempts);
       const childCraftable = data.recipeByItemId.has(m.id);
       const childMode: NodeMode = buildSet.has(m.id) && childCraftable ? "build" : "buy";
@@ -121,7 +120,7 @@ function buildNode(
     }
 
     const pct = Math.min(100, Math.max(0, capComponentCostReduction));
-    const costFactor = type === CAPITAL_COMPONENT_TYPE ? 1 - pct / 100 : 1;
+    const costFactor = r.groupId === CAPITAL_COMPONENTS_GROUP_ID ? 1 - pct / 100 : 1;
     const jobCost = r.manufactureCost * attempts * costFactor;
     const jobTime = effectiveTime(r, levels, data.skillByName) * attempts;
     const childrenTotal = children.reduce((sum, c) => sum + c.nodeTotal, 0);

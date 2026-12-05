@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameData, Recipe, Skill } from "../api/types";
-import { buildTree, summarizeTree, fullBuildSet, CAPITAL_COMPONENT_TYPE, type TreeParams } from "./tree";
+import { buildTree, summarizeTree, fullBuildSet, CAPITAL_COMPONENTS_GROUP_ID, type TreeParams } from "./tree";
 
 // Tree: Ship(1) ← 2× Component(2) ← 10× Mineral(3, not craftable)
 export function makeData(): GameData {
@@ -95,60 +95,47 @@ describe("buildTree + summarizeTree", () => {
   });
 });
 
-describe("округлення кількості матеріалів по job, не по прогону", () => {
-  // 3 ships ← 1× Part(2). Скіл S дає effMax=60% (макс. рівень), на рівні 0 — 0%,
-  // тож factor = 1/(1-0.6) = 2.5. Наївне округлення per-run: ceil(1×2.5)=3 ×3 runs
-  // = 9. Правильне (per job, як у EVE Online): ceil(3×1×2.5) = ceil(7.5) = 8 —
-  // економія завдяки батчингу кількох прогонів в один job.
-  function makeBatchData(): GameData {
-    const skillByName = new Map<string, Skill>([
-      ["S", { name: "S", efficiency: [60, 60, 60, 60, 60], time: [0, 0, 0, 0, 0] }],
-    ]);
+describe("округлення кількості матеріалів по прогону (як у грі)", () => {
+  // Ship(1) ← 5× Part(2) per run. Amend 131% (ручне ME): ceil(5×1.31)=7 на прогін,
+  // 3 прогони = 21 (а не ceil(3×5×1.31)=20) — так рахує echoes.mobi /estimate.
+  it("manufacture rounds materials per run", () => {
     const shipBp: Recipe = {
-      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
-      outputNumber: 1, manufactureCost: 0, manufactureTime: 0, passRate: 1, skills: ["S"],
-      materials: [{ id: 2, name: "Part", type: "Part", quantity: 1 }],
+      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 150, materialFloor: 75, kind: "manufacture",
+      outputNumber: 1, manufactureCost: 0, manufactureTime: 0, passRate: 1, skills: [],
+      materials: [{ id: 2, name: "Part", type: "Part", quantity: 5 }],
     };
-    return {
-      craftables: [],
-      recipeByItemId: new Map([[1, shipBp]]),
-      priceByItemId: new Map([[2, 1]]),
-      iconByItemId: new Map(),
-      skillByName,
-      fetchedAt: 0,
-    };
-  }
-
-  it("3 прогони з рівнем 0 економлять матеріал порівняно з округленням на кожен окремо", () => {
     const params: TreeParams = {
-      data: makeBatchData(),
+      data: {
+        craftables: [], recipeByItemId: new Map([[1, shipBp]]), priceByItemId: new Map([[2, 1]]),
+        iconByItemId: new Map(), skillByName: new Map(), fetchedAt: 0,
+      },
       rootItemId: 1,
       desiredQty: 3,
-      levels: new Map([["S", 0]]),
-      materialEfficiency: null,
+      levels: new Map(),
+      materialEfficiency: 131,
       buildSet: new Set(),
       priceOverrides: new Map(),
       capComponentCostReduction: 0,
     };
     const tree = buildTree(params);
     expect(tree.runs).toBe(3);
-    expect(tree.children[0].quantity).toBe(8); // not 9 (naive per-run ceil)
+    expect(tree.children[0].quantity).toBe(21);
   });
 });
 
 describe("capComponentCostReduction", () => {
-  // Ship(1) ← 2× CapComp(2, type=Capital Construction Components) ← 10× Mineral(3)
-  function makeCapData(): GameData {
+  // Ship(1) ← 2× CapComp(2, recipe groupId = Capital Ship Components) ← 10× Mineral(3)
+  function makeCapData(compGroupId = CAPITAL_COMPONENTS_GROUP_ID): GameData {
     const skillByName = new Map<string, Skill>([
       ["S", { name: "S", efficiency: [0, 0, 0, 0, 0], time: [0, 0, 0, 0, 0] }],
     ]);
     const shipBp: Recipe = {
       itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: ["S"],
-      materials: [{ id: 2, name: "CapComp", type: CAPITAL_COMPONENT_TYPE, quantity: 2 }],
+      materials: [{ id: 2, name: "CapComp", type: "Components", quantity: 2 }],
     };
     const compBp: Recipe = {
-      itemId: 2, blueprintId: 9002, name: "CapComp", categoryName: "Material", groupName: "Components", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
+      itemId: 2, blueprintId: 9002, name: "CapComp", categoryName: "Material", groupName: "Components", groupId: compGroupId, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 50, manufactureTime: 10, passRate: 1, skills: ["S"],
       materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
     };
@@ -162,9 +149,9 @@ describe("capComponentCostReduction", () => {
     };
   }
 
-  function capParams(reduction: number): TreeParams {
+  function capParams(reduction: number, compGroupId = CAPITAL_COMPONENTS_GROUP_ID): TreeParams {
     return {
-      data: makeCapData(),
+      data: makeCapData(compGroupId),
       rootItemId: 1,
       desiredQty: 1,
       levels: new Map(),
@@ -178,12 +165,16 @@ describe("capComponentCostReduction", () => {
   it("знижка 20% зменшує jobCost capital-компонента, не чіпаючи root", () => {
     const tree = buildTree(capParams(20));
     const comp = tree.children[0];
-    expect(comp.type).toBe(CAPITAL_COMPONENT_TYPE);
     expect(comp.jobCost).toBe(50 * 2 * 0.8); // 80 (was 100)
     expect(tree.jobCost).toBe(1000); // root (type=Ship) without discount
 
     const sum = summarizeTree(tree, capParams(20));
     expect(sum.totalJobCost).toBe(1000 + 80);
+  });
+
+  it("capital component discount applies by recipe groupId", () => {
+    expect(buildTree(capParams(10)).children[0].jobCost).toBe(50 * 2 * 0.9);
+    expect(buildTree(capParams(10, 1)).children[0].jobCost).toBe(50 * 2);
   });
 
   it("знижка 0% лишає jobCost без змін", () => {
