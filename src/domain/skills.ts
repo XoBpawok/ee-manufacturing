@@ -5,8 +5,8 @@ export const MAX_SKILL_LEVEL = 5;
 export type SkillLevels = Map<string, number>; // skill name → level 0..5
 
 /**
- * Total material-quantity reduction (%) for a set of skills at the given levels.
- * Additive model: the % of each skill is summed. Level 0 → no contribution.
+ * Total material-amend reduction (points) for a set of skills at the given levels.
+ * The points of each skill are summed. Level 0 → no contribution.
  */
 export function combineEfficiency(
   skillNames: string[],
@@ -44,10 +44,6 @@ export function combineTimeMultiplier(
     if (typeof factor === "number") multiplier *= 1 + factor;
   }
   return multiplier;
-}
-
-function maxLevels(skillNames: string[]): SkillLevels {
-  return new Map(skillNames.map((n) => [n, MAX_SKILL_LEVEL]));
 }
 
 /**
@@ -111,11 +107,22 @@ export function isSkillUnlocked(name: string, levels: SkillLevels): boolean {
 }
 
 /**
- * Continuous scaling factor for material quantity.
- *
- * If a manual override `meOverride` is given (%, where 100 = blueprint base),
- * skills no longer affect materials: factor = meOverride/100.
- * Otherwise the skill-dependent `skillEfficiencyFactor` is used.
+ * In-game material amend % (as echoes.mobi /estimate reports it):
+ *   max(floor, materialBase − Σ reduction points of the recipe's skills)
+ * Untrained = materialBase (150); e.g. Naglfar at max skills = 95.
+ */
+export function materialAmend(
+  recipe: Recipe,
+  levels: SkillLevels,
+  skillByName: Map<string, Skill>,
+): number {
+  const reduction = combineEfficiency(recipe.skills, levels, skillByName);
+  return Math.max(recipe.materialFloor, recipe.materialBase - reduction);
+}
+
+/**
+ * Continuous scaling factor applied to a material's untrained base quantity.
+ * `meOverride` (in-game amend %, 75–150) replaces the skill-based amend.
  */
 export function materialFactor(
   recipe: Recipe,
@@ -123,19 +130,17 @@ export function materialFactor(
   skillByName: Map<string, Skill>,
   meOverride: number | null,
 ): number {
-  if (meOverride != null) return meOverride / 100;
-  return skillEfficiencyFactor(recipe, levels, skillByName);
+  return (meOverride ?? materialAmend(recipe, levels, skillByName)) / 100;
+}
+
+/** ceil that ignores floating-point noise (100 × 1.09 = 109.00000000000001 → 109). */
+function ceilClean(x: number): number {
+  return Math.ceil(x - 1e-9);
 }
 
 /**
- * Effective material quantity accounting for skill levels.
- *
- * Blueprint quantities are given for MAX skills, so we scale relative to the
- * maximum:
- *   qty(levels) = ceil( qtyBp × (1 − effCur/100) / (1 − effMax/100) )
- * At level 5 of every skill it returns exactly qtyBp.
- *
- * `meOverride` (%, optional) overrides skills: blueprint base = 100%.
+ * Material quantity for ONE run: ceil(baseQty × amend/100). The game rounds per
+ * run, so a job of N runs needs N × this value.
  */
 export function effectiveQuantity(
   baseQuantity: number,
@@ -144,36 +149,14 @@ export function effectiveQuantity(
   skillByName: Map<string, Skill>,
   meOverride: number | null = null,
 ): number {
-  return Math.ceil(baseQuantity * materialFactor(recipe, levels, skillByName, meOverride));
+  return ceilClean(baseQuantity * materialFactor(recipe, levels, skillByName, meOverride));
 }
 
-/**
- * Continuous quantity scaling factor (without rounding).
- * Needed by the optimizer to compare costs. At max level = 1.
- */
-export function skillEfficiencyFactor(
-  recipe: Recipe,
-  levels: SkillLevels,
-  skillByName: Map<string, Skill>,
-): number {
-  const effCur = combineEfficiency(recipe.skills, levels, skillByName);
-  const effMax = combineEfficiency(recipe.skills, maxLevels(recipe.skills), skillByName);
-  const denom = 1 - effMax / 100;
-  if (denom <= 0) return 1; // guard against division by ~0
-  return (1 - effCur / 100) / denom;
-}
-
-/**
- * Effective job time (seconds) accounting for skill levels.
- * Blueprint time is for max skills, so we scale it the same way.
- */
+/** Job time (seconds) for one run: ceil(untrained base time × Π(1 + time factor)). */
 export function effectiveTime(
   recipe: Recipe,
   levels: SkillLevels,
   skillByName: Map<string, Skill>,
 ): number {
-  const cur = combineTimeMultiplier(recipe.skills, levels, skillByName);
-  const max = combineTimeMultiplier(recipe.skills, maxLevels(recipe.skills), skillByName);
-  if (max <= 0) return recipe.manufactureTime;
-  return recipe.manufactureTime * (cur / max);
+  return ceilClean(recipe.manufactureTime * combineTimeMultiplier(recipe.skills, levels, skillByName));
 }

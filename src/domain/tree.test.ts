@@ -8,12 +8,12 @@ export function makeData(): GameData {
     ["S", { name: "S", efficiency: [0, 0, 0, 0, 0], time: [0, 0, 0, 0, 0] }],
   ]);
   const shipBp: Recipe = {
-    itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", kind: "manufacture",
+    itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
     outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: ["S"],
     materials: [{ id: 2, name: "Component", type: "Component", quantity: 2 }],
   };
   const compBp: Recipe = {
-    itemId: 2, blueprintId: 9002, name: "Component", categoryName: "Component", groupName: "Cap", kind: "manufacture",
+    itemId: 2, blueprintId: 9002, name: "Component", categoryName: "Component", groupName: "Cap", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
     outputNumber: 1, manufactureCost: 50, manufactureTime: 10, passRate: 1, skills: ["S"],
     materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
   };
@@ -105,7 +105,7 @@ describe("округлення кількості матеріалів по job,
       ["S", { name: "S", efficiency: [60, 60, 60, 60, 60], time: [0, 0, 0, 0, 0] }],
     ]);
     const shipBp: Recipe = {
-      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", kind: "manufacture",
+      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 0, manufactureTime: 0, passRate: 1, skills: ["S"],
       materials: [{ id: 2, name: "Part", type: "Part", quantity: 1 }],
     };
@@ -143,12 +143,12 @@ describe("capComponentCostReduction", () => {
       ["S", { name: "S", efficiency: [0, 0, 0, 0, 0], time: [0, 0, 0, 0, 0] }],
     ]);
     const shipBp: Recipe = {
-      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", kind: "manufacture",
+      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: ["S"],
       materials: [{ id: 2, name: "CapComp", type: CAPITAL_COMPONENT_TYPE, quantity: 2 }],
     };
     const compBp: Recipe = {
-      itemId: 2, blueprintId: 9002, name: "CapComp", categoryName: "Material", groupName: "Components", kind: "manufacture",
+      itemId: 2, blueprintId: 9002, name: "CapComp", categoryName: "Material", groupName: "Components", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 50, manufactureTime: 10, passRate: 1, skills: ["S"],
       materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
     };
@@ -258,17 +258,17 @@ describe("blueprint craft (craftable блюпрінт через реверс)",
   function makeBpData(): GameData {
     const skillByName = new Map<string, Skill>();
     const shipBp: Recipe = {
-      itemId: 1, blueprintId: 60, name: "Ship", categoryName: "Ship", groupName: "Dread", kind: "manufacture",
+      itemId: 1, blueprintId: 60, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: [],
       materials: [{ id: 2, name: "Component", type: "Component", quantity: 2 }],
     };
     const compBp: Recipe = {
-      itemId: 2, blueprintId: 9002, name: "Component", categoryName: "Component", groupName: "Cap", kind: "manufacture",
+      itemId: 2, blueprintId: 9002, name: "Component", categoryName: "Component", groupName: "Cap", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 50, manufactureTime: 10, passRate: 1, skills: [],
       materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
     };
     const shipBpRecipe: Recipe = {
-      itemId: 60, blueprintId: 60, name: "Ship Blueprint", categoryName: "Ship blueprint", groupName: "Dread Blueprints", kind: "reverse",
+      itemId: 60, blueprintId: 60, name: "Ship Blueprint", categoryName: "Ship blueprint", groupName: "Dread Blueprints", groupId: 0, materialBase: 100, materialFloor: 75, kind: "reverse",
       outputNumber: 1, manufactureCost: 30, manufactureTime: 200, passRate: 0.5, skills: [],
       materials: [{ id: 4, name: "Datacore", type: "Datacores", quantity: 1 }],
     };

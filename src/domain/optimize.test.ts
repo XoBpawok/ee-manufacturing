@@ -4,12 +4,12 @@ import { computeOptimalBuildSet } from "./optimize";
 
 function data(componentPrice: number, mineralPrice: number): GameData {
   const ship: Recipe = {
-    itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "G", kind: "manufacture",
+    itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
     outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: [],
     materials: [{ id: 2, name: "Component", type: "Component", quantity: 2 }],
   };
   const comp: Recipe = {
-    itemId: 2, blueprintId: 9002, name: "Component", categoryName: "Component", groupName: "G", kind: "manufacture",
+    itemId: 2, blueprintId: 9002, name: "Component", categoryName: "Component", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
     outputNumber: 1, manufactureCost: 50, manufactureTime: 10, passRate: 1, skills: [],
     materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
   };
@@ -46,7 +46,7 @@ describe("computeOptimalBuildSet", () => {
 
   it("враховує pass_rate реверсу в очікуваній вартості", () => {
     const re: Recipe = {
-      itemId: 5, blueprintId: 9005, name: "T2", categoryName: "Mod", groupName: "G", kind: "reverse",
+      itemId: 5, blueprintId: 9005, name: "T2", categoryName: "Mod", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "reverse",
       outputNumber: 1, manufactureCost: 100, manufactureTime: 60, passRate: 0.5, skills: [],
       materials: [{ id: 6, name: "Base", type: "Base", quantity: 1 }],
     };
@@ -83,12 +83,12 @@ describe("computeOptimalBuildSet", () => {
   // Ship(1) consumes Ship Blueprint(60), which is itself crafted by reverse from Datacore(4).
   function bpData(buyBlueprint: number, datacorePrice: number): GameData {
     const ship: Recipe = {
-      itemId: 1, blueprintId: 60, name: "Ship", categoryName: "Ship", groupName: "G", kind: "manufacture",
+      itemId: 1, blueprintId: 60, name: "Ship", categoryName: "Ship", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: [],
       materials: [{ id: 2, name: "Component", type: "Component", quantity: 2 }],
     };
     const shipBp: Recipe = {
-      itemId: 60, blueprintId: 60, name: "Ship Blueprint", categoryName: "Ship blueprint", groupName: "G", kind: "reverse",
+      itemId: 60, blueprintId: 60, name: "Ship Blueprint", categoryName: "Ship blueprint", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "reverse",
       outputNumber: 1, manufactureCost: 30, manufactureTime: 200, passRate: 0.5, skills: [],
       materials: [{ id: 4, name: "Datacore", type: "Datacores", quantity: 1 }],
     };
@@ -117,12 +117,12 @@ describe("computeOptimalBuildSet", () => {
   it("реверс-матеріал крафтиться попри високу ринкову ціну власного блюпрінта", () => {
     // ship(1) ← reverse material(5)×1; reverse(5): blueprintId=5 (self-reference)
     const ship: Recipe = {
-      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "G", kind: "manufacture",
+      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 0, manufactureTime: 0, passRate: 1, skills: [],
       materials: [{ id: 5, name: "T2", type: "Mod", quantity: 1 }],
     };
     const re: Recipe = {
-      itemId: 5, blueprintId: 5, name: "T2", categoryName: "Mod", groupName: "G", kind: "reverse",
+      itemId: 5, blueprintId: 5, name: "T2", categoryName: "Mod", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "reverse",
       outputNumber: 1, manufactureCost: 100, manufactureTime: 60, passRate: 0.5, skills: [],
       materials: [{ id: 6, name: "Base", type: "Base", quantity: 1 }],
     };

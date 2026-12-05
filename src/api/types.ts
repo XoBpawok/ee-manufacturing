@@ -19,13 +19,16 @@ export interface Recipe {
   name: string;
   categoryName: string;
   groupName: string;
+  groupId: number; // echoes.mobi group_id (1200050 = Capital Ship Components)
   kind: RecipeKind;
   outputNumber: number;
   manufactureCost: number;
-  manufactureTime: number; // seconds
+  manufactureTime: number; // seconds, UNTRAINED base (skills reduce it)
   passRate: number; // success probability (1 for manufacturing, <1 for reverse)
   skills: string[]; // names of relevant skills
-  materials: Material[];
+  materialBase: number; // material amend % with no skills (150)
+  materialFloor: number; // lowest possible material amend % (75)
+  materials: Material[]; // quantity = UNTRAINED base per run (amend 100%)
 }
 
 export interface Skill {

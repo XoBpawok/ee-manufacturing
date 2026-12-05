@@ -6,94 +6,88 @@ import {
   effectiveSkillLevel,
   effectiveTime,
   isSkillUnlocked,
+  materialAmend,
   materialFactor,
-  skillEfficiencyFactor,
   skillPrerequisite,
   MAX_SKILL_LEVEL,
   type SkillLevels,
 } from "./skills";
 
+// Real Naglfar data (echoes.mobi /data + /api/v1/blueprints/60701000201/estimate).
+const DN = "Dreadnought Manufacture";
+const ADN = "Advanced Dreadnought Manufacture";
+const EDN = "Expert Dreadnought Manufacture";
+const CAP = "Capital Ship Manufacture";
+const ACAP = "Advanced Capital Ship Manufacture";
+const ECAP = "Expert Capital Ship Manufacture";
+const dnTime = [0, -0.05, -0.1, -0.15, -0.2];
+const capTime = [0, 0, -0.03, -0.06, -0.1];
 const skillByName = new Map<string, Skill>([
-  ["A", { name: "A", efficiency: [4, 8, 12, 16, 20], time: [0, -0.05, -0.1, -0.15, -0.2] }],
-  ["B", { name: "B", efficiency: [3, 6, 9, 12, 15], time: [0, -0.05, -0.1, -0.15, -0.2] }],
+  [DN, { name: DN, efficiency: [4, 8, 12, 16, 20], time: dnTime }],
+  [ADN, { name: ADN, efficiency: [3, 6, 9, 12, 15], time: dnTime }],
+  [EDN, { name: EDN, efficiency: [1, 2, 3, 4, 5], time: dnTime }],
+  [CAP, { name: CAP, efficiency: [1, 2, 3, 4, 5], time: capTime }],
+  [ACAP, { name: ACAP, efficiency: [1, 2, 3, 4, 5], time: capTime }],
+  [ECAP, { name: ECAP, efficiency: [1, 2, 3, 4, 5], time: capTime }],
 ]);
+const ALL = [DN, ADN, EDN, CAP, ACAP, ECAP];
 
-const bp: Recipe = {
-  itemId: 1,
-  blueprintId: 0,
-  name: "Test",
-  categoryName: "Ship",
-  groupName: "G",
+const naglfar: Recipe = {
+  itemId: 10701000201,
+  blueprintId: 60701000201,
+  name: "Naglfar",
+  categoryName: "Ships",
+  groupName: "Dreadnoughts",
+  groupId: 1000070,
   kind: "manufacture",
   outputNumber: 1,
-  manufactureCost: 1000,
-  manufactureTime: 100,
+  manufactureCost: 2500000000,
+  manufactureTime: 2400000,
   passRate: 1,
-  skills: ["A", "B"],
-  materials: [{ id: 10, name: "Mineral", type: "Mineral", quantity: 100 }],
+  skills: ALL,
+  materialBase: 150,
+  materialFloor: 75,
+  materials: [{ id: 27011000000, name: "Capital Ship Maintenance Bay", type: "Components", quantity: 5 }],
 };
 
-const levelsAll = (lvl: number): SkillLevels => new Map([["A", lvl], ["B", lvl]]);
+const all = (lvl: number): SkillLevels => new Map(ALL.map((n) => [n, lvl]));
+// Valid in-game combination (Advanced needs base ≥4); verified via /estimate: amend 127.
+const partial: SkillLevels = new Map([
+  [DN, 4], [ADN, 1], [EDN, 0], [CAP, 4], [ACAP, 0], [ECAP, 0],
+]);
 
-describe("combineEfficiency", () => {
-  it("додає % обох скілів на максимумі", () => {
-    expect(combineEfficiency(["A", "B"], levelsAll(5), skillByName)).toBe(35);
+describe("materialAmend / effectiveQuantity / effectiveTime (game formula)", () => {
+  it("untrained: amend 150, qty 8, base time", () => {
+    expect(materialAmend(naglfar, all(0), skillByName)).toBe(150);
+    expect(effectiveQuantity(5, naglfar, all(0), skillByName)).toBe(8);
+    expect(effectiveTime(naglfar, all(0), skillByName)).toBe(2400000);
   });
-  it("рівень 0 не дає внеску", () => {
-    expect(combineEfficiency(["A", "B"], levelsAll(0), skillByName)).toBe(0);
+  it("max skills (default empty map): amend 95, qty 5, time 895796", () => {
+    expect(materialAmend(naglfar, new Map(), skillByName)).toBe(95);
+    expect(effectiveQuantity(5, naglfar, new Map(), skillByName)).toBe(5);
+    expect(effectiveTime(naglfar, new Map(), skillByName)).toBe(895796);
   });
-  it("ігнорує невідомі скіли", () => {
-    expect(combineEfficiency(["A", "X"], levelsAll(5), skillByName)).toBe(20);
+  it("partial skills: amend 127, qty 7 per run, time 1917600", () => {
+    expect(materialAmend(naglfar, partial, skillByName)).toBe(127);
+    expect(effectiveQuantity(5, naglfar, partial, skillByName)).toBe(7);
+    expect(effectiveTime(naglfar, partial, skillByName)).toBe(1917600);
   });
-  it("дефолт (немає в мапі) = макс рівень", () => {
-    expect(combineEfficiency(["A", "B"], new Map(), skillByName)).toBe(35);
+  it("float noise does not round up an exact result (100 × 109% = 109)", () => {
+    expect(effectiveQuantity(100, naglfar, all(0), skillByName, 109)).toBe(109);
   });
-});
-
-describe("effectiveQuantity", () => {
-  it("на макс рівні повертає рівно кількість блюпрінта", () => {
-    expect(effectiveQuantity(100, bp, levelsAll(MAX_SKILL_LEVEL), skillByName)).toBe(100);
+  it("amend never drops below the floor", () => {
+    expect(materialAmend({ ...naglfar, materialBase: 80 }, new Map(), skillByName)).toBe(75);
   });
-  it("на рівні 0 збільшує кількість (зворотно до -35%)", () => {
-    // base = 100 / (1 - 0.35) = 153.84 → ceil 154
-    expect(effectiveQuantity(100, bp, levelsAll(0), skillByName)).toBe(154);
+  it("manual override replaces skills", () => {
+    expect(materialFactor(naglfar, all(0), skillByName, 120)).toBeCloseTo(1.2);
+    expect(effectiveQuantity(5, naglfar, all(5), skillByName, 120)).toBe(6);
   });
-  it("проміжний рівень дає значення між мін і макс", () => {
-    const q = effectiveQuantity(100, bp, levelsAll(3), skillByName);
-    expect(q).toBeGreaterThan(100);
-    expect(q).toBeLessThan(154);
+  it("unknown skill names (in levels or recipe) have no effect", () => {
+    const levels: SkillLevels = new Map([...all(0), ["Old Removed Skill", 5]]);
+    expect(materialAmend({ ...naglfar, skills: [...ALL, "Nope"] }, levels, skillByName)).toBe(150);
   });
-});
-
-describe("materialFactor", () => {
-  it("без override повертає скіл-фактор", () => {
-    expect(materialFactor(bp, levelsAll(0), skillByName, null)).toBe(
-      skillEfficiencyFactor(bp, levelsAll(0), skillByName),
-    );
-  });
-  it("override 100 → база блюпрінта (фактор 1)", () => {
-    expect(materialFactor(bp, levelsAll(0), skillByName, 100)).toBe(1);
-  });
-  it("override 50 → половина, ігнорує скіли", () => {
-    expect(materialFactor(bp, levelsAll(0), skillByName, 50)).toBe(0.5);
-  });
-  it("override 150 → півтора", () => {
-    expect(materialFactor(bp, levelsAll(5), skillByName, 150)).toBe(1.5);
-  });
-});
-
-describe("effectiveQuantity з override ефективності", () => {
-  it("override 100 = кількість блюпрінта незалежно від скілів", () => {
-    expect(effectiveQuantity(100, bp, levelsAll(0), skillByName, 100)).toBe(100);
-  });
-  it("override 50 = половина (скіли ігноруються)", () => {
-    expect(effectiveQuantity(100, bp, levelsAll(0), skillByName, 50)).toBe(50);
-  });
-  it("override 150 = півтора", () => {
-    expect(effectiveQuantity(100, bp, levelsAll(5), skillByName, 150)).toBe(150);
-  });
-  it("округлює вгору", () => {
-    expect(effectiveQuantity(101, bp, levelsAll(5), skillByName, 50)).toBe(51);
+  it("combineEfficiency sums reduction points", () => {
+    expect(combineEfficiency(ALL, new Map(), skillByName)).toBe(55);
   });
 });
 
@@ -147,11 +141,3 @@ describe("skillPrerequisite / isSkillUnlocked / effectiveSkillLevel", () => {
   });
 });
 
-describe("effectiveTime", () => {
-  it("на макс рівні повертає час блюпрінта", () => {
-    expect(effectiveTime(bp, levelsAll(MAX_SKILL_LEVEL), skillByName)).toBeCloseTo(100);
-  });
-  it("на рівні 0 час більший (немає знижок)", () => {
-    expect(effectiveTime(bp, levelsAll(0), skillByName)).toBeGreaterThan(100);
-  });
-});
