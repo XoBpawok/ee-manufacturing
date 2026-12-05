@@ -56,5 +56,5 @@ export interface GameData {
 
 /** URL of the item's small icon on echoes.mobi. */
 export function iconUrl(iconId: number | undefined): string | undefined {
-  return iconId != null ? `https://echoes.mobi/public/icons/${iconId}.png` : undefined;
+  return iconId != null ? `https://echoes.mobi/api/icons/${iconId}.webp` : undefined;
 }
