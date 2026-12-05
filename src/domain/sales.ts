@@ -1,0 +1,35 @@
+/**
+ * Units sold, as tracked by CI between order snapshots (scripts/sales-tracker.mjs):
+ * a lower bound — orders that sell out between runs or sit beyond the first page are missed.
+ */
+export interface SalesData {
+  /** Last tracker run (ms). */
+  updatedAt: number;
+  /** First tracker run (ms) — windows longer than the history are incomplete. */
+  startedAt: number;
+  /** itemId → units sold over the last [24 h, 7 d, 30 d]; items without sales are absent. */
+  items: Map<number, [number, number, number]>;
+}
+
+const DAY = 86_400_000;
+export const SALES_WINDOW_DAYS = [1, 7, 30] as const;
+
+/** Days of tracked history (0 before the second run). */
+export function historyDays(sales: SalesData): number {
+  return Math.max(0, (sales.updatedAt - sales.startedAt) / DAY);
+}
+
+/** Units sold over the three windows; zeros when tracked but nothing sold, null without history. */
+export function soldUnits(sales: SalesData | null | undefined, itemId: number): [number, number, number] | null {
+  if (!sales || historyDays(sales) <= 0) return null;
+  return sales.items.get(itemId) ?? [0, 0, 0];
+}
+
+/** Observed sales per day: last 7 days (or the shorter history); null below a day of history. */
+export function observedPerDay(sales: SalesData | null | undefined, itemId: number): number | null {
+  const sold = soldUnits(sales, itemId);
+  if (!sold || !sales) return null;
+  const days = historyDays(sales);
+  if (days < 1) return null;
+  return sold[1] / Math.min(7, days);
+}

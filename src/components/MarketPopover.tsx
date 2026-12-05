@@ -9,6 +9,8 @@ import {
   type OrderBookSnapshot,
 } from "../api/orderbook";
 import { fillFromOrders, salesPerDay, soldFromOrder, type SellOrder } from "../domain/orderbook";
+import { loadSales } from "../api/sales";
+import { soldUnits, type SalesData } from "../domain/sales";
 import { formatISK, formatISKExact, formatQuantity, formatSalesPerDay } from "../domain/format";
 
 const { Text } = Typography;
@@ -63,9 +65,11 @@ type State =
 function MarketContent({ itemId, needed, calcPrice, calcPriceOverridden }: Omit<Props, "name">) {
   const { t } = useTranslation();
   const [state, setState] = useState<State>({ status: "loading" });
+  const [salesData, setSalesData] = useState<SalesData | null>(null);
 
   useEffect(() => {
     let alive = true;
+    void loadSales().then((s) => alive && setSalesData(s));
     setState({ status: "loading" });
     Promise.all([fetchSellOrders(itemId), fetchStationNames()])
       .then(([book, stations]) => alive && setState({ status: "ok", book, stations }))
@@ -104,6 +108,7 @@ function MarketContent({ itemId, needed, calcPrice, calcPriceOverridden }: Omit<
 
   const top = book.orders.slice(0, TOP_N);
   const sales = salesPerDay(book, Date.now());
+  const sold = soldUnits(salesData, itemId);
   const qty = (n: number) => (Number.isFinite(n) ? formatQuantity(n) : "∞");
 
   return (
@@ -150,6 +155,13 @@ function MarketContent({ itemId, needed, calcPrice, calcPriceOverridden }: Omit<
         ]}
       />
       {needed != null && needed > 0 && <FillLine book={book} needed={needed} calcPrice={calcPrice} calcPriceOverridden={calcPriceOverridden} />}
+      {sold && (
+        <Tooltip title={t("rating.soldHint")}>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {t("market.sold30", { day: formatQuantity(sold[0]), week: formatQuantity(sold[1]), month: formatQuantity(sold[2]) })}
+          </Text>
+        </Tooltip>
+      )}
       {sales != null && (
         <Tooltip title={t("rating.salesPerDayHint")}>
           <Text type="secondary" style={{ fontSize: 12 }}>

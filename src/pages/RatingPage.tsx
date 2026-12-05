@@ -7,6 +7,8 @@ import type { TFunction } from "i18next";
 import type { ColumnsType } from "antd/es/table";
 import { loadGameData } from "../api/client";
 import { fetchAllBooks, loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
+import { loadSales } from "../api/sales";
+import { historyDays, type SalesData } from "../domain/sales";
 import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
 import type { GameData } from "../api/types";
 import { rankCraftProfits, ratingItemIds, recipeCategories, type CraftProfit } from "../domain/rating";
@@ -14,7 +16,7 @@ import { loadDisabledCategories, saveDisabledCategories } from "../store/useCalc
 import { usePrices } from "../store/usePrices";
 import { ItemIcon } from "../components/ItemIcon";
 import { RatingPriceDrawer } from "../components/RatingPriceDrawer";
-import { formatDuration, formatISK, formatSalesPerDay } from "../domain/format";
+import { formatDuration, formatISK, formatQuantity, formatSalesPerDay } from "../domain/format";
 
 const { Text } = Typography;
 
@@ -26,7 +28,7 @@ function nullsLast(a: number | null, b: number | null, order?: "ascend" | "desce
   return a - b;
 }
 
-function buildColumns(t: TFunction): ColumnsType<CraftProfit> {
+function buildColumns(t: TFunction, sales: SalesData | null, locale: string): ColumnsType<CraftProfit> {
   return [
     {
       title: t("rating.item"),
@@ -137,6 +139,20 @@ function buildColumns(t: TFunction): ColumnsType<CraftProfit> {
       render: (v: number | null) => (v == null ? "—" : formatSalesPerDay(v)),
     },
     {
+      title: (
+        <Tooltip title={soldHint(t, sales, locale)}>
+          {t("rating.sold")}
+          <br />
+          <Text type="secondary" style={{ fontSize: 11, fontWeight: "normal" }}>{t("rating.soldWindows")}</Text>
+        </Tooltip>
+      ),
+      key: "sold",
+      align: "right",
+      sorter: (a, b, order) => nullsLast(a.sold?.[1] ?? null, b.sold?.[1] ?? null, order),
+      render: (_: unknown, r: CraftProfit) =>
+        r.sold == null ? "—" : <span style={{ whiteSpace: "nowrap" }}>{r.sold.map(formatQuantity).join(" / ")}</span>,
+    },
+    {
       title: <Tooltip title={t("rating.profitPerDayHint")}>{t("rating.profitPerDay")}</Tooltip>,
       dataIndex: "profitPerDay",
       key: "profitPerDay",
@@ -149,9 +165,19 @@ function buildColumns(t: TFunction): ColumnsType<CraftProfit> {
   ];
 }
 
+/** Tooltip of the "sold" column: what it is and how much history there is. */
+function soldHint(t: TFunction, sales: SalesData | null, locale: string): string {
+  if (!sales) return `${t("rating.soldHint")} ${t("rating.soldNoHistory")}`;
+  return `${t("rating.soldHint")} ${t("rating.soldHistory", {
+    since: new Date(sales.startedAt).toLocaleString(locale),
+    days: historyDays(sales).toFixed(1),
+  })}`;
+}
+
 export function RatingPage() {
   const { t, i18n } = useTranslation();
-  const columns = useMemo(() => buildColumns(t), [t]);
+  const [sales, setSales] = useState<SalesData | null>(null);
+  const columns = useMemo(() => buildColumns(t, sales, i18n.language), [t, sales, i18n.language]);
   const [data, setData] = useState<GameData | null>(null);
   const [snapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
   // "live" = orders fetched right now by the button; otherwise the CI snapshot.
@@ -178,11 +204,12 @@ export function RatingPage() {
     let active = true;
     setLoading(true);
     setError(null);
-    Promise.all([loadGameData(reloadKey > 0), loadBooksSnapshot()])
-      .then(([d, snap]) => {
+    Promise.all([loadGameData(reloadKey > 0), loadBooksSnapshot(), loadSales()])
+      .then(([d, snap, sold]) => {
         if (active) {
           setData(d);
           setSnapshot(snap);
+          setSales(sold);
           setLoading(false);
         }
       })
@@ -253,9 +280,10 @@ export function RatingPage() {
       levels: new Map(),
       enabledCategories,
       asOf: Date.parse(snapshot.fetchedAt) || Date.now(),
+      sales,
     });
     // priceOverrides is tracked by content (overridesKey): usePrices returns a new Map each render
-  }, [data, snapshot, overridesKey, enabledCategories]);
+  }, [data, snapshot, overridesKey, enabledCategories, sales]);
 
   if (loading) {
     return (

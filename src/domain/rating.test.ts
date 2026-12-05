@@ -112,6 +112,23 @@ describe("rankCraftProfits", () => {
       .toMatchObject({ salesPerDay: null, profitPerDay: null });
   });
 
+  it("продажі/день — більша з оцінки за ордерами й відстежених продажів за 7 днів", () => {
+    const DAY = 86_400_000;
+    const now = 50 * DAY;
+    const widget = mk({ itemId: 1, manufactureTime: 60, materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }] });
+    const data = gameData([widget], [[9, 10]]);
+    data.books.set(1, { orders: [{ ...order(110, 1), entered: 3, issuedAt: now - 2 * DAY }], hasMore: false }); // 1/day
+    const run = (sales: Parameters<typeof rankCraftProfits>[0]["sales"]) =>
+      rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now, sales })[0];
+    // 10 days of history, 35 sold in 7 days → 5/day beats the 1/day estimate
+    const tracked = { updatedAt: now, startedAt: now - 10 * DAY, items: new Map([[1, [4, 35, 60] as [number, number, number]]]) };
+    expect(run(tracked)).toMatchObject({ salesPerDay: 5, sold: [4, 35, 60], profitPerDay: 500 });
+    // 2 days of history, nothing sold → estimate stays, sold = zeros
+    expect(run({ updatedAt: now, startedAt: now - 2 * DAY, items: new Map() })).toMatchObject({ salesPerDay: 1, sold: [0, 0, 0] });
+    // no tracked data
+    expect(run(null)).toMatchObject({ salesPerDay: 1, sold: null });
+  });
+
   it("без даних про продажі сортує за ISK/год спадання й обрізає до limit", () => {
     const lo = mk({
       itemId: 1, manufactureCost: 0, manufactureTime: 3600,

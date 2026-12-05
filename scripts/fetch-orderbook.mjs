@@ -14,6 +14,8 @@
 // Usage (needs public/data/{blueprints,re-recipes}.json — run fetch-data.mjs first):
 //   node scripts/fetch-orderbook.mjs              — always download fresh
 //   node scripts/fetch-orderbook.mjs --if-missing — skip if the snapshot exists
+//   --orders-out <file> — also write every player order with its id for track-sales.mjs:
+//     { fetched_at, failed: [type_id], orders: { [order_id]: [type_id, sold, issued_unix_s] } }
 
 import { readFile, writeFile, access } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -31,6 +33,16 @@ const MAX_RETRIES = 6;
 const MAX_FAILURE_SHARE = 0.05;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** issue_date is UTC without a zone → unix seconds, −1 if missing. */
+function issuedSeconds(v) {
+  if (!v) return -1;
+  const ms = Date.parse(/Z|[+-]\d\d:?\d\d$/.test(v) ? v : `${v}Z`);
+  return Number.isFinite(ms) ? Math.round(ms / 1000) : -1;
+}
+
+/** order_id → [type_id, sold, issued] of every player sell order seen (for --orders-out). */
+const rawOrders = {};
 
 async function exists(path) {
   try {
@@ -69,14 +81,19 @@ async function fetchBook(id) {
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const j = await res.json();
-    const orders = (j.orders ?? [])
-      .filter((o) => o.bid === 0 && o.price > 0)
+    const sells = (j.orders ?? []).filter((o) => o.bid === 0 && o.price > 0);
+    for (const o of sells) {
+      if (o.vol_remaining_unlimited || o.npc || o.vol_entered_unlimited) continue;
+      const sold = Math.max(0, (o.vol_entered ?? 0) - (o.vol_remaining ?? 0));
+      const issued = issuedSeconds(o.issue_date);
+      rawOrders[o.order_id] = [id, sold, issued];
+    }
+    const orders = sells
       .sort((a, b) => a.price - b.price)
       .map((o) => {
         if (o.vol_remaining_unlimited || o.npc) return [o.price, -1];
         const rem = o.vol_remaining ?? 0;
-        const issued = o.issue_date ? Date.parse(/Z|[+-]\d\d:?\d\d$/.test(o.issue_date) ? o.issue_date : `${o.issue_date}Z`) : NaN;
-        return [o.price, rem, o.vol_entered ?? rem, Number.isFinite(issued) ? Math.round(issued / 1000) : -1];
+        return [o.price, rem, o.vol_entered ?? rem, issuedSeconds(o.issue_date)];
       });
     return orders.length > 0 ? { m: j.has_more ? 1 : 0, o: orders } : null;
   }
@@ -90,6 +107,7 @@ async function main() {
   const ids = await allItemIds();
   const books = {};
   let failed = 0;
+  const failedIds = [];
   let done = 0;
   const started = Date.now();
   let next = 0;
@@ -101,6 +119,7 @@ async function main() {
         if (b) books[id] = b;
       } catch (err) {
         failed++;
+        failedIds.push(id);
         if (failed <= 10) console.warn(`fetch-orderbook: ${id} — ${err.message}`);
       }
       if (++done % 500 === 0) console.log(`fetch-orderbook: ${done}/${ids.length}`);
@@ -117,6 +136,11 @@ async function main() {
   }
   const out = { fetched_at: new Date().toISOString(), count: Object.keys(books).length, books };
   await writeFile(OUT, JSON.stringify(out));
+  const ordersOut = process.argv[process.argv.indexOf("--orders-out") + 1];
+  if (process.argv.includes("--orders-out") && ordersOut) {
+    await writeFile(ordersOut, JSON.stringify({ fetched_at: out.fetched_at, failed: failedIds, orders: rawOrders }));
+    console.log(`fetch-orderbook: ${Object.keys(rawOrders).length} player orders → ${ordersOut}`);
+  }
 }
 
 main().catch((err) => {

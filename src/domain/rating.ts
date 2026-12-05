@@ -2,6 +2,7 @@ import type { GameData, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
 import { effectiveTime, materialFactor, type SkillLevels } from "./skills";
 import { fillFromOrders, lowestAsk, quote, salesPerDay, type Books } from "./orderbook";
+import { observedPerDay, soldUnits, type SalesData } from "./sales";
 
 export interface CraftProfit {
   itemId: number;
@@ -19,8 +20,13 @@ export interface CraftProfit {
   margin: number; // profit / craftCost (fraction; craftCost>0)
   craftTime: number; // seconds, recursively the whole chain, per unit
   profitPerHour: number; // profit / (craftTime/3600); craftTime>0
-  /** Estimated units sold per day (lower bound from the loaded orders); null = unknown. */
+  /**
+   * Units sold per day — the larger of two lower bounds: the estimate from the loaded orders
+   * and the tracked sales of the last 7 days. null = unknown.
+   */
   salesPerDay: number | null;
+  /** Tracked units sold over the last [24 h, 7 d, 30 d]; null without tracked history. */
+  sold: [number, number, number] | null;
   /**
    * Profit the market can absorb per day: profit × min(sales/day, units one production
    * line makes per day). null when sales are unknown.
@@ -36,6 +42,7 @@ export interface RatingParams {
   limit?: number; // how many to return (default: all — the page paginates)
   enabledCategories?: Set<string>; // if set — only these categories (undefined = all)
   asOf?: number; // when the books were fetched (ms), for order ages (default: now)
+  sales?: SalesData | null; // tracked sales (CI), if available
 }
 
 /** Sorted unique list of categories across all recipes (for the filter toggles). */
@@ -156,7 +163,7 @@ function makeUnit(data: GameData, books: Books, overrides: Map<number, number>, 
  * Sales/day and profit/day come from the sell orders' sold counts (see salesPerDay).
  */
 export function rankCraftProfits(params: RatingParams): CraftProfit[] {
-  const { data, books, priceOverrides, levels, limit, enabledCategories, asOf = Date.now() } = params;
+  const { data, books, priceOverrides, levels, limit, enabledCategories, asOf = Date.now(), sales } = params;
   const unit = makeUnit(data, books, priceOverrides, levels);
   const unitMarket = priceOverrides.size > 0 ? makeUnit(data, books, new Map(), levels) : unit;
 
@@ -170,7 +177,9 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
     if (!known) continue;
     const m = unitMarket(itemId);
     const profit = sell - cost;
-    const sales = salesPerDay(books.get(itemId), asOf);
+    const estimated = salesPerDay(books.get(itemId), asOf);
+    const observed = observedPerDay(sales, itemId);
+    const perDay = estimated == null ? observed : observed == null ? estimated : Math.max(estimated, observed);
     const perDayCapacity = time > 0 ? 86_400 / time : Infinity;
     out.push({
       itemId,
@@ -188,8 +197,9 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
       margin: cost > 0 ? profit / cost : 0,
       craftTime: time,
       profitPerHour: time > 0 ? profit / (time / 3600) : 0,
-      salesPerDay: sales,
-      profitPerDay: sales == null ? null : profit * Math.min(sales, perDayCapacity),
+      salesPerDay: perDay,
+      sold: soldUnits(sales, itemId),
+      profitPerDay: perDay == null ? null : profit * Math.min(perDay, perDayCapacity),
     });
   }
   // Profit/day first (what the market actually pays), unknown sales last, then ISK/h.
