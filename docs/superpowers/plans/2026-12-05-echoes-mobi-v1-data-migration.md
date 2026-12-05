@@ -4,7 +4,7 @@
 
 **Goal:** Restore the calculator's data source (the old `/api/v2/*` was retired on 2026-10-28) by switching to echoes.mobi's new static dataset, and switch the skill math to the game's real formula, checked against echoes.mobi `/estimate`.
 
-**Architecture:** `scripts/fetch-data.mjs` keeps working as a CI/local snapshot but downloads the new static files from `https://echoes.mobi/data/*.json` into `public/data/`. `src/api/client.ts` becomes a pure normalizer (`normalizeGameData`) that maps those files to the **existing** `GameData`/`Recipe` domain types. The domain modules (tree/optimize/rating) stay as they are, apart from the new skill formula and two small fixes.
+**Architecture:** The browser loads echoes.mobi `/data/*.json` live; `scripts/fetch-data.mjs` keeps a CI/local fallback snapshot by downloading the new static files from `https://echoes.mobi/data/*.json` into `public/data/`. `src/api/client.ts` becomes a pure normalizer (`normalizeGameData`) that maps those files to the **existing** `GameData`/`Recipe` domain types. The domain modules (tree/optimize/rating) stay as they are, apart from the new skill formula and two small fixes.
 
 **Tech Stack:** Vite + React + TypeScript, Ant Design, Vitest.
 
@@ -35,8 +35,8 @@ Formulas (verified against `GET /api/v1/blueprints/60701000201/estimate` for Nag
 
 ## Decisions (confirm in review)
 
-- **D1 — per-run rounding.** Revert the manufacture branch of `bf2180e` (which rounded per job, based on how EVE **Online** works) to per-run rounding, because echoes.mobi `/estimate` says it returns "the numbers the in-game screen shows". *If in-game testing shows per-job rounding, skip Task 4 step 1–4.*
-- **D2 — keep the CI snapshot** instead of fetching echoes.mobi from the browser at runtime. CORS is open right now, but it was closed for months, so the snapshot is the safer choice.
+- **D1 — per-run rounding (confirmed by user).** Revert the manufacture branch of `bf2180e` (which rounded per job, based on how EVE **Online** works) to per-run rounding, because echoes.mobi `/estimate` says it returns "the numbers the in-game screen shows".
+- **D2 — live first, snapshot as fallback (confirmed).** The browser loads `https://echoes.mobi/data/*.json` directly (CORS `*`, ~700 KB gzipped, ~0.4 s in parallel) with `cache: "no-cache"` (revalidates, cheap 304). If any live file fails, it loads the whole set from the same-origin CI snapshot `public/data/` instead (never mixes sources). CI keeps refreshing the snapshot every 6 h.
 - **D3 — drop the `localStorage` game-data cache.** The new files total about 7 MB, which is over the localStorage quota, so they would not fit anyway. Same-origin static files are already cached by the browser over HTTP. Remove the stale `ec-manufacturing:gamedata:v3` key on load.
 - **D4 — manual ME override now means the game's amend %** (75–150, where 150 = untrained), instead of "100 = blueprint". Old persisted values are not migrated (the field is session state).
 - **D5 — price** = `avg_no_outliers ?? avg`, only when > 0 (the same rule echoes.mobi uses). Base prices are not used.
@@ -124,7 +124,7 @@ Mapping rules:
   - `craftables` sorted, with ids = product ids
   - `skillByName.get("Dreadnought Manufacture").efficiency` = `[4,8,12,16,20]`.
 - [ ] **Step 2:** `npx vitest run src/api/normalize.test.ts` → FAIL.
-- [ ] **Step 3:** Implement `normalize.ts`. Rewrite `client.ts` into: `getJson(file, forceRefresh)` (`fetch` with `cache: forceRefresh ? "reload" : "default"`), load the 6 files in parallel, call `normalizeGameData`, and run `localStorage.removeItem("ec-manufacturing:gamedata:v3")` inside a try (D3). Delete the old raw types and the cache code.
+- [ ] **Step 3:** Implement `normalize.ts`. Rewrite `client.ts` into: `loadBundle(base: string, cache: RequestCache): Promise<RawBundle>` loading the 6 files in parallel; `loadGameData` tries `loadBundle("https://echoes.mobi/data", forceRefresh ? "reload" : "no-cache")`, on any error falls back to `loadBundle(`${import.meta.env.BASE_URL}data`, "default")` (D2); then call `normalizeGameData`, and run `localStorage.removeItem("ec-manufacturing:gamedata:v3")` inside a try (D3). Delete the old raw types and the cache code.
 - [ ] **Step 4:** `npx vitest run src/api/normalize.test.ts` → PASS; `npm run typecheck` → no errors.
 - [ ] **Step 5: Commit:** `feat(data): normalize echoes.mobi v1 static files into GameData`
 

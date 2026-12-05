@@ -1,15 +1,14 @@
 #!/usr/bin/env node
-// Серверний снапшот даних echoes.mobi.
+// Fallback snapshot of the echoes.mobi static dataset.
 //
-// echoes.mobi (через Cloudflare) БІЛЬШЕ НЕ віддає CORS-заголовки, тож браузерний
-// SPA на github.io не може тягнути API напряму. Натомість цей скрипт виконується
-// у середовищі без CORS (GitHub Actions / локально через Node) і зберігає сирі
-// JSON-відповіді у public/data/*.json. Vite копіює public/ у dist/, тому застосунок
-// вантажить ці файли same-origin (див. src/api/client.ts).
+// The old /api/v2/* endpoints were retired on 2026-10-28. The app now loads
+// https://echoes.mobi/data/*.json live from the browser (CORS is open), and falls
+// back to this snapshot in public/data/ (same-origin; Vite copies public/ into dist/)
+// if echoes.mobi is unavailable. CI refreshes the snapshot on every deploy.
 //
-// Запуск:
-//   node scripts/fetch-data.mjs              — завжди тягне свіже
-//   node scripts/fetch-data.mjs --if-missing — пропустити, якщо всі файли вже є
+// Usage:
+//   node scripts/fetch-data.mjs              — always download fresh
+//   node scripts/fetch-data.mjs --if-missing — skip if every file is already present
 
 import { mkdir, writeFile, access } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -18,16 +17,18 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, "..", "public", "data");
 
-// Cloudflare віддає 403 без браузерного User-Agent.
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
-const BASE = "https://echoes.mobi/api";
+// Cloudflare may answer 403 without a browser User-Agent.
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
+const BASE = "https://echoes.mobi/data";
 
-// endpoint → ім'я файлу
-const ENDPOINTS = {
-  "/v2/item_blueprints": "item_blueprints.json",
-  "/v2/item_reverse_engineering": "item_reverse_engineering.json",
-  "/v2/item_prices": "item_prices.json",
-  "/v2/industry_skills": "industry_skills.json",
+// file → top-level key that must be present (null = any non-empty object)
+const FILES = {
+  "blueprints.json": "blueprints",
+  "re-recipes.json": "recipes",
+  "prices.json": "prices",
+  "skills.json": "by_material_attr",
+  "names.en.json": "items",
+  "items.json": null,
 };
 
 async function exists(path) {
@@ -39,18 +40,25 @@ async function exists(path) {
   }
 }
 
-async function fetchEndpoint(path) {
-  const res = await fetch(`${BASE}${path}`, {
+async function fetchFile(file, requiredKey) {
+  const res = await fetch(`${BASE}/${file}`, {
     headers: { Accept: "application/json", "User-Agent": UA },
   });
-  if (!res.ok) {
-    throw new Error(`GET ${path} → HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`GET ${file} → HTTP ${res.status}`);
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`GET ${file} → not JSON`);
   }
-  const data = await res.json();
-  if (!Array.isArray(data)) {
-    throw new Error(`GET ${path} → очікувався масив, отримано ${typeof data}`);
+  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error(`GET ${file} → expected an object`);
   }
-  return data;
+  if (requiredKey ? !(requiredKey in data) : Object.keys(data).length === 0) {
+    throw new Error(`GET ${file} → missing "${requiredKey ?? "entries"}"`);
+  }
+  return text;
 }
 
 async function main() {
@@ -58,23 +66,21 @@ async function main() {
   await mkdir(OUT_DIR, { recursive: true });
 
   if (ifMissing) {
-    const present = await Promise.all(
-      Object.values(ENDPOINTS).map((f) => exists(join(OUT_DIR, f))),
-    );
+    const present = await Promise.all(Object.keys(FILES).map((f) => exists(join(OUT_DIR, f))));
     if (present.every(Boolean)) {
-      console.log("fetch-data: усі файли на місці, пропускаю (--if-missing)");
+      console.log("fetch-data: all files present, skipping (--if-missing)");
       return;
     }
   }
 
-  for (const [path, file] of Object.entries(ENDPOINTS)) {
-    const data = await fetchEndpoint(path);
-    await writeFile(join(OUT_DIR, file), JSON.stringify(data));
-    console.log(`fetch-data: ${file} ← ${data.length} записів`);
+  for (const [file, key] of Object.entries(FILES)) {
+    const text = await fetchFile(file, key);
+    await writeFile(join(OUT_DIR, file), text);
+    console.log(`fetch-data: ${file} ← ${text.length} bytes`);
   }
 }
 
 main().catch((err) => {
-  console.error("fetch-data: помилка —", err.message);
+  console.error("fetch-data: error —", err.message);
   process.exit(1);
 });
