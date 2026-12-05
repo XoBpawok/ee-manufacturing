@@ -39,12 +39,12 @@ export async function loadGameData(forceRefresh = false): Promise<GameData> {
   } catch {
     // storage unavailable — nothing to clean
   }
-  let raw: RawBundle;
   try {
-    raw = await loadBundle(LIVE_BASE, forceRefresh ? "reload" : "no-cache");
+    // Normalizing inside the try: a format change on echoes.mobi (valid JSON,
+    // different shape) also falls back to the snapshot instead of crashing.
+    return normalizeGameData(await loadBundle(LIVE_BASE, forceRefresh ? "reload" : "no-cache"));
   } catch (err) {
-    console.warn("echoes.mobi unavailable, using bundled snapshot:", err);
-    raw = await loadBundle(SNAPSHOT_BASE, "default");
+    console.warn("echoes.mobi unavailable or changed, using bundled snapshot:", err);
+    return normalizeGameData(await loadBundle(SNAPSHOT_BASE, "default"));
   }
-  return normalizeGameData(raw);
 }

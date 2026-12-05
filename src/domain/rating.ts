@@ -48,7 +48,7 @@ interface UnitCT {
  * Cost/time are computed recursively: any craftable material is always built,
  * only raw materials without a recipe are bought. The per-unit formula mirrors
  * domain/optimize.ts: (manufactureCost + Σ child×qty) / (outputNumber × passRate).
- * The skill basis is max levels (materialFactor=1), i.e. blueprint quantities/time.
+ * The skill basis is max levels (empty level map → every skill at 5).
  */
 export function rankCraftProfits(params: RatingParams): CraftProfit[] {
   const { data, priceOverrides, levels, limit = 50, enabledCategories } = params;
