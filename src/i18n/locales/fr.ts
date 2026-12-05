@@ -39,12 +39,12 @@ const fr: Resource = {
   skills: {
     materialEfficiency: "Efficacité des matériaux",
     materialEfficiencyTooltip:
-      "Valeur du plan = 100%. Le nombre saisi remplace les compétences pour la QUANTITÉ de matériaux (50 = moitié moins, 150 = 1,5× plus). Le temps de job reste calculé selon les compétences.",
+      "Efficacité des matériaux comme en jeu : 150 % = sans compétences, minimum 75 %. Une valeur ici remplace les compétences pour la QUANTITÉ de matériaux ; la durée du job suit toujours les compétences.",
     bySkillsReset: "Selon compétences ✕",
     bySkillsPlaceholder: "Selon compétences (désactivé)",
     capDiscount: "Réduction du coût de job pour les composants capitaux",
     capDiscountTooltip:
-      "Réduction du coût en ISK de production des composants capitaux (Capital Construction Components) — p. ex. via les compétences Production Optimization. 0% = aucune réduction.",
+      "Réduction du coût en ISK de production des composants capitaux (Capital Ship Components) — p. ex. via les compétences Production Optimization. 0% = aucune réduction.",
     noSkills: "Aucune compétence pour cet objet",
     allMax: "Tout au max (5)",
     levelInfo: "niv. {{level}} · −{{eff}}% matériaux",

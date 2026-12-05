@@ -38,12 +38,12 @@ const zh: Resource = {
   skills: {
     materialEfficiency: "材料效率",
     materialEfficiencyTooltip:
-      "蓝图值 = 100%。输入的数值会覆盖技能对材料数量的影响（50 = 减半，150 = 1.5 倍）。作业时间仍按技能计算。",
+      "游戏内材料效率：150% = 无技能，最低 75%。此处输入的值将替代技能来决定材料“数量”；作业时间仍按技能计算。",
     bySkillsReset: "按技能 ✕",
     bySkillsPlaceholder: "按技能（已关闭）",
     capDiscount: "旗舰部件作业成本折扣",
     capDiscountTooltip:
-      "降低旗舰部件（Capital Construction Components）生产的 ISK 成本——例如来自 Production Optimization 技能。0% = 无折扣。",
+      "降低旗舰部件（Capital Ship Components）生产的 ISK 成本——例如来自 Production Optimization 技能。0% = 无折扣。",
     noSkills: "此物品没有相关技能",
     allMax: "全部设为最大（5）",
     levelInfo: "等级 {{level}} · 材料 −{{eff}}%",

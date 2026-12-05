@@ -39,12 +39,12 @@ const ja: Resource = {
   skills: {
     materialEfficiency: "材料効率",
     materialEfficiencyTooltip:
-      "ブループリント値 = 100%。入力した数値は材料の数量に対してスキルを上書きします（50 = 半分、150 = 1.5倍）。ジョブ時間は引き続きスキルから計算されます。",
+      "ゲーム内の材料効率：150% = スキルなし、最小 75%。ここに入力した値は材料の「数量」についてスキルより優先されます。ジョブ時間は引き続きスキルで計算されます。",
     bySkillsReset: "スキル別 ✕",
     bySkillsPlaceholder: "スキル別（無効）",
     capDiscount: "Capital Components のジョブコスト割引",
     capDiscountTooltip:
-      "キャピタルコンポーネント（Capital Construction Components）の ISK 製造コストの削減 — 例: Production Optimization スキルによるもの。0% = 割引なし。",
+      "キャピタルコンポーネント（Capital Ship Components）の ISK 製造コストの削減 — 例: Production Optimization スキルによるもの。0% = 割引なし。",
     noSkills: "このアイテムにはスキルがありません",
     allMax: "すべて最大 (5)",
     levelInfo: "Lv {{level}} · −{{eff}}% 材料",

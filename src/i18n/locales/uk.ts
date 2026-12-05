@@ -37,12 +37,12 @@ const uk = {
   skills: {
     materialEfficiency: "Ефективність матеріалів",
     materialEfficiencyTooltip:
-      "Значення блюпрінта = 100%. Задане число перекриває скіли для КІЛЬКОСТІ матеріалів (50 = вдвічі менше, 150 = в 1.5× більше). Час job далі рахується за скілами.",
+      "Ефективність матеріалів як у грі: 150% = без скілів, мінімум 75%. Задане число перекриває скіли для КІЛЬКОСТІ матеріалів; час job далі рахується за скілами.",
     bySkillsReset: "За скілами ✕",
     bySkillsPlaceholder: "За скілами (вимкнено)",
     capDiscount: "Знижка вартості job для Capital Components",
     capDiscountTooltip:
-      "Зниження ISK-вартості виробництва капітальних компонентів (Capital Construction Components) — напр. від скілів Production Optimization. 0% = без знижки.",
+      "Зниження ISK-вартості виробництва капітальних компонентів (Capital Ship Components) — напр. від скілів Production Optimization. 0% = без знижки.",
     noSkills: "Немає скілів для цього предмета",
     allMax: "Усі на макс (5)",
     levelInfo: "рів. {{level}} · −{{eff}}% матеріалів",

@@ -39,12 +39,12 @@ const de: Resource = {
   skills: {
     materialEfficiency: "Materialeffizienz",
     materialEfficiencyTooltip:
-      "Blaupausenwert = 100%. Die eingegebene Zahl überschreibt die Skills für die MENGE der Materialien (50 = halb so viel, 150 = 1,5× mehr). Die Job-Zeit wird weiterhin aus den Skills berechnet.",
+      "Materialeffizienz wie im Spiel: 150 % = ohne Skills, Minimum 75 %. Ein Wert hier überschreibt die Skills für die Material-MENGE; die Jobzeit richtet sich weiter nach den Skills.",
     bySkillsReset: "Nach Skills ✕",
     bySkillsPlaceholder: "Nach Skills (deaktiviert)",
     capDiscount: "Job-Kosten-Rabatt für Capital Components",
     capDiscountTooltip:
-      "Reduzierung der ISK-Produktionskosten von Kapitalkomponenten (Capital Construction Components) — z. B. durch Production-Optimization-Skills. 0% = kein Rabatt.",
+      "Reduzierung der ISK-Produktionskosten von Kapitalkomponenten (Capital Ship Components) — z. B. durch Production-Optimization-Skills. 0% = kein Rabatt.",
     noSkills: "Keine Skills für diesen Gegenstand",
     allMax: "Alle auf Max (5)",
     levelInfo: "Stufe {{level}} · −{{eff}}% Material",

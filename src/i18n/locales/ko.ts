@@ -39,12 +39,12 @@ const ko: Resource = {
   skills: {
     materialEfficiency: "재료 효율",
     materialEfficiencyTooltip:
-      "블루프린트 값 = 100%. 입력한 숫자는 재료 수량에 대한 스킬을 덮어씁니다(50 = 절반, 150 = 1.5배). 작업 시간은 여전히 스킬로 계산됩니다.",
+      "게임 내 재료 효율: 150% = 스킬 없음, 최소 75%. 여기에 입력한 값은 재료 '수량'에 대해 스킬을 대체합니다. 작업 시간은 계속 스킬에 따라 계산됩니다.",
     bySkillsReset: "스킬 기준 ✕",
     bySkillsPlaceholder: "스킬 기준 (비활성화)",
     capDiscount: "Capital Components 작업 비용 할인",
     capDiscountTooltip:
-      "캐피탈 구성품(Capital Construction Components)의 ISK 제작 비용 감소 — 예: Production Optimization 스킬. 0% = 할인 없음.",
+      "캐피탈 구성품(Capital Ship Components)의 ISK 제작 비용 감소 — 예: Production Optimization 스킬. 0% = 할인 없음.",
     noSkills: "이 아이템에는 스킬이 없습니다",
     allMax: "모두 최대 (5)",
     levelInfo: "Lv {{level}} · −{{eff}}% 재료",

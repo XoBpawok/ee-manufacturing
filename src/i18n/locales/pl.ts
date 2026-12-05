@@ -39,12 +39,12 @@ const pl: Resource = {
   skills: {
     materialEfficiency: "Efektywność materiałów",
     materialEfficiencyTooltip:
-      "Wartość schematu = 100%. Wpisana liczba nadpisuje umiejętności dla ILOŚCI materiałów (50 = o połowę mniej, 150 = 1,5× więcej). Czas zadania nadal liczony jest z umiejętności.",
+      "Wydajność materiałów jak w grze: 150% = bez umiejętności, minimum 75%. Wpisana wartość zastępuje umiejętności dla ILOŚCI materiałów; czas zlecenia nadal zależy od umiejętności.",
     bySkillsReset: "Wg umiejętności ✕",
     bySkillsPlaceholder: "Wg umiejętności (wyłączone)",
     capDiscount: "Zniżka kosztu zadania dla komponentów kapitalnych",
     capDiscountTooltip:
-      "Obniżenie kosztu w ISK produkcji komponentów kapitalnych (Capital Construction Components) — np. dzięki umiejętnościom Production Optimization. 0% = brak zniżki.",
+      "Obniżenie kosztu w ISK produkcji komponentów kapitalnych (Capital Ship Components) — np. dzięki umiejętnościom Production Optimization. 0% = brak zniżki.",
     noSkills: "Brak umiejętności dla tego przedmiotu",
     allMax: "Wszystkie na maks (5)",
     levelInfo: "poz. {{level}} · −{{eff}}% materiałów",

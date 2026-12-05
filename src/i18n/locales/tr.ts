@@ -39,12 +39,12 @@ const tr: Resource = {
   skills: {
     materialEfficiency: "Malzeme verimliliği",
     materialEfficiencyTooltip:
-      "Blueprint değeri = %100. Girilen sayı, malzeme MİKTARI için yetenekleri geçersiz kılar (50 = yarısı, 150 = 1,5 katı). İş süresi yine de yeteneklerden hesaplanır.",
+      "Oyundaki malzeme verimliliği: 150% = yeteneksiz, en az 75%. Buraya girilen değer malzeme MİKTARI için yeteneklerin yerine geçer; iş süresi yine yeteneklere göre hesaplanır.",
     bySkillsReset: "Yeteneklere göre ✕",
     bySkillsPlaceholder: "Yeteneklere göre (devre dışı)",
     capDiscount: "Capital Components için iş maliyeti indirimi",
     capDiscountTooltip:
-      "Capital bileşenlerinin (Capital Construction Components) ISK üretim maliyetinin düşürülmesi — ör. Production Optimization yetenekleri. %0 = indirim yok.",
+      "Capital bileşenlerinin (Capital Ship Components) ISK üretim maliyetinin düşürülmesi — ör. Production Optimization yetenekleri. %0 = indirim yok.",
     noSkills: "Bu öğe için yetenek yok",
     allMax: "Hepsi maksimuma (5)",
     levelInfo: "sv. {{level}} · −%{{eff}} malzeme",

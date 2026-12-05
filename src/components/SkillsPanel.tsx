@@ -52,7 +52,7 @@ export function SkillsPanel({
         </Space>
         <InputNumber
           style={{ width: "100%", marginTop: 4 }}
-          min={50}
+          min={75}
           max={150}
           step={1}
           value={materialEfficiency}

@@ -39,12 +39,12 @@ const it: Resource = {
   skills: {
     materialEfficiency: "Efficienza dei materiali",
     materialEfficiencyTooltip:
-      "Valore del blueprint = 100%. Il numero inserito sovrascrive le abilità per la QUANTITÀ di materiali (50 = metà, 150 = 1,5× di più). Il tempo del job è comunque calcolato dalle abilità.",
+      "Efficienza dei materiali come nel gioco: 150% = senza abilità, minimo 75%. Un valore qui sostituisce le abilità per la QUANTITÀ di materiali; il tempo del lavoro segue ancora le abilità.",
     bySkillsReset: "Per abilità ✕",
     bySkillsPlaceholder: "Per abilità (disattivato)",
     capDiscount: "Sconto sul costo del job per i Capital Components",
     capDiscountTooltip:
-      "Riduzione del costo di produzione in ISK dei componenti capital (Capital Construction Components) — es. dalle abilità Production Optimization. 0% = nessuno sconto.",
+      "Riduzione del costo di produzione in ISK dei componenti capital (Capital Ship Components) — es. dalle abilità Production Optimization. 0% = nessuno sconto.",
     noSkills: "Nessuna abilità per questo oggetto",
     allMax: "Tutte al massimo (5)",
     levelInfo: "liv. {{level}} · −{{eff}}% materiali",
