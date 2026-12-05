@@ -63,7 +63,7 @@ export function CraftTree({
           ) : (
             <Tag style={{ marginInlineEnd: 0 }}>{t("tree.buyTag")}</Tag>
           )}
-          {!node.priceKnown && node.mode === "buy" && (
+          {!node.priceKnown && node.itemId !== rootItemId && (
             <Tag color="orange" style={{ marginInlineEnd: 0 }}>
               {t("tree.priceUnknown")}
             </Tag>
@@ -96,7 +96,8 @@ export function CraftTree({
           <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
             <InputNumber
               size="small"
-              value={node.unitPrice}
+              value={node.priceKnown ? node.unitPrice : null}
+              placeholder={t("tree.priceUnknown")}
               min={0}
               disabled={pricesLoading}
               style={{ width: 140 }}
@@ -125,7 +126,12 @@ export function CraftTree({
       key: "nodeTotal",
       align: "right",
       width: 170,
-      render: (_, node) => <Text>{formatISK(node.nodeTotal)}</Text>,
+      render: (_, node) =>
+        node.mode === "buy" && !node.priceKnown ? (
+          <Text type="secondary">—</Text>
+        ) : (
+          <Text>{formatISK(node.nodeTotal)}</Text>
+        ),
     },
     {
       title: t("tree.job"),
@@ -156,7 +162,9 @@ export function CraftTree({
                   ? t("tree.toggleRoot")
                   : !node.craftable
                     ? t("tree.toggleNoRecipe")
-                    : t("tree.toggleSwitch")
+                    : node.forcedBuild
+                      ? t("tree.toggleNotOnMarket")
+                      : t("tree.toggleSwitch")
             }
           >
             <Switch
@@ -164,7 +172,7 @@ export function CraftTree({
               checkedChildren={t("tree.craft")}
               unCheckedChildren={t("tree.buy")}
               checked={node.mode === "build"}
-              disabled={auto || isRoot || !node.craftable}
+              disabled={auto || isRoot || !node.craftable || node.forcedBuild}
               onChange={() => onToggleBuild(node.itemId)}
             />
           </Tooltip>

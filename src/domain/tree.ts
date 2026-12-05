@@ -21,7 +21,8 @@ export interface BuildNode {
   runs: number; // number of successful jobs (build only)
   attempts: number; // expected number of attempts = runs / passRate (build only)
   unitPrice: number; // price per unit (buy only)
-  priceKnown: boolean; // whether the market price is known
+  priceKnown: boolean; // whether the item has a price (override or market); false = not on the market
+  forcedBuild: boolean; // crafted because it is not on the market, even though "buy" was chosen
   buyCost: number; // quantity × unitPrice (buy only)
   jobCost: number; // manufactureCost × attempts × costFactor (Capital Components discounted) (build only)
   jobTime: number; // seconds, effectiveTime × attempts (build only)
@@ -69,8 +70,11 @@ function buildNode(
   const craftable = recipe != null;
   const icon = iconUrl(data.iconByItemId.get(itemId));
 
-  // Build only if: build mode, a recipe exists, and there is no cycle.
-  const canBuild = mode === "build" && recipe != null && !visited.has(itemId);
+  // Build if a recipe exists, there is no cycle, and either build mode was chosen or
+  // the item is not on the market (then its own production cost stands in for a price).
+  const price = priceFor(itemId, data, priceOverrides);
+  const buildable = recipe != null && !visited.has(itemId);
+  const canBuild = buildable && (mode === "build" || !price.known);
 
   if (canBuild) {
     const r = recipe as Recipe;
@@ -102,21 +106,17 @@ function buildNode(
     // A manufacture job consumes a blueprint (one per attempt). Reverse does NOT
     // consume blueprints (it produces them from datacores), so for kind === "reverse"
     // no blueprint node is added — this also fixes the blueprintId self-reference.
-    if (r.kind === "manufacture") {
+    if (r.kind === "manufacture" && r.blueprintId !== 0) {
       const bpId = r.blueprintId;
       const bpRecipe = data.recipeByItemId.get(bpId);
       const bpCraftable = bpRecipe != null;
-      const bpPrice = priceFor(bpId, data, priceOverrides);
-      // Show the blueprint only if it is craftable or has a known price;
-      // otherwise (no recipe and no price) the contribution is 0, as before.
-      if (bpCraftable || bpPrice.known) {
-        const bpName = bpRecipe?.name ?? `${name} Blueprint`;
-        const bpType = bpRecipe?.categoryName ?? "Blueprint";
-        const bpMode: NodeMode = buildSet.has(bpId) && bpCraftable ? "build" : "buy";
-        children.push(
-          buildNode(bpId, bpName, bpType, attempts, bpMode, `${keyPath}/bp:${bpId}`, params, nextVisited, true),
-        );
-      }
+      // Always shown: with no price and no recipe it is a "not on the market" node of unknown cost.
+      const bpName = bpRecipe?.name ?? `${name} Blueprint`;
+      const bpType = bpRecipe?.categoryName ?? "Blueprint";
+      const bpMode: NodeMode = buildSet.has(bpId) && bpCraftable ? "build" : "buy";
+      children.push(
+        buildNode(bpId, bpName, bpType, attempts, bpMode, `${keyPath}/bp:${bpId}`, params, nextVisited, true),
+      );
     }
 
     const pct = Math.min(100, Math.max(0, capComponentCostReduction));
@@ -138,7 +138,8 @@ function buildNode(
       runs,
       attempts,
       unitPrice: 0,
-      priceKnown: true,
+      priceKnown: price.known,
+      forcedBuild: mode !== "build",
       buyCost: 0,
       jobCost,
       jobTime,
@@ -148,9 +149,8 @@ function buildNode(
     };
   }
 
-  // Buy mode (or not craftable / cycle).
-  const { price, known } = priceFor(itemId, data, priceOverrides);
-  const buyCost = quantity * price;
+  // Buy mode (or not craftable / cycle). Unknown price → cost 0, flagged priceKnown: false.
+  const buyCost = quantity * price.price;
   return {
     key: keyPath,
     itemId,
@@ -164,8 +164,9 @@ function buildNode(
     quantity,
     runs: 0,
     attempts: 0,
-    unitPrice: price,
-    priceKnown: known,
+    unitPrice: price.price,
+    priceKnown: price.known,
+    forcedBuild: false,
     buyCost,
     jobCost: 0,
     jobTime: 0,
@@ -220,6 +221,12 @@ export interface JobRow {
   jobTime: number;
 }
 
+export interface UnpricedItem {
+  itemId: number;
+  name: string;
+  quantity: number;
+}
+
 export interface TreeSummary {
   shoppingList: AggregatedMaterial[]; // materials we buy (buy nodes, excluding blueprints)
   categorySubtotals: CategorySubtotal[];
@@ -229,7 +236,8 @@ export interface TreeSummary {
   totalBlueprintCost: number; // cost of bought blueprints
   grandTotal: number;
   totalTime: number;
-  buyFinishedCost: number | null; // cost to buy the finished item
+  buyFinishedCost: number | null; // cost to buy the finished item (null = not on the market)
+  unpricedItems: UnpricedItem[]; // bought items with no price: their cost is NOT in the totals
   relevantSkills: string[]; // industry skills involved in build nodes
 }
 
@@ -237,6 +245,7 @@ export interface TreeSummary {
 export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary {
   const buyMap = new Map<number, AggregatedMaterial>();
   const jobMap = new Map<number, JobRow>();
+  const unpricedMap = new Map<number, UnpricedItem>();
   const skills = new Set<string>();
   let totalBuyCost = 0;
   let totalJobCost = 0;
@@ -245,6 +254,11 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
 
   const walk = (node: BuildNode): void => {
     if (node.mode === "buy") {
+      if (!node.priceKnown) {
+        const u = unpricedMap.get(node.itemId);
+        if (u) u.quantity += node.quantity;
+        else unpricedMap.set(node.itemId, { itemId: node.itemId, name: node.name, quantity: node.quantity });
+      }
       // Bought blueprints go into a separate bucket; not added to the material list.
       if (node.isBlueprint) {
         totalBlueprintCost += node.buyCost;
@@ -326,6 +340,7 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
     grandTotal: totalBuyCost + totalJobCost + totalBlueprintCost,
     totalTime,
     buyFinishedCost,
+    unpricedItems: [...unpricedMap.values()].sort((a, b) => a.itemId - b.itemId),
     relevantSkills: sortSkillsByTier([...skills]),
   };
 }

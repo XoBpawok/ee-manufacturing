@@ -86,7 +86,8 @@ export function SummaryPanel({
           <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
             <InputNumber
               size="small"
-              value={m.unitPrice}
+              value={m.priceKnown ? m.unitPrice : null}
+              placeholder={t("tree.priceUnknown")}
               min={0}
               disabled={pricesLoading}
               style={{ width: 130 }}
@@ -110,7 +111,7 @@ export function SummaryPanel({
       dataIndex: "total",
       key: "total",
       align: "right",
-      render: (value: number) => formatISK(value),
+      render: (value: number, m) => (m.priceKnown ? formatISK(value) : <Text type="secondary">—</Text>),
     },
   ];
 
@@ -164,6 +165,16 @@ export function SummaryPanel({
 
   return (
     <>
+      {summary.unpricedItems.length > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          message={t("summary.unpricedWarning", {
+            items: summary.unpricedItems.map((u) => `${u.name} ×${formatQuantity(u.quantity)}`).join(", "),
+          })}
+          style={{ marginBottom: 16 }}
+        />
+      )}
       {pricesLoading && (
         <Alert
           type="info"
@@ -219,7 +230,8 @@ export function SummaryPanel({
               <InputNumber
                 variant="borderless"
                 controls={false}
-                value={finishedUnitPrice}
+                value={finishedPriceKnown ? finishedUnitPrice : null}
+                placeholder={t("tree.priceUnknown")}
                 min={0}
                 disabled={pricesLoading}
                 status={finishedPriceKnown ? undefined : "warning"}

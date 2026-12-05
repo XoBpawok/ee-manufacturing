@@ -48,7 +48,7 @@ describe("buildTree + summarizeTree", () => {
     const params = baseParams(makeData(), new Set());
     const tree = buildTree(params);
     expect(tree.mode).toBe("build");
-    expect(tree.children).toHaveLength(1);
+    expect(tree.children.filter((c) => !c.isBlueprint)).toHaveLength(1);
     const comp = tree.children[0];
     expect(comp.mode).toBe("buy");
     expect(comp.quantity).toBe(2);
@@ -67,7 +67,7 @@ describe("buildTree + summarizeTree", () => {
     const comp = tree.children[0];
     expect(comp.mode).toBe("build");
     expect(comp.runs).toBe(2); // 2 components, output 1
-    expect(comp.children).toHaveLength(1);
+    expect(comp.children.filter((c) => !c.isBlueprint)).toHaveLength(1); // + unpriced blueprint node
     const mineral = comp.children[0];
     expect(mineral.mode).toBe("buy");
     expect(mineral.craftable).toBe(false);
@@ -230,10 +230,16 @@ describe("blueprint cost (некрафтований блюпрінт)", () => {
     expect(sum.shoppingList.some((m) => m.itemId === 9001 || m.itemId === 9002)).toBe(false);
   });
 
-  it("блюпрінт без ціни й без рецепту не додає дочірній вузол", () => {
-    const tree = buildTree(baseParams(makeData(), new Set([2])));
-    expect(tree.children.every((c) => !c.isBlueprint)).toBe(true);
-    expect(tree.children[0].children.every((c) => !c.isBlueprint)).toBe(true);
+  it("блюпрінт без ціни й без рецепту — вузол «немає на ринку», вартість невідома", () => {
+    const params = baseParams(makeData(), new Set([2]));
+    const tree = buildTree(params);
+    const bp = tree.children.find((c) => c.isBlueprint)!;
+    expect(bp.itemId).toBe(9001);
+    expect(bp.mode).toBe("buy");
+    expect(bp.priceKnown).toBe(false);
+    expect(bp.buyCost).toBe(0);
+    const sum = summarizeTree(tree, params);
+    expect(sum.unpricedItems.map((u) => u.itemId).sort()).toEqual([9001, 9002]);
   });
 
   it("fullBuildSet збирає всі craftable у піддереві (без блюпрінтів)", () => {
@@ -325,5 +331,46 @@ describe("blueprint craft (craftable блюпрінт через реверс)",
     expect(tree.children.every((c) => !c.isBlueprint)).toBe(true);
     // nodeTotal = datacore (buy) + jobCost; the blueprint's market price (2000) is NOT added
     expect(tree.nodeTotal).toBe(tree.children[0].buyCost + tree.jobCost);
+  });
+});
+
+describe("немає на ринку", () => {
+  it("craftable предмет без ціни крафтиться навіть у ручному режимі «купити»", () => {
+    const data = makeData();
+    data.priceByItemId.delete(2); // component not on the market
+    const params = baseParams(data, new Set()); // user did not choose to build it
+    const comp = buildTree(params).children.find((c) => c.itemId === 2)!;
+    expect(comp.mode).toBe("build");
+    expect(comp.forcedBuild).toBe(true);
+    expect(comp.priceKnown).toBe(false);
+    expect(comp.nodeTotal).toBe(50 * 2 + 10 * 2 * 5); // job + minerals = own production cost
+  });
+
+  it("предмет із ціною на ринку не крафтиться примусово", () => {
+    const comp = buildTree(baseParams(makeData(), new Set())).children.find((c) => c.itemId === 2)!;
+    expect(comp.mode).toBe("buy");
+    expect(comp.forcedBuild).toBe(false);
+    expect(comp.priceKnown).toBe(true);
+  });
+
+  it("ручний override ціни робить предмет купівельним", () => {
+    const data = makeData();
+    data.priceByItemId.delete(2);
+    const params = { ...baseParams(data, new Set<number>()), priceOverrides: new Map([[2, 7]]) };
+    const comp = buildTree(params).children.find((c) => c.itemId === 2)!;
+    expect(comp.mode).toBe("buy");
+    expect(comp.buyCost).toBe(14);
+  });
+
+  it("сировина без ціни — у списку unpricedItems, вартість не 0-ціна, а невідома", () => {
+    const data = makeData();
+    data.priceByItemId.delete(3); // mineral not on the market, no recipe
+    const params = { ...baseParams(data, new Set([2])), priceOverrides: new Map([[9001, 1], [9002, 1]]) };
+    const tree = buildTree(params);
+    const mineral = tree.children.find((c) => c.itemId === 2)!.children.find((c) => c.itemId === 3)!;
+    expect(mineral.priceKnown).toBe(false);
+    const sum = summarizeTree(tree, params);
+    expect(sum.unpricedItems).toEqual([{ itemId: 3, name: "Mineral", quantity: 20 }]);
+    expect(sum.shoppingList.find((m) => m.itemId === 3)!.priceKnown).toBe(false);
   });
 });
