@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Korean
 const ko: Resource = {
   nav: {
+    manualPricesHint: "켜짐 — 직접 가격을 입력할 수 있으며(모두와 공유) 시장 가격을 대체합니다. 꺼짐 — 모든 가격은 실시간 시장 주문에서.",
+    manualPrices: "수동 가격",
     calculator: "계산기",
     rating: "수익 상위",
   },
@@ -18,9 +20,12 @@ const ko: Resource = {
     all: "전체",
     none: "없음",
     dash: "—",
-    marketValue: "집계 값: {{value}}",
+    marketValue: "시장 최저: {{value}}",
   },
   calc: {
+    ordersFailed: "{{count}}개 품목의 실시간 주문을 불러오지 못함 — 시장 스냅샷 사용(또는 시장에 없음으로 처리).",
+    ordersMore: "{{count}}개 품목의 추가 주문 불러오는 중…",
+    ordersLoading: "시장 주문 불러오는 중: {{done}}/{{total}}",
     loading: "게임 데이터 불러오는 중…",
     noBlueprint: "이 아이템에는 블루프린트가 없습니다",
     item: "아이템",
@@ -51,6 +56,7 @@ const ko: Resource = {
     lockedTooltip: "잠김: {{skill}} 레벨 {{level}} 필요",
   },
   tree: {
+    notEnough: "시장에 {{count}}개뿐",
     item: "아이템",
     type: "유형",
     quantity: "수량",
@@ -72,8 +78,10 @@ const ko: Resource = {
     buy: "구매",
   },
   summary: {
-    unpricedWarning:
-      "시장에 없고 제작할 수 없음: {{items}}. 이 비용은 합계에 포함되지 않습니다 — 가격을 직접 입력하세요.",
+    needHave: "{{name}} (필요 {{need}}, 시장 {{have}})",
+    infeasibleShort: "불가능",
+    infeasibleHint: "직접 가격으로 추정하려면 상단의 「수동 가격」을 켜세요.",
+    infeasible: "이 레시피로 제작 불가: 시장에 충분하지 않고 제작할 수도 없음",
     totalCraft: "합계 (제작)",
     materials: "재료",
     jobsCost: "작업 비용",
@@ -101,6 +109,8 @@ const ko: Resource = {
     reverse: "리버스",
   },
   rating: {
+    snapshotMissing: "시장 주문 스냅샷 없음 — 순위를 계산할 수 없습니다. 로컬: npm run fetch-data.",
+    snapshot: "가격 — {{time}} 시장 주문 스냅샷",
     item: "아이템",
     category: "카테고리",
     sellPrice: "판매 가격",
@@ -117,8 +127,7 @@ const ko: Resource = {
     top50: "제작 시 가장 수익성 높은 상위 50",
     top50Selected:
       "가장 수익성 높은 상위 50 — 선택한 카테고리 ({{enabled}}/{{total}})",
-    description:
-      "제작 비용은 블루프린트 가격을 포함하여 최대 스킬 기준으로 원자재까지 계산됩니다. 저장된(내) 가격이 우선하며, 시장(주간 평균) 가격이 함께 표시됩니다. 행을 클릭하면 제품, 재료, 블루프린트의 가격을 편집할 수 있습니다.",
+    description: "제작 비용은 최대 스킬 기준 원자재까지 계산: 원자재와 블루프린트는 1회 분량을 시장 주문에서 구매(부족하면 제외), 판매가 = 최저 주문. 행을 클릭하면 상세.",
     categories: "카테고리:",
   },
   drawer: {
@@ -129,8 +138,7 @@ const ko: Resource = {
     craftCost: "제작 비용",
     profit: "이익",
     margin: "마진",
-    ingredientsNote:
-      "재료(원자재)와 블루프린트의 가격. 저장된 가격이 우선하며, 필드 아래에 시장(주간 평균) 가격이 표시됩니다. {{cost}} — 현재 제작 비용.",
+    ingredientsNote: "재료와 블루프린트 가격은 시장 주문 기준(「수동 가격」 켜면 직접 입력값). {{cost}} — 현재 제작 비용.",
   },
   freshness: {
     today: "오늘 업데이트됨",
@@ -142,6 +150,25 @@ const ko: Resource = {
     h: "시",
     m: "분",
     s: "초",
+  },
+  market: {
+    title: "실시간 판매 주문",
+    open: "마켓: 최저가 매물",
+    price: "가격",
+    available: "수량",
+    sold: "판매됨",
+    soldHint: "등록 후 판매된 수량 (판매 / 등록) — 실제로 팔리는지 판단 근거",
+    station: "정거장",
+    npc: "NPC 주문: 고정 가격, 무제한 수량",
+    noOrders: "판매 주문 없음",
+    rateLimited: "echoes.mobi 요청이 너무 많습니다. 1분 후 다시 시도하세요",
+    error: "주문을 불러오지 못했습니다",
+    fillOk: "{{needed}}개 구매: {{cost}} (평균 {{avg}}/개, 주문 {{orders}}건)",
+    fillPartial: "{{needed}}개 구매 불가: {{filled}}개만 있음, {{cost}}",
+    fillPartialMore: "첫 페이지는 {{needed}}개 중 {{filled}}개만 충족 ({{cost}}), 이후 더 비싼 주문",
+    vsCalcOverride: "계산 가격 {{price}}/개 — 직접 입력한 가격 · 호가 {{diff}}",
+    totals: "마켓: 주문 {{orders}}건, {{volume}}개",
+    totalsMore: "최저가 주문 {{orders}}건: {{volume}}개 (이후 더 비싼 주문 있음)",
   },
   feedback: {
     button: "피드백 남기기",

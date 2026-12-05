@@ -48,10 +48,8 @@ export interface CraftableItem {
 export interface GameData {
   craftables: CraftableItem[];
   recipeByItemId: Map<number, Recipe>;
-  priceByItemId: Map<number, number>; // estimated_price
   iconByItemId: Map<number, number>; // itemId → iconId
   skillByName: Map<string, Skill>; // industry skills (efficiency/time)
-  fetchedAt: number;
 }
 
 /** URL of the item's small icon on echoes.mobi. */

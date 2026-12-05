@@ -86,8 +86,31 @@ export function CalculatorPage() {
             </Space>
           </Card>
 
-          {!calc.tree || !calc.summary ? (
+          {calc.ordersFailed > 0 && (
+            <Alert type="warning" showIcon message={t("calc.ordersFailed", { count: calc.ordersFailed })} />
+          )}
+          {calc.ordersLoadingMore > 0 && calc.tree && (
+            <Alert
+              type="info"
+              showIcon
+              icon={<Spin size="small" />}
+              message={t("calc.ordersMore", { count: calc.ordersLoadingMore })}
+            />
+          )}
+          {!calc.data.recipeByItemId.has(calc.rootItemId) ? (
             <Alert type="warning" showIcon message={t("calc.noBlueprint")} />
+          ) : !calc.tree || !calc.summary ? (
+            <div style={{ textAlign: "center", padding: 60 }}>
+              <Spin
+                size="large"
+                tip={t("calc.ordersLoading", {
+                  done: calc.ordersTotal - calc.ordersPending,
+                  total: calc.ordersTotal,
+                })}
+              >
+                <div style={{ padding: 40 }} />
+              </Spin>
+            </div>
           ) : (
             <Row gutter={[16, 16]}>
               <Col xs={24} xl={5}>
@@ -110,11 +133,13 @@ export function CalculatorPage() {
                   <SummaryPanel
                     summary={calc.summary}
                     rootItemId={calc.rootItemId}
+                    rootName={calc.tree.name}
                     onPriceChange={calc.setPriceOverride}
                     priceOverrides={calc.priceOverrides}
                     priceMeta={calc.priceMeta}
-                    marketPrices={calc.data.priceByItemId}
+                    marketPrices={calc.marketPrices}
                     pricesLoading={calc.pricesLoading}
+                    editable={calc.manualPrices}
                   />
                   <Collapse
                     items={[
@@ -130,8 +155,9 @@ export function CalculatorPage() {
                             onPriceChange={calc.setPriceOverride}
                             priceOverrides={calc.priceOverrides}
                             priceMeta={calc.priceMeta}
-                            marketPrices={calc.data.priceByItemId}
+                            marketPrices={calc.marketPrices}
                             pricesLoading={calc.pricesLoading}
+                            editable={calc.manualPrices}
                           />
                         ),
                       },

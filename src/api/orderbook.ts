@@ -1,0 +1,185 @@
+import type { Book, Books, SellOrder } from "../domain/orderbook";
+
+// Live sell orders from echoes.mobi (undocumented, CORS *, per-IP rate limit → 429 with
+// Retry-After). Pages hold ~10–16 orders, cheapest first. There is no bulk endpoint, so
+// the calculator loads one book per item of its tree; the rating page uses a CI snapshot
+// (scripts/fetch-orderbook.mjs → public/data/orderbook.json).
+const ORDERBOOK_URL = (typeId: number, page: number) =>
+  `https://echoes.mobi/api/market/orderbook/${typeId}/sellers?page=${page}`;
+const STATIONS_URL = "https://echoes.mobi/data/stations.en.json";
+const SNAPSHOT_URL = `${import.meta.env.BASE_URL}data/orderbook.json`;
+
+/** In-memory cache lifetime: live orders change, but reopening a page shouldn't refetch. */
+const TTL_MS = 5 * 60 * 1000;
+const MAX_CONCURRENT = 6;
+const MAX_RETRIES = 4;
+
+export interface OrderBookPage {
+  orders: SellOrder[];
+  /** More orders exist beyond this page. */
+  hasMore: boolean;
+  fetchedAt?: string;
+}
+/** Page 0 — what the market popover shows. */
+export type OrderBookSnapshot = OrderBookPage;
+
+export class RateLimitedError extends Error {
+  constructor() {
+    super("echoes.mobi rate limit (429)");
+  }
+}
+
+interface RawOrder {
+  order_id: number;
+  bid: number;
+  price: number;
+  vol_remaining: number | null;
+  vol_remaining_unlimited?: boolean;
+  vol_entered: number | null;
+  vol_entered_unlimited?: boolean;
+  station_id: number;
+  npc?: boolean;
+}
+
+interface RawResponse {
+  orders?: RawOrder[];
+  has_more?: boolean;
+  fetched_at?: string;
+}
+
+/** Pure: raw response → page (sell orders only, sorted by price). */
+export function parseOrderBook(raw: RawResponse): OrderBookPage {
+  const orders: SellOrder[] = (raw.orders ?? [])
+    .filter((o) => o.bid === 0 && o.price > 0)
+    .map((o) => {
+      const unlimited = !!o.vol_remaining_unlimited || !!o.npc;
+      return {
+        id: o.order_id,
+        price: o.price,
+        remaining: unlimited ? Infinity : (o.vol_remaining ?? 0),
+        entered: unlimited || o.vol_entered_unlimited ? Infinity : (o.vol_entered ?? 0),
+        stationId: o.station_id,
+        npc: !!o.npc,
+      };
+    })
+    .sort((a, b) => a.price - b.price);
+  // raw.summary is ignored: it is an older sweep and contradicts the live orders.
+  return { orders, hasMore: !!raw.has_more, fetchedAt: raw.fetched_at };
+}
+
+/** Merges pages into one book (dedupe by order id, cheapest first). */
+export function mergePages(pages: OrderBookPage[]): Book {
+  const byId = new Map<number, SellOrder>();
+  for (const p of pages) for (const o of p.orders) byId.set(o.id, o);
+  return {
+    orders: [...byId.values()].sort((a, b) => a.price - b.price),
+    hasMore: pages.length > 0 && pages[pages.length - 1].hasMore,
+  };
+}
+
+// ---- Request limiter: at most MAX_CONCURRENT requests in flight ----
+
+let active = 0;
+const waiting: Array<() => void> = [];
+
+async function limited<T>(fn: () => Promise<T>): Promise<T> {
+  if (active >= MAX_CONCURRENT) await new Promise<void>((r) => waiting.push(r));
+  active++;
+  try {
+    return await fn();
+  } finally {
+    active--;
+    waiting.shift()?.();
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchPageRaw(typeId: number, page: number): Promise<OrderBookPage> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await limited(() =>
+      fetch(ORDERBOOK_URL(typeId, page), { headers: { Accept: "application/json" } }),
+    );
+    if (res.status === 429) {
+      if (attempt >= MAX_RETRIES) throw new RateLimitedError();
+      const retryAfter = Number(res.headers.get("Retry-After"));
+      await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1000 * 2 ** attempt);
+      continue;
+    }
+    if (!res.ok) throw new Error(`orderbook ${typeId}/${page} → HTTP ${res.status}`);
+    return parseOrderBook((await res.json()) as RawResponse);
+  }
+}
+
+const cache = new Map<string, { at: number; promise: Promise<OrderBookPage> }>();
+
+/** One page of an item's sell orders (cached for a few minutes; failures are not cached). */
+export function fetchBookPage(typeId: number, page: number): Promise<OrderBookPage> {
+  const key = `${typeId}:${page}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.promise;
+  const promise = fetchPageRaw(typeId, page);
+  cache.set(key, { at: Date.now(), promise });
+  promise.catch(() => cache.delete(key));
+  return promise;
+}
+
+/** First page — the cheapest orders. */
+export function fetchSellOrders(typeId: number): Promise<OrderBookSnapshot> {
+  return fetchBookPage(typeId, 0);
+}
+
+// ---- CI snapshot (rating page, and fallback when a live book fails) ----
+
+/** public/data/orderbook.json: first page per item; remaining −1 = unlimited. */
+export interface RawSnapshot {
+  fetched_at: string;
+  books: Record<string, { m: 0 | 1; o: Array<[number, number]> }>;
+}
+
+export interface BooksSnapshot {
+  fetchedAt: string;
+  books: Books;
+}
+
+/** Pure: snapshot file → books. */
+export function parseSnapshot(raw: RawSnapshot): BooksSnapshot {
+  const books: Books = new Map();
+  for (const [id, b] of Object.entries(raw.books)) {
+    books.set(Number(id), {
+      hasMore: b.m === 1,
+      orders: b.o.map(([price, rem], i) => ({
+        id: i,
+        price,
+        remaining: rem < 0 ? Infinity : rem,
+        entered: rem < 0 ? Infinity : rem,
+        stationId: 0,
+        npc: rem < 0,
+      })),
+    });
+  }
+  return { fetchedAt: raw.fetched_at, books };
+}
+
+let snapshotPromise: Promise<BooksSnapshot | null> | null = null;
+
+/** Loads the snapshot once; null when it is missing (e.g. local dev without the script). */
+export function loadBooksSnapshot(): Promise<BooksSnapshot | null> {
+  snapshotPromise ??= fetch(SNAPSHOT_URL)
+    .then(async (r) => (r.ok ? parseSnapshot((await r.json()) as RawSnapshot) : null))
+    .catch(() => null);
+  return snapshotPromise;
+}
+
+let stationsPromise: Promise<Record<string, string>> | null = null;
+
+/** Station names (~320 KB), loaded once on first use; empty map on failure. */
+export function fetchStationNames(): Promise<Record<string, string>> {
+  stationsPromise ??= fetch(STATIONS_URL)
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : {}))
+    .catch(() => {
+      stationsPromise = null;
+      return {};
+    });
+  return stationsPromise;
+}

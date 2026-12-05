@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Polish
 const pl: Resource = {
   nav: {
+    manualPricesHint: "Włączone — możesz wpisać własne ceny (wspólne dla wszystkich), zastępują rynkowe. Wyłączone — wszystkie ceny z aktywnych zleceń.",
+    manualPrices: "Ceny ręczne",
     calculator: "Kalkulator",
     rating: "Najbardziej opłacalne",
   },
@@ -18,9 +20,12 @@ const pl: Resource = {
     all: "Wszystkie",
     none: "Żadna",
     dash: "—",
-    marketValue: "wartość zagregowana: {{value}}",
+    marketValue: "rynek od: {{value}}",
   },
   calc: {
+    ordersFailed: "Nie udało się wczytać zleceń dla {{count}} przedm. — użyto zrzutu rynku (lub uznano za niedostępne).",
+    ordersMore: "Doczytuję głębsze zlecenia dla {{count}} przedm.…",
+    ordersLoading: "Wczytuję zlecenia z rynku: {{done}}/{{total}}",
     loading: "Ładowanie danych gry…",
     noBlueprint: "Ten przedmiot nie ma schematu",
     item: "Przedmiot",
@@ -51,6 +56,7 @@ const pl: Resource = {
     lockedTooltip: "Zablokowane: wymaga {{skill}} na poziomie {{level}}",
   },
   tree: {
+    notEnough: "na rynku tylko {{count}}",
     item: "Przedmiot",
     type: "Typ",
     quantity: "Ilość",
@@ -72,8 +78,10 @@ const pl: Resource = {
     buy: "kup",
   },
   summary: {
-    unpricedWarning:
-      "Brak na rynku i nie da się wyprodukować: {{items}}. Ich koszt nie jest wliczony w sumy — wpisz cenę ręcznie.",
+    needHave: "{{name}} (potrzeba {{need}}, na rynku {{have}})",
+    infeasibleShort: "niemożliwe",
+    infeasibleHint: "Aby oszacować z własną ceną, włącz „Ceny ręczne” u góry.",
+    infeasible: "Nie da się wykonać według receptury: na rynku brakuje tego, a nie da się tego wyprodukować",
     totalCraft: "Razem (wytwarzanie)",
     materials: "Materiały",
     jobsCost: "Koszt zadań",
@@ -101,6 +109,8 @@ const pl: Resource = {
     reverse: "wsteczna",
   },
   rating: {
+    snapshotMissing: "Zrzut zleceń niedostępny — ranking nie do policzenia. Lokalnie: npm run fetch-data.",
+    snapshot: "Ceny — zrzut zleceń rynku z {{time}}",
     item: "Przedmiot",
     category: "Kategoria",
     sellPrice: "Cena sprzedaży",
@@ -116,8 +126,7 @@ const pl: Resource = {
     loading: "Obliczanie rankingu…",
     top50: "Top 50 najbardziej opłacalnych do wytworzenia",
     top50Selected: "Top 50 najbardziej opłacalnych — wybrane kategorie ({{enabled}}/{{total}})",
-    description:
-      "Koszt wytworzenia liczony jest „do surowca” przy maksymalnych umiejętnościach, z cenami schematów. Zapisane (Twoje) ceny mają priorytet; cena rynkowa (średnia tygodniowa) pokazywana jest obok. Kliknij wiersz, aby edytować ceny produktu, składników i schematów.",
+    description: "Koszt produkcji do surowców przy max umiejętnościach: surowce i blueprinty kupowane ze zleceń na jeden przebieg (za mało → przedmiot odpada); cena sprzedaży = najtańsze zlecenie. Kliknij wiersz, by zobaczyć szczegóły.",
     categories: "Kategorie:",
   },
   drawer: {
@@ -128,8 +137,7 @@ const pl: Resource = {
     craftCost: "Koszt wytworzenia",
     profit: "Zysk",
     margin: "Marża",
-    ingredientsNote:
-      "Ceny składników (surowców) i schematów. Zapisane ceny mają priorytet; pod polem znajduje się cena rynkowa (średnia tygodniowa). {{cost}} — bieżący koszt wytworzenia.",
+    ingredientsNote: "Ceny składników i blueprintów ze zleceń rynku (Twoje przy „Cenach ręcznych”). {{cost}} — bieżący koszt.",
   },
   freshness: {
     today: "zaktualizowano dzisiaj",
@@ -141,6 +149,25 @@ const pl: Resource = {
     h: "godz",
     m: "min",
     s: "s",
+  },
+  market: {
+    title: "aktywne zlecenia sprzedaży",
+    open: "Rynek: najtańsze oferty",
+    price: "Cena",
+    available: "Dostępne",
+    sold: "Sprzedano",
+    soldHint: "Ile sprzedano ze zlecenia od wystawienia (sprzedano / wystawiono) — znak, że ktoś kupuje",
+    station: "Stacja",
+    npc: "Zlecenie NPC: stała cena, nieograniczona ilość",
+    noOrders: "Brak zleceń sprzedaży",
+    rateLimited: "Za dużo zapytań do echoes.mobi, spróbuj za minutę",
+    error: "Nie udało się wczytać zleceń",
+    fillOk: "Kup {{needed}} szt.: {{cost}} (śr. {{avg}}/szt., zleceń: {{orders}})",
+    fillPartial: "Nie da się kupić {{needed}} szt.: dostępne tylko {{filled}} za {{cost}}",
+    fillPartialMore: "Pierwsza strona pokrywa tylko {{filled}} z {{needed}} ({{cost}}), dalej droższe zlecenia",
+    vsCalcOverride: "W obliczeniach {{price}}/szt. — cena wpisana ręcznie · arkusz {{diff}}",
+    totals: "Na rynku: {{orders}} zleceń, {{volume}} szt.",
+    totalsMore: "Najtańsze {{orders}} zleceń: {{volume}} szt. (dalej droższe)",
   },
   feedback: {
     button: "Zostaw opinię",

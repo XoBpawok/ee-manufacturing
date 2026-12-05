@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Turkish
 const tr: Resource = {
   nav: {
+    manualPricesHint: "Açık — kendi fiyatlarınızı girebilirsiniz (herkesle ortak); pazar fiyatlarının yerine geçer. Kapalı — tüm fiyatlar canlı emirlerden.",
+    manualPrices: "Elle fiyatlar",
     calculator: "Hesaplayıcı",
     rating: "En kârlılar",
   },
@@ -18,9 +20,12 @@ const tr: Resource = {
     all: "Tümü",
     none: "Hiçbiri",
     dash: "—",
-    marketValue: "toplam değer: {{value}}",
+    marketValue: "pazarda en düşük: {{value}}",
   },
   calc: {
+    ordersFailed: "{{count}} öğe için canlı emirler yüklenemedi — pazar anlık görüntüsü kullanıldı (ya da pazarda yok sayıldı).",
+    ordersMore: "{{count}} öğe için daha derin emirler yükleniyor…",
+    ordersLoading: "Pazar emirleri yükleniyor: {{done}}/{{total}}",
     loading: "Oyun verileri yükleniyor…",
     noBlueprint: "Bu öğenin bir blueprint'i yok",
     item: "Öğe",
@@ -51,6 +56,7 @@ const tr: Resource = {
     lockedTooltip: "Kilitli: {{skill}} seviye {{level}} gerekli",
   },
   tree: {
+    notEnough: "pazarda yalnızca {{count}}",
     item: "Öğe",
     type: "Tür",
     quantity: "Miktar",
@@ -72,8 +78,10 @@ const tr: Resource = {
     buy: "satın al",
   },
   summary: {
-    unpricedWarning:
-      "Pazarda yok ve üretilemiyor: {{items}}. Maliyetleri toplamlara dahil değil — fiyatı elle girin.",
+    needHave: "{{name}} (gereken {{need}}, pazarda {{have}})",
+    infeasibleShort: "imkânsız",
+    infeasibleHint: "Kendi fiyatınızla tahmin için üstte «Elle fiyatlar»ı açın.",
+    infeasible: "Bu tarifle üretilemez: pazarda yeterince yok ve üretilemiyor",
     totalCraft: "Toplam (üretim)",
     materials: "Malzemeler",
     jobsCost: "İş maliyeti",
@@ -101,6 +109,8 @@ const tr: Resource = {
     reverse: "tersine",
   },
   rating: {
+    snapshotMissing: "Emir anlık görüntüsü yok — sıralama hesaplanamaz. Yerelde: npm run fetch-data.",
+    snapshot: "Fiyatlar — {{time}} tarihli emir anlık görüntüsü",
     item: "Öğe",
     category: "Kategori",
     sellPrice: "Satış fiyatı",
@@ -117,8 +127,7 @@ const tr: Resource = {
     top50: "Üretimi en kârlı ilk 50",
     top50Selected:
       "En kârlı ilk 50 — seçili kategoriler ({{enabled}}/{{total}})",
-    description:
-      "Üretim maliyeti, blueprint fiyatları dahil olmak üzere maksimum yeteneklerle ham maddelere kadar hesaplanır. Kaydedilen (sizin) fiyatlarınız önceliklidir; piyasa (haftalık ortalama) fiyatı yanında gösterilir. Ürünün, malzemelerin ve blueprint'lerin fiyatlarını düzenlemek için bir satıra tıklayın.",
+    description: "Üretim maliyeti maks. becerilerle ham maddeye kadar: ham maddeler ve planlar bir çalıştırma için emirlerden alınır (yetmezse öğe çıkar); satış fiyatı = en ucuz emir. Ayrıntı için satıra tıklayın.",
     categories: "Kategoriler:",
   },
   drawer: {
@@ -129,8 +138,7 @@ const tr: Resource = {
     craftCost: "Üretim maliyeti",
     profit: "Kâr",
     margin: "Marj",
-    ingredientsNote:
-      "Malzemelerin (ham madde) ve blueprint'lerin fiyatları. Kaydedilen fiyatlar önceliklidir; alanın altında piyasa (haftalık ortalama) fiyatı bulunur. {{cost}} — güncel üretim maliyeti.",
+    ingredientsNote: "Malzeme ve plan fiyatları pazar emirlerinden («Elle fiyatlar» açıkken sizinkiler). {{cost}} — güncel maliyet.",
   },
   freshness: {
     today: "bugün güncellendi",
@@ -142,6 +150,25 @@ const tr: Resource = {
     h: "sa",
     m: "dk",
     s: "sn",
+  },
+  market: {
+    title: "canlı satış emirleri",
+    open: "Pazar: en ucuz teklifler",
+    price: "Fiyat",
+    available: "Mevcut",
+    sold: "Satılan",
+    soldHint: "Emir verildiğinden beri satılan adet (satılan / listelenen) — alıcı olduğunun işareti",
+    station: "İstasyon",
+    npc: "NPC emri: sabit fiyat, sınırsız miktar",
+    noOrders: "Satış emri yok",
+    rateLimited: "echoes.mobi'ye çok fazla istek, bir dakika sonra deneyin",
+    error: "Emirler yüklenemedi",
+    fillOk: "{{needed}} adet al: {{cost}} (ort. {{avg}}/adet, {{orders}} emir)",
+    fillPartial: "{{needed}} adet alınamaz: yalnızca {{filled}} adet, {{cost}}",
+    fillPartialMore: "İlk sayfa {{needed}} adedin yalnızca {{filled}} adedini karşılıyor ({{cost}}), sonrası daha pahalı",
+    vsCalcOverride: "Hesaplama {{price}}/adet kullanır — elle girilen fiyat · emir defteri {{diff}}",
+    totals: "Pazarda: {{orders}} emir, {{volume}} adet",
+    totalsMore: "En ucuz {{orders}} emir: {{volume}} adet (daha pahalıları var)",
   },
   feedback: {
     button: "Geri bildirim bırak",

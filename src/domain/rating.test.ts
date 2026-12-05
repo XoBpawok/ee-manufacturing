@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { GameData, Recipe } from "../api/types";
+import type { Recipe } from "../api/types";
+import { order, unlimitedBooks, type TestData } from "./testBooks";
+import type { Book } from "./orderbook";
 import { rankCraftProfits, recipeCategories } from "./rating";
 
-function gameData(recipes: Recipe[], prices: [number, number][]): GameData {
+function gameData(recipes: Recipe[], prices: [number, number][]): TestData {
   return {
     craftables: [],
     recipeByItemId: new Map(recipes.map((r) => [r.itemId, r])),
-    priceByItemId: new Map(prices),
+    books: unlimitedBooks(prices),
     iconByItemId: new Map(),
     skillByName: new Map(),
-    fetchedAt: 0,
   };
 }
 
@@ -29,7 +30,7 @@ describe("rankCraftProfits", () => {
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
     const data = gameData([widget], [[1, 5000], [2, 100]]);
-    const [row] = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels });
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     // craftCost = (1000 + 100×2)/1 = 1200
     expect(row.craftCost).toBe(1200);
     expect(row.sellPrice).toBe(5000);
@@ -49,7 +50,7 @@ describe("rankCraftProfits", () => {
       materials: [{ id: 3, name: "Min", type: "Mineral", quantity: 10 }],
     });
     const data = gameData([ship, comp], [[1, 99999], [2, 777], [3, 5]]);
-    const row = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels })
+    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels })
       .find((r) => r.itemId === 1)!;
     // comp = (50 + 5×10)/1 = 100; ship = (1000 + 100×2)/1 = 1200
     expect(row.craftCost).toBe(1200);
@@ -63,7 +64,7 @@ describe("rankCraftProfits", () => {
       materials: [{ id: 6, name: "Base", type: "Base", quantity: 1 }],
     });
     const data = gameData([re], [[5, 5000], [6, 100]]);
-    const [row] = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels });
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     // cost = (100 + 100×1)/(1×0.5) = 400; time = (60 + 0)/0.5 = 120
     expect(row.craftCost).toBe(400);
     expect(row.craftTime).toBe(120);
@@ -76,7 +77,7 @@ describe("rankCraftProfits", () => {
     });
     // id2 has neither a recipe nor a price → known=false
     const data = gameData([widget], [[1, 5000]]);
-    const rows = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels });
+    const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     expect(rows.find((r) => r.itemId === 1)).toBeUndefined();
   });
 
@@ -91,7 +92,7 @@ describe("rankCraftProfits", () => {
     });
     // both: cost=10, time=3600(1h); profit lo=90, hi=990 → hi is higher
     const data = gameData([lo, hi], [[1, 100], [2, 1000], [9, 10]]);
-    const rows = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels, limit: 1 });
+    const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, limit: 1 });
     expect(rows).toHaveLength(1);
     expect(rows[0].itemId).toBe(2);
   });
@@ -103,7 +104,7 @@ describe("rankCraftProfits", () => {
     });
     const data = gameData([widget], [[1, 5000], [2, 100]]);
     const overrides = new Map<number, number>([[2, 1]]); // make the raw material cheaper
-    const [row] = rankCraftProfits({ data, priceOverrides: overrides, levels: noLevels });
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: overrides, levels: noLevels });
     expect(row.craftCost).toBe(1); // (0 + 1×1)/1
   });
 
@@ -113,7 +114,7 @@ describe("rankCraftProfits", () => {
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
     const data = gameData([widget], [[1, 5000], [2, 100], [901, 300]]);
-    const [row] = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels });
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     // craftCost = (1000 + 300 + 100×2)/1 = 1500
     expect(row.craftCost).toBe(1500);
   });
@@ -124,7 +125,7 @@ describe("rankCraftProfits", () => {
       materials: [{ id: 6, name: "Base", type: "Base", quantity: 1 }],
     });
     const data = gameData([re], [[5, 5000], [6, 100], [905, 50]]);
-    const [row] = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels });
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     // cost = (100 + 0 + 100×1)/(1×0.5) = 400 — blueprint price 905 is NOT counted for reverse
     expect(row.craftCost).toBe(400);
   });
@@ -139,7 +140,7 @@ describe("rankCraftProfits", () => {
       materials: [{ id: 7, name: "Datacore", type: "Datacore", quantity: 2 }],
     });
     const data = gameData([widget, bp], [[1, 5000], [2, 100], [7, 50]]); // 901 has no price
-    const row = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels }).find((r) => r.itemId === 1)!;
+    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find((r) => r.itemId === 1)!;
     // blueprint craft = (200 + 50×2)/0.5 = 600 → widget = 1000 + 600 + 100×2 = 1800
     expect(row.craftCost).toBe(1800);
     expect(row.craftCostMarket).toBe(1800);
@@ -151,7 +152,7 @@ describe("rankCraftProfits", () => {
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
     const data = gameData([widget], [[1, 5000], [2, 100]]); // 901: no price, no recipe
-    expect(rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels })).toEqual([]);
+    expect(rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels })).toEqual([]);
   });
 
   it("рецепт без блюпрінта (blueprintId 0) не вимагає ціни блюпрінта", () => {
@@ -160,7 +161,7 @@ describe("rankCraftProfits", () => {
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
     const data = gameData([widget], [[1, 5000], [2, 100]]);
-    const [row] = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels });
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     expect(row.craftCost).toBe(1200);
   });
 
@@ -171,7 +172,7 @@ describe("rankCraftProfits", () => {
     });
     const data = gameData([widget], [[1, 5000], [2, 100], [901, 300]]);
     const overrides = new Map<number, number>([[901, 50]]);
-    const [row] = rankCraftProfits({ data, priceOverrides: overrides, levels: noLevels });
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: overrides, levels: noLevels });
     expect(row.craftCost).toBe(150); // (0 + 50 + 100)/1
     expect(row.craftCostMarket).toBe(400); // (0 + 300 + 100)/1 at market
   });
@@ -183,7 +184,7 @@ describe("rankCraftProfits", () => {
     });
     const data = gameData([widget], [[1, 5000], [2, 100]]);
     const overrides = new Map<number, number>([[1, 8000]]);
-    const [row] = rankCraftProfits({ data, priceOverrides: overrides, levels: noLevels });
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: overrides, levels: noLevels });
     expect(row.sellPrice).toBe(8000);
     expect(row.sellPriceMarket).toBe(5000);
     expect(row.sellIsOverride).toBe(true);
@@ -201,7 +202,7 @@ describe("rankCraftProfits", () => {
     });
     const data = gameData([ship, module], [[1, 100], [2, 1000], [9, 10]]);
     const rows = rankCraftProfits({
-      data, priceOverrides: noOverrides, levels: noLevels,
+      data, books: data.books, priceOverrides: noOverrides, levels: noLevels,
       enabledCategories: new Set(["Ship"]),
     });
     expect(rows.map((r) => r.itemId)).toEqual([1]);
@@ -217,7 +218,7 @@ describe("rankCraftProfits", () => {
       materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
     });
     const data = gameData([ship, module], [[1, 100], [2, 1000], [9, 10]]);
-    const rows = rankCraftProfits({ data, priceOverrides: noOverrides, levels: noLevels });
+    const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     expect(rows.map((r) => r.itemId).sort()).toEqual([1, 2]);
   });
 });
@@ -229,5 +230,34 @@ describe("recipeCategories", () => {
     const c = mk({ itemId: 3, categoryName: "Ship", materials: [] });
     const data = gameData([a, b, c], []);
     expect(recipeCategories(data)).toEqual(["Module", "Ship"]);
+  });
+});
+
+describe("rankCraftProfits: market depth", () => {
+  const widget = mk({
+    itemId: 1, manufactureCost: 0, manufactureTime: 3600,
+    materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 3 }],
+  });
+  const rank = (raw: Book) =>
+    rankCraftProfits({
+      data: gameData([widget], []),
+      books: new Map<number, Book>([[1, { orders: [order(1000, 1)], hasMore: false }], [2, raw]]),
+      priceOverrides: noOverrides,
+      levels: noLevels,
+    });
+
+  it("buys a run's worth of raw material off the book", () => {
+    const [row] = rank({ orders: [order(10, 1), order(20, 5)], hasMore: false });
+    expect(row.craftCost).toBe(10 + 2 * 20);
+    expect(row.sellPrice).toBe(1000);
+  });
+
+  it("drops the item when the market cannot supply one run", () => {
+    expect(rank({ orders: [order(10, 2)], hasMore: false })).toEqual([]);
+  });
+
+  it("first page short but more orders exist → rest estimated at the last price", () => {
+    const [row] = rank({ orders: [order(10, 2)], hasMore: true });
+    expect(row.craftCost).toBe(30);
   });
 });

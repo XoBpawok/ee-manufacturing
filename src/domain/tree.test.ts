@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import type { GameData, Recipe, Skill } from "../api/types";
-import { buildTree, summarizeTree, fullBuildSet, CAPITAL_COMPONENTS_GROUP_ID, type TreeParams } from "./tree";
+import type { Recipe, Skill } from "../api/types";
+import { order, unlimitedBooks, type TestData } from "./testBooks";
+import {
+  buildTree,
+  summarizeTree,
+  fullBuildSet,
+  computeCalculation,
+  CAPITAL_COMPONENTS_GROUP_ID,
+  type TreeParams,
+} from "./tree";
+import type { Book } from "./orderbook";
 
 // Tree: Ship(1) ← 2× Component(2) ← 10× Mineral(3, not craftable)
-export function makeData(): GameData {
+export function makeData(): TestData {
   const skillByName = new Map<string, Skill>([
     ["S", { name: "S", efficiency: [0, 0, 0, 0, 0], time: [0, 0, 0, 0, 0] }],
   ]);
@@ -23,16 +32,16 @@ export function makeData(): GameData {
       { id: 2, name: "Component", groupName: "Cap", categoryName: "Component" },
     ],
     recipeByItemId: new Map([[1, shipBp], [2, compBp]]),
-    priceByItemId: new Map([[2, 500], [3, 5], [1, 99999]]),
+    books: unlimitedBooks([[2, 500], [3, 5], [1, 99999]]),
     iconByItemId: new Map(),
     skillByName,
-    fetchedAt: 0,
   };
 }
 
-function baseParams(data: GameData, buildSet: Set<number>): TreeParams {
+function baseParams(data: TestData, buildSet: Set<number>): TreeParams {
   return {
     data,
+    books: data.books,
     rootItemId: 1,
     desiredQty: 1,
     levels: new Map(),
@@ -106,9 +115,10 @@ describe("округлення кількості матеріалів по пр
     };
     const params: TreeParams = {
       data: {
-        craftables: [], recipeByItemId: new Map([[1, shipBp]]), priceByItemId: new Map([[2, 1]]),
-        iconByItemId: new Map(), skillByName: new Map(), fetchedAt: 0,
+        craftables: [], recipeByItemId: new Map([[1, shipBp]]),
+        iconByItemId: new Map(), skillByName: new Map(),
       },
+      books: unlimitedBooks([[2, 1]]),
       rootItemId: 1,
       desiredQty: 3,
       levels: new Map(),
@@ -125,7 +135,7 @@ describe("округлення кількості матеріалів по пр
 
 describe("capComponentCostReduction", () => {
   // Ship(1) ← 2× CapComp(2, recipe groupId = Capital Ship Components) ← 10× Mineral(3)
-  function makeCapData(compGroupId = CAPITAL_COMPONENTS_GROUP_ID): GameData {
+  function makeCapData(compGroupId = CAPITAL_COMPONENTS_GROUP_ID): TestData {
     const skillByName = new Map<string, Skill>([
       ["S", { name: "S", efficiency: [0, 0, 0, 0, 0], time: [0, 0, 0, 0, 0] }],
     ]);
@@ -142,16 +152,16 @@ describe("capComponentCostReduction", () => {
     return {
       craftables: [],
       recipeByItemId: new Map([[1, shipBp], [2, compBp]]),
-      priceByItemId: new Map([[2, 500], [3, 5], [1, 99999]]),
+      books: unlimitedBooks([[2, 500], [3, 5], [1, 99999]]),
       iconByItemId: new Map(),
       skillByName,
-      fetchedAt: 0,
     };
   }
 
   function capParams(reduction: number, compGroupId = CAPITAL_COMPONENTS_GROUP_ID): TreeParams {
     return {
       data: makeCapData(compGroupId),
+      books: makeCapData(compGroupId).books,
       rootItemId: 1,
       desiredQty: 1,
       levels: new Map(),
@@ -252,7 +262,7 @@ describe("blueprint cost (некрафтований блюпрінт)", () => {
 describe("blueprint craft (craftable блюпрінт через реверс)", () => {
   // Ship(1) ← 2× Component(2); Ship consumes Ship Blueprint(60), which is itself
   // produced by reverse from Datacore(4). Component blueprint(9002) is not craftable.
-  function makeBpData(): GameData {
+  function makeBpData(): TestData {
     const skillByName = new Map<string, Skill>();
     const shipBp: Recipe = {
       itemId: 1, blueprintId: 60, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
@@ -272,10 +282,9 @@ describe("blueprint craft (craftable блюпрінт через реверс)",
     return {
       craftables: [],
       recipeByItemId: new Map([[1, shipBp], [2, compBp], [60, shipBpRecipe]]),
-      priceByItemId: new Map([[2, 500], [3, 5], [1, 99999], [60, 2000], [4, 10]]),
+      books: unlimitedBooks([[2, 500], [3, 5], [1, 99999], [60, 2000], [4, 10]]),
       iconByItemId: new Map(),
       skillByName,
-      fetchedAt: 0,
     };
   }
 
@@ -337,7 +346,7 @@ describe("blueprint craft (craftable блюпрінт через реверс)",
 describe("немає на ринку", () => {
   it("craftable предмет без ціни крафтиться навіть у ручному режимі «купити»", () => {
     const data = makeData();
-    data.priceByItemId.delete(2); // component not on the market
+    data.books.delete(2); // component not on the market
     const params = baseParams(data, new Set()); // user did not choose to build it
     const comp = buildTree(params).children.find((c) => c.itemId === 2)!;
     expect(comp.mode).toBe("build");
@@ -355,7 +364,7 @@ describe("немає на ринку", () => {
 
   it("ручний override ціни робить предмет купівельним", () => {
     const data = makeData();
-    data.priceByItemId.delete(2);
+    data.books.delete(2);
     const params = { ...baseParams(data, new Set<number>()), priceOverrides: new Map([[2, 7]]) };
     const comp = buildTree(params).children.find((c) => c.itemId === 2)!;
     expect(comp.mode).toBe("buy");
@@ -364,13 +373,105 @@ describe("немає на ринку", () => {
 
   it("сировина без ціни — у списку unpricedItems, вартість не 0-ціна, а невідома", () => {
     const data = makeData();
-    data.priceByItemId.delete(3); // mineral not on the market, no recipe
+    data.books.delete(3); // mineral not on the market, no recipe
     const params = { ...baseParams(data, new Set([2])), priceOverrides: new Map([[9001, 1], [9002, 1]]) };
     const tree = buildTree(params);
     const mineral = tree.children.find((c) => c.itemId === 2)!.children.find((c) => c.itemId === 3)!;
     expect(mineral.priceKnown).toBe(false);
     const sum = summarizeTree(tree, params);
-    expect(sum.unpricedItems).toEqual([{ itemId: 3, name: "Mineral", quantity: 20 }]);
+    expect(sum.unpricedItems).toEqual([{ itemId: 3, name: "Mineral", quantity: 20, available: 0 }]);
+    expect(sum.feasible).toBe(false);
     expect(sum.shoppingList.find((m) => m.itemId === 3)!.priceKnown).toBe(false);
+  });
+});
+
+describe("computeCalculation: market depth", () => {
+  // Root(1) ← A(2) + B(3); A and B are each crafted from 2× Mineral(4).
+  // Blueprints 91/92/93 are unlimited at 0-cost-ish prices so they don't matter.
+  const mk = (itemId: number, bp: number, materials: Recipe["materials"]): Recipe => ({
+    itemId, blueprintId: bp, name: `I${itemId}`, categoryName: "C", groupName: "G", groupId: 0,
+    materialBase: 100, materialFloor: 75, kind: "manufacture", outputNumber: 1, manufactureCost: 0,
+    manufactureTime: 0, passRate: 1, skills: [], materials,
+  });
+  const recipes = new Map<number, Recipe>([
+    [1, mk(1, 91, [{ id: 2, name: "A", type: "P", quantity: 1 }, { id: 3, name: "B", type: "P", quantity: 1 }])],
+    [2, mk(2, 92, [{ id: 4, name: "M", type: "Mineral", quantity: 2 }])],
+    [3, mk(3, 93, [{ id: 4, name: "M", type: "Mineral", quantity: 2 }])],
+  ]);
+  const data = { craftables: [], recipeByItemId: recipes, iconByItemId: new Map(), skillByName: new Map() };
+  const bpBooks = unlimitedBooks([[91, 1], [92, 1], [93, 1]]);
+  const calc = (mineral: { price: number; qty: number }[], extra: [number, Book][] = [], hasMore = false) => {
+    const books = new Map(bpBooks);
+    books.set(4, { orders: mineral.map((o) => order(o.price, o.qty)), hasMore });
+    for (const [id, b] of extra) books.set(id, b);
+    return computeCalculation({
+      data, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
+      books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      auto: false, manualBuildSet: new Set([2, 3]),
+    });
+  };
+
+  it("prices the TOTAL quantity across the tree off the book, cheapest first", () => {
+    // need 2 + 2 = 4: 2 @10 + 2 @20 = 60 (not 4 × 10)
+    const { summary, tree } = calc([{ price: 20, qty: 3 }, { price: 10, qty: 2 }]);
+    expect(summary.feasible).toBe(true);
+    expect(summary.totalBuyCost).toBe(60);
+    const minerals = tree.children.flatMap((c) => c.children).filter((c) => c.itemId === 4);
+    expect(minerals.map((m) => m.unitPrice)).toEqual([15, 15]);
+  });
+
+  it("not enough on the market and no recipe → the recipe is infeasible", () => {
+    const { summary } = calc([{ price: 10, qty: 3 }]);
+    expect(summary.feasible).toBe(false);
+    expect(summary.unpricedItems).toEqual([{ itemId: 4, name: "M", quantity: 4, available: 3 }]);
+  });
+
+  it("an item the market cannot supply in full is crafted instead of bought", () => {
+    // A is on the market, but only 0 units… 1 needed → crafted although "buy" was chosen
+    const books = new Map(bpBooks);
+    books.set(4, { orders: [order(1, Infinity)], hasMore: false });
+    books.set(2, { orders: [order(5, 0)], hasMore: false });
+    books.set(3, { orders: [order(5, 1)], hasMore: false });
+    const { tree } = computeCalculation({
+      data, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
+      books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      auto: false, manualBuildSet: new Set(),
+    });
+    const a = tree.children.find((c) => c.itemId === 2)!;
+    const b = tree.children.find((c) => c.itemId === 3)!;
+    expect(a.mode).toBe("build");
+    expect(a.forcedBuild).toBe(true);
+    expect(b.mode).toBe("buy");
+    expect(b.buyCost).toBe(5);
+  });
+
+  it("asks for deeper pages when the loaded ones don't cover the quantity", () => {
+    const { needsMore, summary } = calc([{ price: 10, qty: 1 }], [], true);
+    expect(needsMore.has(4)).toBe(true);
+    expect(summary.feasible).toBe(false);
+  });
+
+  it("finished item: buying walks its book, sell price = cheapest order", () => {
+    const { summary } = calc(
+      [{ price: 1, qty: 10 }],
+      [[1, { orders: [order(100, 1), order(300, 5)], hasMore: false }]],
+    );
+    expect(summary.sellPrice).toBe(100);
+    expect(summary.buyFinishedCost).toBe(100);
+  });
+
+  it("auto mode never picks 'buy' for an item the market cannot supply", () => {
+    const books = new Map(bpBooks);
+    books.set(4, { orders: [order(100, Infinity)], hasMore: false });
+    books.set(2, { orders: [order(1, 0)], hasMore: false }); // listed, nothing left
+    books.set(3, { orders: [order(1, 5)], hasMore: false });
+    const { buildSet, summary } = computeCalculation({
+      data, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
+      books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      auto: true, manualBuildSet: new Set(),
+    });
+    expect(buildSet.has(2)).toBe(true);
+    expect(buildSet.has(3)).toBe(false); // 1 ISK on the market vs 200 to craft
+    expect(summary.feasible).toBe(true);
   });
 });

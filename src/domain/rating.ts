@@ -1,6 +1,7 @@
 import type { GameData, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
 import { effectiveTime, materialFactor, type SkillLevels } from "./skills";
+import { fillFromOrders, lowestAsk, quote, type Books } from "./orderbook";
 
 export interface CraftProfit {
   itemId: number;
@@ -9,11 +10,11 @@ export interface CraftProfit {
   groupName: string;
   kind: RecipeKind;
   iconUrl?: string;
-  sellPrice: number; // market price of the item (or override)
-  sellPriceMarket: number; // market price of the product (estimated_price)
+  sellPrice: number; // override, else the cheapest sell order
+  sellPriceMarket: number; // the cheapest sell order (falls back to sellPrice)
   sellIsOverride: boolean; // whether the sell price is a user override
   craftCost: number; // full craft cost down to raw materials, per unit
-  craftCostMarket: number; // craft cost using market prices only (no overrides)
+  craftCostMarket: number; // craft cost using market orders only (no overrides)
   profit: number; // sellPrice − craftCost
   margin: number; // profit / craftCost (fraction; craftCost>0)
   craftTime: number; // seconds, recursively the whole chain, per unit
@@ -22,7 +23,8 @@ export interface CraftProfit {
 
 export interface RatingParams {
   data: GameData;
-  priceOverrides: Map<number, number>;
+  books: Books; // order-book snapshot (first page per item)
+  priceOverrides: Map<number, number>; // manual prices (empty when manual pricing is off)
   levels: SkillLevels; // skill basis (empty map = max levels)
   limit?: number; // how many to return (default 50)
   enabledCategories?: Set<string>; // if set — only these categories (undefined = all)
@@ -37,93 +39,116 @@ export function recipeCategories(data: GameData): string[] {
 
 interface UnitCT {
   cost: number; // cost per unit
-  costMarket: number; // cost per unit using market prices only
   time: number; // seconds per unit
-  known: boolean; // whether all prices in the chain are known
+  known: boolean; // whether every input in the chain can be obtained
+}
+
+/**
+ * Buys `qty` units off the book. The rating snapshot holds only the first page of each
+ * book, so when it runs out but more orders exist, the rest is priced at the last
+ * (dearest) loaded order — an estimate. Without more orders the item is not buyable.
+ */
+function buyCost(
+  books: Books,
+  overrides: Map<number, number>,
+  itemId: number,
+  qty: number,
+): { cost: number; known: boolean } {
+  const q = quote(books, overrides, itemId, qty);
+  if (q.known) return { cost: q.cost, known: true };
+  const book = books.get(itemId);
+  if (q.needsMore && book && book.orders.length > 0) {
+    const fill = fillFromOrders(book.orders, qty);
+    const last = book.orders[book.orders.length - 1].price;
+    return { cost: fill.cost + (qty - fill.filled) * last, known: true };
+  }
+  return { cost: 0, known: false };
+}
+
+/** Per-unit craft cost/time of every recipe, priced with the given overrides. */
+function makeUnit(data: GameData, books: Books, overrides: Map<number, number>, levels: SkillLevels) {
+  const memo = new Map<number, UnitCT>();
+  const inProgress = new Set<number>();
+
+  const unit = (itemId: number): UnitCT => {
+    const cached = memo.get(itemId);
+    if (cached) return cached;
+    const recipe = data.recipeByItemId.get(itemId)!;
+    inProgress.add(itemId);
+    let materialsCost = 0;
+    let materialsTime = 0;
+    let known = true;
+    for (const m of recipe.materials) {
+      // Quantity per run (manufacture, skills applied) or per attempt (reverse).
+      const perRun =
+        recipe.kind === "manufacture"
+          ? m.quantity * materialFactor(recipe, levels, data.skillByName, null)
+          : m.quantity;
+      if (data.recipeByItemId.has(m.id) && !inProgress.has(m.id)) {
+        // Craftable materials are always built (down to raw materials).
+        const child = unit(m.id);
+        if (!child.known) known = false;
+        materialsCost += child.cost * perRun;
+        materialsTime += child.time * perRun;
+      } else {
+        // Raw material (or a cycle): bought for one run — the market must have that many.
+        const need = Math.max(1, Math.ceil(perRun - 1e-9));
+        const b = buyCost(books, overrides, m.id, need);
+        if (!b.known) known = false;
+        materialsCost += (b.cost / need) * perRun;
+      }
+    }
+    // Reverse does not consume blueprints (it produces them). A manufacture blueprint is
+    // bought (one per run) if the market has one; otherwise it is crafted (reverse recipe);
+    // with neither, the item cannot be made and drops out of the rating.
+    let blueprintCost = 0;
+    if (recipe.kind === "manufacture" && recipe.blueprintId !== 0) {
+      const bpId = recipe.blueprintId;
+      const b = buyCost(books, overrides, bpId, 1);
+      if (b.known) blueprintCost = b.cost;
+      else if (data.recipeByItemId.has(bpId) && !inProgress.has(bpId)) {
+        const bp = unit(bpId);
+        blueprintCost = bp.cost;
+        if (!bp.known) known = false;
+      } else known = false;
+    }
+    inProgress.delete(itemId);
+    const denom = recipe.outputNumber * recipe.passRate;
+    const result: UnitCT = {
+      cost: (recipe.manufactureCost + blueprintCost + materialsCost) / denom,
+      time: (effectiveTime(recipe, levels, data.skillByName) + materialsTime) / denom,
+      known,
+    };
+    memo.set(itemId, result);
+    return result;
+  };
+  return unit;
 }
 
 /**
  * Ranks craftable items by craft profitability "down to raw materials".
  *
  * Cost/time are computed recursively: any craftable material is always built,
- * only raw materials without a recipe are bought. The per-unit formula mirrors
- * domain/optimize.ts: (manufactureCost + Σ child×qty) / (outputNumber × passRate).
- * The skill basis is max levels (empty level map → every skill at 5).
+ * only raw materials without a recipe are bought — off the order book, for the
+ * quantity of one run, so a market too thin to supply a run drops the item.
+ * The per-unit formula mirrors domain/optimize.ts: (manufactureCost + Σ child×qty) /
+ * (outputNumber × passRate). The skill basis is max levels (empty level map → every skill at 5).
+ * Sell price = override, else the cheapest sell order (no orders → not ranked).
  */
 export function rankCraftProfits(params: RatingParams): CraftProfit[] {
-  const { data, priceOverrides, levels, limit = 50, enabledCategories } = params;
-  const memo = new Map<number, UnitCT>();
-  const inProgress = new Set<number>();
-
-  const buyPrice = (itemId: number): number | undefined => {
-    if (priceOverrides.has(itemId)) return priceOverrides.get(itemId)!;
-    return data.priceByItemId.get(itemId);
-  };
-
-  const marketPrice = (itemId: number): number | undefined => data.priceByItemId.get(itemId);
-
-  const unit = (itemId: number): UnitCT => {
-    const cached = memo.get(itemId);
-    if (cached) return cached;
-    const recipe = data.recipeByItemId.get(itemId);
-    // Leaf (no recipe) or cycle — buy.
-    if (!recipe || inProgress.has(itemId)) {
-      const p = buyPrice(itemId);
-      const pm = marketPrice(itemId);
-      return { cost: p ?? 0, costMarket: pm ?? p ?? 0, time: 0, known: p != null };
-    }
-    inProgress.add(itemId);
-    let materialsCost = 0;
-    let materialsCostMarket = 0;
-    let materialsTime = 0;
-    let known = true;
-    for (const m of recipe.materials) {
-      const child = unit(m.id);
-      if (!child.known) known = false;
-      const perUnit =
-        recipe.kind === "manufacture"
-          ? m.quantity * materialFactor(recipe, levels, data.skillByName, null)
-          : m.quantity;
-      materialsCost += child.cost * perUnit;
-      materialsCostMarket += child.costMarket * perUnit;
-      materialsTime += child.time * perUnit;
-    }
-    inProgress.delete(itemId);
-    // Reverse does not consume blueprints (it produces them), so for kind === "reverse"
-    // we do not charge the cost of its own blueprint. A manufacture blueprint is bought at
-    // its price; with no price it is priced at its own craft cost (reverse recipe); with
-    // neither, the cost is unknown and the item drops out of the rating.
-    let blueprintCost = 0;
-    let blueprintCostMarket = 0;
-    if (recipe.kind === "manufacture" && recipe.blueprintId !== 0) {
-      const bpId = recipe.blueprintId;
-      const bpPrice = buyPrice(bpId);
-      const bpMarket = marketPrice(bpId);
-      const bpCraft =
-        (bpPrice == null || bpMarket == null) && data.recipeByItemId.has(bpId) ? unit(bpId) : null;
-      if (bpPrice != null) blueprintCost = bpPrice;
-      else if (bpCraft) {
-        blueprintCost = bpCraft.cost;
-        if (!bpCraft.known) known = false;
-      } else known = false;
-      blueprintCostMarket = bpMarket ?? bpCraft?.costMarket ?? blueprintCost;
-    }
-    const denom = recipe.outputNumber * recipe.passRate;
-    const cost = (recipe.manufactureCost + blueprintCost + materialsCost) / denom;
-    const costMarket = (recipe.manufactureCost + blueprintCostMarket + materialsCostMarket) / denom;
-    const time = (effectiveTime(recipe, levels, data.skillByName) + materialsTime) / denom;
-    const result: UnitCT = { cost, costMarket, time, known };
-    memo.set(itemId, result);
-    return result;
-  };
+  const { data, books, priceOverrides, levels, limit = 50, enabledCategories } = params;
+  const unit = makeUnit(data, books, priceOverrides, levels);
+  const unitMarket = priceOverrides.size > 0 ? makeUnit(data, books, new Map(), levels) : unit;
 
   const out: CraftProfit[] = [];
   for (const [itemId, recipe] of data.recipeByItemId) {
     if (enabledCategories && !enabledCategories.has(recipe.categoryName)) continue;
-    const sell = buyPrice(itemId);
+    const market = lowestAsk(books, itemId);
+    const sell = priceOverrides.get(itemId) ?? market;
     if (sell == null) continue;
-    const { cost, costMarket, time, known } = unit(itemId);
+    const { cost, time, known } = unit(itemId);
     if (!known) continue;
+    const m = unitMarket(itemId);
     const profit = sell - cost;
     out.push({
       itemId,
@@ -133,10 +158,10 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
       kind: recipe.kind,
       iconUrl: iconUrl(data.iconByItemId.get(itemId)),
       sellPrice: sell,
-      sellPriceMarket: marketPrice(itemId) ?? sell,
+      sellPriceMarket: market ?? sell,
       sellIsOverride: priceOverrides.has(itemId),
       craftCost: cost,
-      craftCostMarket: costMarket,
+      craftCostMarket: m.known ? m.cost : cost,
       profit,
       margin: cost > 0 ? profit / cost : 0,
       craftTime: time,

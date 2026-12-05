@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // German
 const de: Resource = {
   nav: {
+    manualPricesHint: "An — eigene Preise eingeben (für alle geteilt); sie ersetzen Marktpreise. Aus — alle Preise aus Live-Marktaufträgen.",
+    manualPrices: "Manuelle Preise",
     calculator: "Rechner",
     rating: "Top-Profitabel",
   },
@@ -18,9 +20,12 @@ const de: Resource = {
     all: "Alle",
     none: "Keine",
     dash: "—",
-    marketValue: "Aggregierter Wert: {{value}}",
+    marketValue: "Markt ab: {{value}}",
   },
   calc: {
+    ordersFailed: "Live-Aufträge für {{count}} Items fehlgeschlagen — Markt-Snapshot verwendet (oder gelten als nicht am Markt).",
+    ordersMore: "Lade tiefere Aufträge für {{count}} Items…",
+    ordersLoading: "Lade Marktaufträge: {{done}}/{{total}}",
     loading: "Spieldaten werden geladen…",
     noBlueprint: "Für diesen Gegenstand gibt es keine Blaupause",
     item: "Gegenstand",
@@ -51,6 +56,7 @@ const de: Resource = {
     lockedTooltip: "Gesperrt: erfordert {{skill}} auf Stufe {{level}}",
   },
   tree: {
+    notEnough: "nur {{count}} am Markt",
     item: "Gegenstand",
     type: "Typ",
     quantity: "Menge",
@@ -72,8 +78,10 @@ const de: Resource = {
     buy: "kaufen",
   },
   summary: {
-    unpricedWarning:
-      "Nicht auf dem Markt und nicht herstellbar: {{items}}. Ihre Kosten sind in den Summen nicht enthalten — Preis manuell eingeben.",
+    needHave: "{{name}} (benötigt {{need}}, am Markt {{have}})",
+    infeasibleShort: "unmöglich",
+    infeasibleHint: "Um mit eigenem Preis zu rechnen, oben „Manuelle Preise“ einschalten.",
+    infeasible: "Mit diesem Rezept nicht herstellbar: davon gibt es am Markt nicht genug, und es ist nicht herstellbar",
     totalCraft: "Gesamt (Herstellung)",
     materials: "Materialien",
     jobsCost: "Job-Kosten",
@@ -101,6 +109,8 @@ const de: Resource = {
     reverse: "Reverse",
   },
   rating: {
+    snapshotMissing: "Snapshot der Marktaufträge nicht verfügbar — Rangliste nicht berechenbar. Lokal: npm run fetch-data.",
+    snapshot: "Preise — Snapshot der Marktaufträge vom {{time}}",
     item: "Gegenstand",
     category: "Kategorie",
     sellPrice: "Verkaufspreis",
@@ -116,8 +126,7 @@ const de: Resource = {
     loading: "Ranking wird berechnet…",
     top50: "Top 50 der profitabelsten zum Herstellen",
     top50Selected: "Top 50 der profitabelsten — ausgewählte Kategorien ({{enabled}}/{{total}})",
-    description:
-      "Die Herstellungskosten werden bei maximalen Skills bis zum Rohstoff berechnet, inklusive Blaupausenpreise. Gespeicherte (eigene) Preise haben Vorrang; der Marktpreis (Wochendurchschnitt) wird daneben angezeigt. Klicke auf eine Zeile, um die Preise von Produkt, Zutaten und Blaupausen zu bearbeiten.",
+    description: "Herstellkosten bis zu Rohstoffen bei max. Skills: Rohstoffe und Blaupausen werden für einen Durchlauf aus Marktaufträgen gekauft (zu wenig → Item fällt raus); Verkaufspreis = günstigster Auftrag. Zeile anklicken für Details.",
     categories: "Kategorien:",
   },
   drawer: {
@@ -128,8 +137,7 @@ const de: Resource = {
     craftCost: "Herstellungskosten",
     profit: "Gewinn",
     margin: "Marge",
-    ingredientsNote:
-      "Preise der Zutaten (Rohstoffe) und Blaupausen. Gespeicherte Preise haben Vorrang; unter dem Feld steht der Marktpreis (Wochendurchschnitt). {{cost}} — aktuelle Herstellungskosten.",
+    ingredientsNote: "Preise für Zutaten und Blaupausen aus Marktaufträgen (mit „Manuelle Preise“ Ihre). {{cost}} — aktuelle Herstellkosten.",
   },
   freshness: {
     today: "heute aktualisiert",
@@ -141,6 +149,25 @@ const de: Resource = {
     h: "Std",
     m: "Min",
     s: "s",
+  },
+  market: {
+    title: "Live-Verkaufsaufträge",
+    open: "Markt: günstigste Angebote",
+    price: "Preis",
+    available: "Verfügbar",
+    sold: "Verkauft",
+    soldHint: "Seit Einstellung verkaufte Einheiten (verkauft / eingestellt) — Zeichen, dass gekauft wird",
+    station: "Station",
+    npc: "NPC-Auftrag: Festpreis, unbegrenzte Menge",
+    noOrders: "Keine Verkaufsaufträge",
+    rateLimited: "Zu viele Anfragen an echoes.mobi, bitte in einer Minute erneut versuchen",
+    error: "Aufträge konnten nicht geladen werden",
+    fillOk: "{{needed}} kaufen: {{cost}} (Ø {{avg}}/Stk., {{orders}} Aufträge)",
+    fillPartial: "{{needed}} nicht kaufbar: nur {{filled}} für {{cost}} verfügbar",
+    fillPartialMore: "Erste Seite deckt nur {{filled}} von {{needed}} ({{cost}}), danach teurere Aufträge",
+    vsCalcOverride: "Berechnung nutzt {{price}}/Stk. — manuell eingegebener Preis · Orderbuch {{diff}}",
+    totals: "Am Markt: {{orders}} Aufträge, {{volume}} Stk.",
+    totalsMore: "Günstigste {{orders}} Aufträge: {{volume}} Stk. (weitere, teurere folgen)",
   },
   feedback: {
     button: "Feedback geben",

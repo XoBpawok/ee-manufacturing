@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { GameData, Recipe } from "../api/types";
+import type { Recipe } from "../api/types";
+import { unlimitedBooks, type TestData } from "./testBooks";
 import { computeOptimalBuildSet } from "./optimize";
 
-function data(componentPrice: number, mineralPrice: number): GameData {
+function data(componentPrice: number, mineralPrice: number): TestData {
   const ship: Recipe = {
     itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
     outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: [],
@@ -16,15 +17,15 @@ function data(componentPrice: number, mineralPrice: number): GameData {
   return {
     craftables: [],
     recipeByItemId: new Map([[1, ship], [2, comp]]),
-    priceByItemId: new Map([[1, 99999], [2, componentPrice], [3, mineralPrice]]),
+    books: unlimitedBooks([[1, 99999], [2, componentPrice], [3, mineralPrice]]),
     iconByItemId: new Map(),
     skillByName: new Map(),
-    fetchedAt: 0,
   };
 }
 
-const params = (d: GameData) => ({
+const params = (d: TestData) => ({
   data: d,
+  books: d.books,
   rootItemId: 1,
   levels: new Map<string, number>(),
   materialEfficiency: null,
@@ -50,14 +51,13 @@ describe("computeOptimalBuildSet", () => {
       outputNumber: 1, manufactureCost: 100, manufactureTime: 60, passRate: 0.5, skills: [],
       materials: [{ id: 6, name: "Base", type: "Base", quantity: 1 }],
     };
-    const d: GameData = {
+    const d: TestData = {
       craftables: [],
       recipeByItemId: new Map([[5, re]]),
       // base costs 100; expected reverse cost = (100 + 1×100)/0.5 = 400
-      priceByItemId: new Map([[5, 1000], [6, 100]]),
+      books: unlimitedBooks([[5, 1000], [6, 100]]),
       iconByItemId: new Map(),
       skillByName: new Map(),
-      fetchedAt: 0,
     };
     // reverse (400) is cheaper than buying T2 (1000) → craft
     const set = computeOptimalBuildSet({ ...params(d), rootItemId: 5 });
@@ -81,7 +81,7 @@ describe("computeOptimalBuildSet", () => {
   });
 
   // Ship(1) consumes Ship Blueprint(60), which is itself crafted by reverse from Datacore(4).
-  function bpData(buyBlueprint: number, datacorePrice: number): GameData {
+  function bpData(buyBlueprint: number, datacorePrice: number): TestData {
     const ship: Recipe = {
       itemId: 1, blueprintId: 60, name: "Ship", categoryName: "Ship", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: [],
@@ -95,10 +95,9 @@ describe("computeOptimalBuildSet", () => {
     return {
       craftables: [],
       recipeByItemId: new Map([[1, ship], [60, shipBp]]),
-      priceByItemId: new Map([[1, 99999], [2, 500], [60, buyBlueprint], [4, datacorePrice]]),
+      books: unlimitedBooks([[1, 99999], [2, 500], [60, buyBlueprint], [4, datacorePrice]]),
       iconByItemId: new Map(),
       skillByName: new Map(),
-      fetchedAt: 0,
     };
   }
 
@@ -126,15 +125,14 @@ describe("computeOptimalBuildSet", () => {
       outputNumber: 1, manufactureCost: 100, manufactureTime: 60, passRate: 0.5, skills: [],
       materials: [{ id: 6, name: "Base", type: "Base", quantity: 1 }],
     };
-    const d: GameData = {
+    const d: TestData = {
       craftables: [],
       recipeByItemId: new Map([[1, ship], [5, re]]),
       // craft5 (fixed) = (100 + 100)/0.5 = 400 < buy 1000 → build
       // craft5 (bug) = (100 + 100 + 1000)/0.5 = 2400 > 1000 → buy
-      priceByItemId: new Map([[5, 1000], [6, 100]]),
+      books: unlimitedBooks([[5, 1000], [6, 100]]),
       iconByItemId: new Map(),
       skillByName: new Map(),
-      fetchedAt: 0,
     };
     const set = computeOptimalBuildSet(params(d));
     expect(set.has(5)).toBe(true);

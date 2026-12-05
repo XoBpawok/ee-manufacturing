@@ -42,14 +42,6 @@ const raw: RawBundle = {
       },
     ],
   },
-  prices: {
-    fetched_at: "2026-12-05T12:00:00+00:00",
-    prices: {
-      "27011000000": { avg: 300, avg_no_outliers: 282 },
-      "41000000000": { avg: 1 },
-      "10701000201": { avg: 0, avg_no_outliers: 0 },
-    },
-  },
   skills: {
     material_floor: 75,
     by_material_attr: {
@@ -107,13 +99,6 @@ describe("normalizeGameData", () => {
       { id: 27021000016, name: "Datacore A", type: "Datacore", quantity: 100 },
       { id: 27021000010, name: "Datacore B", type: "Datacore", quantity: 100 },
     ]);
-  });
-
-  it("prices: avg_no_outliers first, avg fallback, zero dropped", () => {
-    expect(data.priceByItemId.get(27011000000)).toBe(282);
-    expect(data.priceByItemId.get(41000000000)).toBe(1);
-    expect(data.priceByItemId.has(10701000201)).toBe(false);
-    expect(data.fetchedAt).toBe(Date.parse("2026-12-05T12:00:00+00:00"));
   });
 
   it("craftables: one per recipe, sorted by name, ids = product ids", () => {

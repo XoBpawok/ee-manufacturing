@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Chinese (Simplified)
 const zh: Resource = {
   nav: {
+    manualPricesHint: "开启 — 可输入自己的价格（所有人共享），替代市场价。关闭 — 所有价格来自实时市场订单。",
+    manualPrices: "手动价格",
     calculator: "计算器",
     rating: "高收益排行",
   },
@@ -18,9 +20,12 @@ const zh: Resource = {
     all: "全部",
     none: "无",
     dash: "—",
-    marketValue: "聚合价格：{{value}}",
+    marketValue: "市场最低：{{value}}",
   },
   calc: {
+    ordersFailed: "{{count}} 个物品的实时订单加载失败——改用市场快照（或视为市场上没有）。",
+    ordersMore: "正在为 {{count}} 个物品加载更多订单…",
+    ordersLoading: "正在加载市场订单：{{done}}/{{total}}",
     loading: "正在加载游戏数据…",
     noBlueprint: "此物品没有蓝图",
     item: "物品",
@@ -50,6 +55,7 @@ const zh: Resource = {
     lockedTooltip: "已锁定：需要 {{skill}} 达到 {{level}} 级",
   },
   tree: {
+    notEnough: "市场仅 {{count}}",
     item: "物品",
     type: "类型",
     quantity: "数量",
@@ -71,8 +77,10 @@ const zh: Resource = {
     buy: "购买",
   },
   summary: {
-    unpricedWarning:
-      "市场无货且无法制造：{{items}}。其成本未计入合计 — 请手动输入价格。",
+    needHave: "{{name}}（需要 {{need}}，市场 {{have}}）",
+    infeasibleShort: "无法制造",
+    infeasibleHint: "要用自己的价格估算，请在顶部开启“手动价格”。",
+    infeasible: "无法按此配方制造：市场数量不足且无法制造",
     totalCraft: "合计（制造）",
     materials: "材料",
     jobsCost: "作业成本",
@@ -100,6 +108,8 @@ const zh: Resource = {
     reverse: "逆向",
   },
   rating: {
+    snapshotMissing: "市场订单快照不可用——无法计算排行。本地：npm run fetch-data。",
+    snapshot: "价格——{{time}} 的市场订单快照",
     item: "物品",
     category: "类别",
     sellPrice: "售价",
@@ -115,8 +125,7 @@ const zh: Resource = {
     loading: "正在计算排行…",
     top50: "最赚钱的 50 项制造",
     top50Selected: "最赚钱的 50 项 — 所选类别（{{enabled}}/{{total}}）",
-    description:
-      "制造成本按最高技能计算至原材料，含蓝图价格。已保存（你的）价格优先；市场（周均）价格并列显示。点击行可编辑成品、原料和蓝图的价格。",
+    description: "制造成本按满技能算到原材料：原材料和蓝图按一次生产的数量从市场订单购买（不足则排除）；售价 = 最低卖单。点击行查看详情。",
     categories: "类别：",
   },
   drawer: {
@@ -127,8 +136,7 @@ const zh: Resource = {
     craftCost: "制造成本",
     profit: "利润",
     margin: "利润率",
-    ingredientsNote:
-      "原料和蓝图的价格。已保存的价格优先；字段下方为市场（周均）价格。{{cost}} — 当前制造成本。",
+    ingredientsNote: "原料和蓝图价格来自市场订单（开启“手动价格”时为你的价格）。{{cost}}——当前制造成本。",
   },
   freshness: {
     today: "今天更新",
@@ -140,6 +148,25 @@ const zh: Resource = {
     h: "时",
     m: "分",
     s: "秒",
+  },
+  market: {
+    title: "实时卖单",
+    open: "市场：最低价报价",
+    price: "价格",
+    available: "可买",
+    sold: "已售",
+    soldHint: "挂单后已售出数量（已售 / 挂出）——说明有人在买",
+    station: "空间站",
+    npc: "NPC 订单：固定价格，数量无限",
+    noOrders: "没有卖单",
+    rateLimited: "对 echoes.mobi 请求过多，请一分钟后重试",
+    error: "订单加载失败",
+    fillOk: "买 {{needed}} 个：{{cost}}（均价 {{avg}}/个，{{orders}} 个订单）",
+    fillPartial: "买不到 {{needed}} 个：仅有 {{filled}} 个，{{cost}}",
+    fillPartialMore: "第一页仅覆盖 {{needed}} 中的 {{filled}} 个（{{cost}}），之后订单更贵",
+    vsCalcOverride: "计算使用 {{price}}/个——手动输入的价格 · 订单簿 {{diff}}",
+    totals: "市场上：{{orders}} 个订单，{{volume}} 个",
+    totalsMore: "最便宜的 {{orders}} 个订单：{{volume}} 个（之后还有更贵的）",
   },
   feedback: {
     button: "留下反馈",

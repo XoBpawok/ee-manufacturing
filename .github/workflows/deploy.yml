@@ -4,7 +4,7 @@ on:
   push:
     branches: [master]
   schedule:
-    # Кожні 6 годин оновлюємо снапшот цін/рецептів з echoes.mobi.
+    # Кожні 6 годин оновлюємо снапшот рецептів і ордерів ринку з echoes.mobi.
     - cron: "0 */6 * * *"
   workflow_dispatch:
 
@@ -29,6 +29,8 @@ jobs:
       - run: npm ci
       # Серверний снапшот даних echoes.mobi (без CORS) у public/data/*.json.
       - run: node scripts/fetch-data.mjs
+      # Знімок живих sell-ордерів (перша сторінка кожного предмета) для рейтингу (~1 хв).
+      - run: node scripts/fetch-orderbook.mjs
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}

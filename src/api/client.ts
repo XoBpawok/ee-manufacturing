@@ -2,7 +2,8 @@ import { normalizeGameData, type RawBundle } from "./normalize";
 import type { GameData } from "./types";
 
 // Game data comes from the echoes.mobi static dataset (the old /api/v2 was retired
-// on 2026-10-28). It is loaded LIVE from echoes.mobi (CORS is open; ~700 KB gzipped).
+// on 2026-10-28). It is loaded LIVE from echoes.mobi (CORS is open). Prices are not part
+// of it: they come from live market orders (src/api/orderbook.ts).
 // If that fails, the whole set is loaded from the same-origin CI snapshot
 // (scripts/fetch-data.mjs → public/data/), never mixing the two sources.
 const LIVE_BASE = "https://echoes.mobi/data";
@@ -18,15 +19,14 @@ async function getJson<T>(base: string, file: string, cache: RequestCache): Prom
 }
 
 async function loadBundle(base: string, cache: RequestCache): Promise<RawBundle> {
-  const [blueprints, reRecipes, prices, skills, names, items] = await Promise.all([
+  const [blueprints, reRecipes, skills, names, items] = await Promise.all([
     getJson<RawBundle["blueprints"]>(base, "blueprints.json", cache),
     getJson<RawBundle["reRecipes"]>(base, "re-recipes.json", cache),
-    getJson<RawBundle["prices"]>(base, "prices.json", cache),
     getJson<RawBundle["skills"]>(base, "skills.json", cache),
     getJson<RawBundle["names"]>(base, "names.en.json", cache),
     getJson<RawBundle["items"]>(base, "items.json", cache),
   ]);
-  return { blueprints, reRecipes, prices, skills, names, items };
+  return { blueprints, reRecipes, skills, names, items };
 }
 
 /**

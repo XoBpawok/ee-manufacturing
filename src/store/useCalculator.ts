@@ -2,9 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { loadGameData } from "../api/client";
 import type { GameData } from "../api/types";
-import { buildTree, summarizeTree, type BuildNode, type TreeSummary } from "../domain/tree";
-import { computeOptimalBuildSet } from "../domain/optimize";
+import {
+  computeCalculation,
+  subtreeItemIds,
+  type BuildNode,
+  type TreeSummary,
+} from "../domain/tree";
+import { lowestAsks } from "../domain/orderbook";
 import { usePrices } from "./usePrices";
+import { useMarketBooks } from "./useMarketBooks";
+import { NO_OVERRIDES, useManualPrices } from "./manualPrices";
 import type { PriceEntry } from "../api/prices";
 
 export const NAGLFAR_ITEM_ID = 10701000201;
@@ -119,8 +126,18 @@ export interface Calculator {
   auto: boolean;
   setAuto: (on: boolean) => void;
 
+  /** Manual prices switch (global). Off → overrides are ignored. */
+  manualPrices: boolean;
+  /** Overrides in effect (empty when manual prices are off). */
   priceOverrides: Map<number, number>;
   priceMeta: Map<number, PriceEntry>;
+  /** Cheapest live sell order per item ("market value" captions). */
+  marketPrices: Map<number, number>;
+  /** Order books: items still loading (first page), loaded, and loading deeper pages. */
+  ordersPending: number;
+  ordersTotal: number;
+  ordersLoadingMore: number;
+  ordersFailed: number;
   pricesLoading: boolean;
   setPriceOverride: (itemId: number, price: number) => void;
 
@@ -152,7 +169,9 @@ export function useCalculator(): Calculator {
   const [materialEfficiency, setMaterialEfficiency] = useState<number | null>(null);
   const [manualBuildSet, setManualBuildSet] = useState<Set<number>>(new Set());
   const [auto, setAuto] = useState(false);
-  const { priceOverrides, priceMeta, pricesLoading, setPriceOverride } = usePrices();
+  const { priceOverrides: storedOverrides, priceMeta, pricesLoading, setPriceOverride } = usePrices();
+  const { manual: manualPrices } = useManualPrices();
+  const priceOverrides = manualPrices ? storedOverrides : NO_OVERRIDES;
   const [capComponentCostReduction, setCapCostReductionState] =
     useState<number>(loadCapCostReduction);
 
@@ -211,37 +230,47 @@ export function useCalculator(): Calculator {
     setManualBuildSet(new Set()); // reset expansion when the item changes
   }, []);
 
-  // When auto is on, buildSet is computed by the optimizer (cheapest source for
-  // each item); otherwise the manual set is used.
-  const buildSet = useMemo(() => {
-    if (!data || !data.recipeByItemId.has(rootItemId)) return manualBuildSet;
-    if (!auto) return manualBuildSet;
-    return computeOptimalBuildSet({
-      data,
-      rootItemId,
-      levels: skillLevels,
-      materialEfficiency,
-      priceOverrides,
-    });
-  }, [data, auto, rootItemId, skillLevels, materialEfficiency, priceOverrides, manualBuildSet]);
+  // Every item the tree can touch needs its live order book before we can price it.
+  const itemIds = useMemo(
+    () => (data && data.recipeByItemId.has(rootItemId) ? subtreeItemIds(data, rootItemId) : []),
+    [data, rootItemId],
+  );
+  const [wantMore, setWantMore] = useState<Set<number>>(new Set());
+  const market = useMarketBooks(itemIds, wantMore);
+  const booksReady = itemIds.length > 0 && market.pending === 0;
 
-  const { tree, summary } = useMemo(() => {
-    if (!data || !data.recipeByItemId.has(rootItemId)) {
-      return { tree: null, summary: null };
-    }
-    const params = {
+  // overrides are a fresh Map on every render of usePrices: key the memo on their content.
+  const overridesKey = useMemo(
+    () => JSON.stringify([...priceOverrides].sort((a, b) => a[0] - b[0])),
+    [priceOverrides],
+  );
+
+  const calcResult = useMemo(() => {
+    if (!data || !booksReady) return null;
+    return computeCalculation({
       data,
       rootItemId,
       desiredQty,
       levels: skillLevels,
       materialEfficiency,
-      buildSet,
+      books: market.books,
       priceOverrides,
       capComponentCostReduction,
-    };
-    const t = buildTree(params);
-    return { tree: t, summary: summarizeTree(t, params) };
-  }, [data, rootItemId, desiredQty, skillLevels, materialEfficiency, buildSet, priceOverrides, capComponentCostReduction]);
+      auto,
+      manualBuildSet,
+    });
+  }, [data, booksReady, rootItemId, desiredQty, skillLevels, materialEfficiency, market.books, overridesKey, capComponentCostReduction, auto, manualBuildSet]);
+
+  // Items whose first pages don't cover the quantity → load deeper pages, then recompute.
+  const needsMoreKey = calcResult ? [...calcResult.needsMore].sort().join(",") : "";
+  useEffect(() => {
+    setWantMore(new Set(needsMoreKey ? needsMoreKey.split(",").map(Number) : []));
+  }, [needsMoreKey]);
+
+  const buildSet = calcResult?.buildSet ?? manualBuildSet;
+  const tree = calcResult?.tree ?? null;
+  const summary = calcResult?.summary ?? null;
+  const marketPrices = useMemo(() => lowestAsks(market.books), [market.books]);
 
   return {
     data,
@@ -261,8 +290,14 @@ export function useCalculator(): Calculator {
     toggleBuild,
     auto,
     setAuto,
+    manualPrices,
     priceOverrides,
     priceMeta,
+    marketPrices,
+    ordersPending: market.pending,
+    ordersTotal: itemIds.length,
+    ordersLoadingMore: market.loadingMore,
+    ordersFailed: market.failed.length,
     pricesLoading,
     setPriceOverride,
     capComponentCostReduction,

@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { ColumnsType } from "antd/es/table";
 import { loadGameData } from "../api/client";
+import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
+import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
 import type { GameData } from "../api/types";
 import { rankCraftProfits, recipeCategories, type CraftProfit } from "../domain/rating";
 import { loadDisabledCategories, saveDisabledCategories } from "../store/useCalculator";
@@ -123,13 +125,17 @@ function buildColumns(t: TFunction): ColumnsType<CraftProfit> {
 }
 
 export function RatingPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const columns = useMemo(() => buildColumns(t), [t]);
   const [data, setData] = useState<GameData | null>(null);
+  const [snapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
+  const { manual } = useManualPrices();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const { priceOverrides, priceMeta, pricesLoading, setPriceOverride } = usePrices();
+  const { priceOverrides: storedOverrides, priceMeta, pricesLoading, setPriceOverride } = usePrices();
+  const priceOverrides = manual ? storedOverrides : NO_OVERRIDES;
+  const overridesKey = JSON.stringify([...priceOverrides].sort((a, b) => a[0] - b[0]));
   const [disabledCategories, setDisabledCategories] = useState<Set<string>>(loadDisabledCategories);
   const [drawerItemId, setDrawerItemId] = useState<number | null>(null);
 
@@ -137,10 +143,11 @@ export function RatingPage() {
     let active = true;
     setLoading(true);
     setError(null);
-    loadGameData(reloadKey > 0)
-      .then((d) => {
+    Promise.all([loadGameData(reloadKey > 0), loadBooksSnapshot()])
+      .then(([d, snap]) => {
         if (active) {
           setData(d);
+          setSnapshot(snap);
           setLoading(false);
         }
       })
@@ -178,9 +185,16 @@ export function RatingPage() {
   const allEnabled = enabledCategories.size === categories.length;
 
   const rows = useMemo(() => {
-    if (!data) return [];
-    return rankCraftProfits({ data, priceOverrides, levels: new Map(), enabledCategories });
-  }, [data, priceOverrides, enabledCategories]);
+    if (!data || !snapshot) return [];
+    return rankCraftProfits({
+      data,
+      books: snapshot.books,
+      priceOverrides,
+      levels: new Map(),
+      enabledCategories,
+    });
+    // priceOverrides is tracked by content (overridesKey): usePrices returns a new Map each render
+  }, [data, snapshot, overridesKey, enabledCategories]);
 
   if (loading) {
     return (
@@ -217,6 +231,15 @@ export function RatingPage() {
       }
     >
       <Text type="secondary">{t("rating.description")}</Text>
+      {snapshot ? (
+        <div>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {t("rating.snapshot", { time: new Date(snapshot.fetchedAt).toLocaleString(i18n.language) })}
+          </Text>
+        </div>
+      ) : (
+        <Alert style={{ marginTop: 12 }} type="error" showIcon message={t("rating.snapshotMissing")} />
+      )}
       <div style={{ marginTop: 12 }}>
         <Space size={8} wrap align="center">
           <Text strong>{t("rating.categories")}</Text>
@@ -251,10 +274,12 @@ export function RatingPage() {
           onClick: () => setDrawerItemId(r.itemId),
         })}
       />
-      {data && (
+      {data && snapshot && (
         <RatingPriceDrawer
           open={drawerItemId != null}
           data={data}
+          books={snapshot.books}
+          editable={manual}
           itemId={drawerItemId}
           priceOverrides={priceOverrides}
           priceMeta={priceMeta}

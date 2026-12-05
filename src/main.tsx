@@ -5,6 +5,7 @@ import "antd/dist/reset.css";
 import "./i18n";
 import { blockRussianFederation } from "./geo/blockRussia";
 import App from "./App";
+import { ManualPricesProvider } from "./store/manualPrices";
 import { CalculatorPage } from "./pages/CalculatorPage";
 import { RatingPage } from "./pages/RatingPage";
 
@@ -13,6 +14,7 @@ void blockRussianFederation();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
+    <ManualPricesProvider>
     <HashRouter>
       <Routes>
         <Route path="/" element={<App />}>
@@ -21,5 +23,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         </Route>
       </Routes>
     </HashRouter>
+    </ManualPricesProvider>
   </React.StrictMode>,
 );

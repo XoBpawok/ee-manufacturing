@@ -4,7 +4,6 @@ import { loadGameData } from "./client";
 const emptyBundle: Record<string, unknown> = {
   "blueprints.json": { blueprints: [] },
   "re-recipes.json": { recipes: [] },
-  "prices.json": { prices: { "41000000000": { avg: 7 } } },
   "skills.json": { by_material_attr: {} },
   "names.en.json": { items: {}, categories: {}, groups: {}, species: {} },
   "items.json": {},
@@ -30,7 +29,7 @@ describe("loadGameData", () => {
   it("uses live echoes.mobi data when it is valid", async () => {
     const calls = stubFetch((file) => emptyBundle[file]);
     const data = await loadGameData();
-    expect(data.priceByItemId.get(41000000000)).toBe(7);
+    expect(data.craftables).toEqual([]);
     expect(calls.every((u) => u.startsWith("https://echoes.mobi/data/"))).toBe(true);
   });
 
@@ -38,7 +37,7 @@ describe("loadGameData", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const calls = stubFetch(() => ({})); // valid JSON, wrong format
     const data = await loadGameData();
-    expect(data.priceByItemId.get(41000000000)).toBe(7);
+    expect(data.craftables).toEqual([]);
     expect(calls.some((u) => !u.startsWith("https://echoes.mobi/"))).toBe(true);
   });
 });

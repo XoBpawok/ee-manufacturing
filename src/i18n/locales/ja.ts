@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Japanese
 const ja: Resource = {
   nav: {
+    manualPricesHint: "オン — 自分の価格を入力でき（全員で共有）、市場価格の代わりに使われます。オフ — すべての価格はライブ注文から。",
+    manualPrices: "手動価格",
     calculator: "計算機",
     rating: "高収益ランキング",
   },
@@ -18,9 +20,12 @@ const ja: Resource = {
     all: "すべて",
     none: "なし",
     dash: "—",
-    marketValue: "集計値: {{value}}",
+    marketValue: "市場最安：{{value}}",
   },
   calc: {
+    ordersFailed: "{{count}} 品目のライブ注文の読み込みに失敗 — 市場スナップショットを使用（または市場に無しと扱う）。",
+    ordersMore: "{{count}} 品目の追加注文を読み込み中…",
+    ordersLoading: "市場注文を読み込み中：{{done}}/{{total}}",
     loading: "ゲームデータを読み込み中…",
     noBlueprint: "このアイテムにはブループリントがありません",
     item: "アイテム",
@@ -51,6 +56,7 @@ const ja: Resource = {
     lockedTooltip: "ロック中：{{skill}} がレベル {{level}} 必要",
   },
   tree: {
+    notEnough: "市場に {{count}} のみ",
     item: "アイテム",
     type: "タイプ",
     quantity: "数量",
@@ -72,8 +78,10 @@ const ja: Resource = {
     buy: "購入",
   },
   summary: {
-    unpricedWarning:
-      "市場になく製造もできません: {{items}}。これらの費用は合計に含まれていません — 価格を手動で入力してください。",
+    needHave: "{{name}}（必要 {{need}}、市場 {{have}}）",
+    infeasibleShort: "不可能",
+    infeasibleHint: "自分の価格で試算するには、上部の「手動価格」をオンにしてください。",
+    infeasible: "このレシピでは製造できません：市場に十分になく、製造もできません",
     totalCraft: "合計（製造）",
     materials: "材料",
     jobsCost: "ジョブコスト",
@@ -101,6 +109,8 @@ const ja: Resource = {
     reverse: "リバース",
   },
   rating: {
+    snapshotMissing: "市場注文スナップショットがありません — ランキングを計算できません。ローカル：npm run fetch-data。",
+    snapshot: "価格 — {{time}} の市場注文スナップショット",
     item: "アイテム",
     category: "カテゴリ",
     sellPrice: "販売価格",
@@ -117,8 +127,7 @@ const ja: Resource = {
     top50: "製造で最も利益が出るトップ50",
     top50Selected:
       "最も利益が出るトップ50 — 選択したカテゴリ（{{enabled}}/{{total}}）",
-    description:
-      "製造コストは、ブループリント価格を含め、最大スキルで素材まで計算されます。保存した（あなたの）価格が優先され、市場（週平均）価格が併記されます。行をクリックすると、製品・材料・ブループリントの価格を編集できます。",
+    description: "製造コストは最大スキルで原料まで計算：原料と設計図は1回分を市場注文から購入（不足なら除外）、売値 = 最安注文。行をクリックで詳細。",
     categories: "カテゴリ:",
   },
   drawer: {
@@ -129,8 +138,7 @@ const ja: Resource = {
     craftCost: "製造コスト",
     profit: "利益",
     margin: "マージン",
-    ingredientsNote:
-      "材料（素材）とブループリントの価格。保存した価格が優先され、フィールドの下に市場（週平均）価格が表示されます。{{cost}} — 現在の製造コスト。",
+    ingredientsNote: "材料と設計図の価格は市場注文から（「手動価格」オン時はあなたの価格）。{{cost}} — 現在の製造コスト。",
   },
   freshness: {
     today: "本日更新",
@@ -142,6 +150,25 @@ const ja: Resource = {
     h: "時",
     m: "分",
     s: "秒",
+  },
+  market: {
+    title: "ライブ売り注文",
+    open: "マーケット：最安値の出品",
+    price: "価格",
+    available: "在庫",
+    sold: "販売済",
+    soldHint: "出品以降に売れた数（販売済 / 出品数）— 買われている目安",
+    station: "ステーション",
+    npc: "NPC注文：固定価格・数量無制限",
+    noOrders: "売り注文なし",
+    rateLimited: "echoes.mobi へのリクエストが多すぎます。1分後に再試行してください",
+    error: "注文を読み込めませんでした",
+    fillOk: "{{needed}} 個購入：{{cost}}（平均 {{avg}}/個、注文 {{orders}} 件）",
+    fillPartial: "{{needed}} 個は買えません：{{filled}} 個のみ、{{cost}}",
+    fillPartialMore: "1ページ目は {{needed}} 個中 {{filled}} 個のみ（{{cost}}）、以降は高い注文",
+    vsCalcOverride: "計算は {{price}}/個 — 手入力の価格 · 板 {{diff}}",
+    totals: "マーケット：注文 {{orders}} 件、{{volume}} 個",
+    totalsMore: "最安 {{orders}} 件：{{volume}} 個（以降さらに高い注文あり）",
   },
   feedback: {
     button: "フィードバックを送る",

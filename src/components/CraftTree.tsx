@@ -5,6 +5,7 @@ import type { BuildNode } from "../domain/tree";
 import { formatDuration, formatISK, formatISKExact, formatQuantity } from "../domain/format";
 import { ItemIcon } from "./ItemIcon";
 import { FreshnessDot } from "./FreshnessDot";
+import { MarketPopover } from "./MarketPopover";
 import type { PriceEntry } from "../api/prices";
 
 const { Text } = Typography;
@@ -19,6 +20,8 @@ interface Props {
   marketPrices: Map<number, number>;
   priceMeta: Map<number, PriceEntry>;
   pricesLoading?: boolean;
+  /** Manual prices on: unit prices are editable. */
+  editable: boolean;
 }
 
 export function CraftTree({
@@ -31,6 +34,7 @@ export function CraftTree({
   marketPrices,
   priceMeta,
   pricesLoading = false,
+  editable,
 }: Props) {
   const { t } = useTranslation();
   const columns: ColumnsType<BuildNode> = [
@@ -64,10 +68,19 @@ export function CraftTree({
             <Tag style={{ marginInlineEnd: 0 }}>{t("tree.buyTag")}</Tag>
           )}
           {!node.priceKnown && node.itemId !== rootItemId && (
-            <Tag color="orange" style={{ marginInlineEnd: 0 }}>
-              {t("tree.priceUnknown")}
+            <Tag color={node.mode === "buy" ? "red" : "orange"} style={{ marginInlineEnd: 0 }}>
+              {node.available > 0
+                ? t("tree.notEnough", { count: formatQuantity(node.available) })
+                : t("tree.priceUnknown")}
             </Tag>
           )}
+          <MarketPopover
+            itemId={node.itemId}
+            name={node.name}
+            needed={node.mode === "buy" ? node.quantity : undefined}
+            calcPrice={node.mode === "buy" && node.priceKnown ? node.unitPrice : undefined}
+            calcPriceOverridden={priceOverrides.has(node.itemId)}
+          />
         </Space2>
       ),
     },
@@ -92,7 +105,13 @@ export function CraftTree({
       align: "right",
       width: 160,
       render: (_, node) =>
-        node.mode === "buy" ? (
+        node.mode === "buy" && !editable ? (
+          node.priceKnown ? (
+            <Text>{formatISKExact(Math.round(node.unitPrice * 100) / 100)}</Text>
+          ) : (
+            <Text type="secondary">—</Text>
+          )
+        ) : node.mode === "buy" ? (
           <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
             <InputNumber
               size="small"

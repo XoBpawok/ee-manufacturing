@@ -11,6 +11,7 @@ import type {
 import { formatDuration, formatISK, formatISKExact, formatQuantity } from "../domain/format";
 import { ItemIcon } from "./ItemIcon";
 import { FreshnessDot } from "./FreshnessDot";
+import { MarketPopover } from "./MarketPopover";
 import type { PriceEntry } from "../api/prices";
 
 const { Text } = Typography;
@@ -18,6 +19,8 @@ const { Text } = Typography;
 interface Props {
   summary: TreeSummary;
   rootItemId: number;
+  /** Finished item name, for the market popover title. */
+  rootName: string;
   onPriceChange: (itemId: number, price: number) => void;
   priceOverrides: Map<number, number>;
   priceMeta: Map<number, PriceEntry>;
@@ -25,26 +28,32 @@ interface Props {
   // While prices are still loading from the database, editing is disabled: a fresh
   // fetch replaces the whole price map, so an edit made mid-load would be lost.
   pricesLoading?: boolean;
+  /** Manual prices on: prices are editable. */
+  editable: boolean;
 }
 
 export function SummaryPanel({
   summary,
   rootItemId,
+  rootName,
   onPriceChange,
   priceOverrides,
   priceMeta,
   marketPrices,
   pricesLoading = false,
+  editable,
 }: Props) {
   const { t } = useTranslation();
 
   // Finished item price, editable like any material override.
   const finishedOverridden = priceOverrides.has(rootItemId);
   const finishedMarket = marketPrices.get(rootItemId);
-  const finishedUnitPrice = priceOverrides.get(rootItemId) ?? finishedMarket ?? 0;
-  const finishedPriceKnown = finishedOverridden || finishedMarket != null;
+  const finishedUnitPrice = summary.sellPrice ?? 0;
+  const finishedPriceKnown = summary.sellPrice != null;
   const savings =
-    summary.buyFinishedCost != null ? summary.buyFinishedCost - summary.grandTotal : null;
+    summary.buyFinishedCost != null && summary.feasible
+      ? summary.buyFinishedCost - summary.grandTotal
+      : null;
   // Show the total caption only when buying more than one unit (unit price ≠ total).
   const showFinishedTotal =
     summary.buyFinishedCost != null &&
@@ -59,6 +68,13 @@ export function SummaryPanel({
         <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
           <ItemIcon src={m.iconUrl} size={20} />
           {name}
+          <MarketPopover
+            itemId={m.itemId}
+            name={name}
+            needed={m.quantity}
+            calcPrice={m.priceKnown ? m.unitPrice : undefined}
+            calcPriceOverridden={priceOverrides.has(m.itemId)}
+          />
         </span>
       ),
     },
@@ -82,6 +98,13 @@ export function SummaryPanel({
       render: (_, m) => {
         const overridden = priceOverrides.has(m.itemId);
         const market = marketPrices.get(m.itemId);
+        if (!editable) {
+          return m.priceKnown ? (
+            formatISKExact(Math.round(m.unitPrice * 100) / 100)
+          ) : (
+            <Text type="secondary">—</Text>
+          );
+        }
         return (
           <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
             <InputNumber
@@ -165,13 +188,25 @@ export function SummaryPanel({
 
   return (
     <>
-      {summary.unpricedItems.length > 0 && (
+      {!summary.feasible && (
         <Alert
-          type="warning"
+          type="error"
           showIcon
-          message={t("summary.unpricedWarning", {
-            items: summary.unpricedItems.map((u) => `${u.name} ×${formatQuantity(u.quantity)}`).join(", "),
-          })}
+          message={t("summary.infeasible")}
+          description={
+            <>
+              {summary.unpricedItems
+                .map((u) =>
+                  t("summary.needHave", {
+                    name: u.name,
+                    need: formatQuantity(u.quantity),
+                    have: formatQuantity(u.available),
+                  }),
+                )
+                .join(", ")}
+              {!editable && <div style={{ marginTop: 4 }}>{t("summary.infeasibleHint")}</div>}
+            </>
+          }
           style={{ marginBottom: 16 }}
         />
       )}
@@ -187,7 +222,15 @@ export function SummaryPanel({
       <Row gutter={[16, 16]}>
         <Col xs={12} md={6}>
           <Card>
-            <Statistic title={t("summary.totalCraft")} value={Math.round(summary.grandTotal)} suffix="ISK" />
+            {summary.feasible ? (
+              <Statistic title={t("summary.totalCraft")} value={Math.round(summary.grandTotal)} suffix="ISK" />
+            ) : (
+              <Statistic
+                title={t("summary.totalCraft")}
+                value={t("summary.infeasibleShort")}
+                valueStyle={{ color: "#cf1322" }}
+              />
+            )}
           </Card>
         </Col>
         <Col xs={12} md={6}>
@@ -224,29 +267,41 @@ export function SummaryPanel({
           <Card>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <Text type="secondary">{t("summary.buyFinished")}</Text>
-              <EditOutlined style={{ color: "rgba(0,0,0,0.25)", fontSize: 12 }} />
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <MarketPopover itemId={rootItemId} name={rootName} />
+                {editable && <EditOutlined style={{ color: "rgba(0,0,0,0.25)", fontSize: 12 }} />}
+              </span>
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginTop: 2 }}>
+              {editable ? (
               <InputNumber
-                variant="borderless"
-                controls={false}
-                value={finishedPriceKnown ? finishedUnitPrice : null}
-                placeholder={t("tree.priceUnknown")}
-                min={0}
-                disabled={pricesLoading}
-                status={finishedPriceKnown ? undefined : "warning"}
-                formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")}
-                parser={(v) => Number((v ?? "").replace(/\s/g, "")) as number}
-                onChange={(v) => v != null && onPriceChange(rootItemId, Number(v))}
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  padding: 0,
-                  fontSize: 22,
-                  fontWeight: 600,
-                  lineHeight: 1.2,
-                }}
-              />
+                  variant="borderless"
+                  controls={false}
+                  value={finishedPriceKnown ? finishedUnitPrice : null}
+                  placeholder={t("tree.priceUnknown")}
+                  min={0}
+                  disabled={pricesLoading}
+                  status={finishedPriceKnown ? undefined : "warning"}
+                  formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")}
+                  parser={(v) => Number((v ?? "").replace(/\s/g, "")) as number}
+                  onChange={(v) => v != null && onPriceChange(rootItemId, Number(v))}
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    padding: 0,
+                    fontSize: 22,
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                  }}
+                />
+              ) : (
+                <Text
+                  style={{ flex: 1, minWidth: 0, fontSize: 22, fontWeight: 600, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                  type={finishedPriceKnown ? undefined : "secondary"}
+                >
+                  {finishedPriceKnown ? formatQuantity(Math.round(finishedUnitPrice)) : t("tree.priceUnknown")}
+                </Text>
+              )}
               <Text type="secondary" style={{ fontSize: 14 }}>
                 ISK
               </Text>

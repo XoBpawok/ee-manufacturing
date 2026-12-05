@@ -53,7 +53,6 @@ interface RawSkillDef {
 export interface RawBundle {
   blueprints: { blueprints: RawBlueprint[] };
   reRecipes: { recipes: RawReRecipe[] };
-  prices: { fetched_at?: string; prices: Record<string, { avg?: number | null; avg_no_outliers?: number | null }> };
   skills: {
     material_floor?: number;
     by_material_attr: Record<string, { material_base?: number; skills: RawSkillDef[] }>;
@@ -190,19 +189,5 @@ export function normalizeGameData(raw: RawBundle): GameData {
   }
   craftables.sort((a, b) => a.name.localeCompare(b.name));
 
-  const priceByItemId = new Map<number, number>();
-  for (const [id, p] of Object.entries(raw.prices.prices)) {
-    const price = p?.avg_no_outliers ?? p?.avg;
-    if (typeof price === "number" && price > 0) priceByItemId.set(Number(id), price);
-  }
-
-  const parsed = raw.prices.fetched_at ? Date.parse(raw.prices.fetched_at) : NaN;
-  return {
-    craftables,
-    recipeByItemId,
-    priceByItemId,
-    iconByItemId,
-    skillByName,
-    fetchedAt: Number.isNaN(parsed) ? Date.now() : parsed,
-  };
+  return { craftables, recipeByItemId, iconByItemId, skillByName };
 }

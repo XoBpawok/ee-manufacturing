@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import { Drawer, Card, Col, InputNumber, Row, Space, Statistic, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import type { GameData } from "../api/types";
-import { buildTree, summarizeTree, fullBuildSet } from "../domain/tree";
+import { computeCalculation, fullBuildSet } from "../domain/tree";
+import { lowestAsk, lowestAsks, type Books } from "../domain/orderbook";
 import { SummaryPanel } from "./SummaryPanel";
 import { FreshnessDot } from "./FreshnessDot";
 import { formatISK, formatISKExact } from "../domain/format";
@@ -13,6 +14,8 @@ const { Text } = Typography;
 interface Props {
   open: boolean;
   data: GameData;
+  books: Books; // order-book snapshot
+  editable: boolean; // manual prices on
   itemId: number | null;
   priceOverrides: Map<number, number>;
   priceMeta: Map<number, PriceEntry>;
@@ -24,6 +27,8 @@ interface Props {
 export function RatingPriceDrawer({
   open,
   data,
+  books,
+  editable,
   itemId,
   priceOverrides,
   priceMeta,
@@ -38,21 +43,23 @@ export function RatingPriceDrawer({
     if (itemId == null || !data.recipeByItemId.has(itemId)) {
       return { summary: null };
     }
-    const params = {
+    const r = computeCalculation({
       data,
       rootItemId: itemId,
       desiredQty: 1,
       levels: new Map<string, number>(),
       materialEfficiency: null,
-      buildSet: fullBuildSet(data, itemId),
+      books,
       priceOverrides,
       capComponentCostReduction: 0,
-    };
-    const t = buildTree(params);
-    return { summary: summarizeTree(t, params) };
-  }, [data, itemId, priceOverrides]);
+      auto: false,
+      manualBuildSet: fullBuildSet(data, itemId),
+    });
+    return { summary: r.summary };
+  }, [data, books, itemId, priceOverrides]);
+  const marketPrices = useMemo(() => lowestAsks(books), [books]);
 
-  const market = itemId != null ? data.priceByItemId.get(itemId) : undefined;
+  const market = itemId != null ? lowestAsk(books, itemId) : undefined;
   const sellOverride = itemId != null ? priceOverrides.get(itemId) : undefined;
   const sell = sellOverride ?? market ?? 0;
   const craftCost = summary?.grandTotal ?? 0;
@@ -71,15 +78,19 @@ export function RatingPriceDrawer({
             <Space align="end" wrap size="large">
               <div style={{ display: "inline-flex", flexDirection: "column" }}>
                 <Text type="secondary">{t("drawer.yourSellPrice")}</Text>
+                {editable ? (
                 <InputNumber
-                  value={sellOverride ?? market ?? 0}
-                  min={0}
-                  disabled={pricesLoading}
-                  style={{ width: 180 }}
-                  formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")}
-                  parser={(v) => Number((v ?? "").replace(/\s/g, "")) as number}
-                  onChange={(v) => v != null && onPriceChange(itemId, Number(v))}
-                />
+                    value={sellOverride ?? market ?? 0}
+                    min={0}
+                    disabled={pricesLoading}
+                    style={{ width: 180 }}
+                    formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")}
+                    parser={(v) => Number((v ?? "").replace(/\s/g, "")) as number}
+                    onChange={(v) => v != null && onPriceChange(itemId, Number(v))}
+                  />
+                ) : (
+                  <Text strong>{market != null ? formatISKExact(market) : t("tree.priceUnknown")}</Text>
+                )}
                 {sellOverride != null && (
                   <Text type="secondary" style={{ fontSize: 11 }}>
                     {t("common.marketValue", { value: market != null ? formatISKExact(market) : "—" })}
@@ -118,11 +129,13 @@ export function RatingPriceDrawer({
           <SummaryPanel
             summary={summary}
             rootItemId={itemId ?? 0}
+            rootName={recipe?.name ?? ""}
             onPriceChange={onPriceChange}
             priceOverrides={priceOverrides}
             priceMeta={priceMeta}
-            marketPrices={data.priceByItemId}
+            marketPrices={marketPrices}
             pricesLoading={pricesLoading}
+            editable={editable}
           />
         </Space>
       )}

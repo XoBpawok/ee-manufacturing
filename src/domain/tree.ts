@@ -1,6 +1,8 @@
 import type { GameData, Recipe, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
 import { effectiveQuantity, effectiveTime, sortSkillsByTier, type SkillLevels } from "./skills";
+import { lowestAsk, quote, type Books } from "./orderbook";
+import { computeOptimalBuildSet } from "./optimize";
 
 /** echoes.mobi group_id of "Capital Ship Components" (the cap-component job discount applies to them). */
 export const CAPITAL_COMPONENTS_GROUP_ID = 1200050;
@@ -21,7 +23,8 @@ export interface BuildNode {
   runs: number; // number of successful jobs (build only)
   attempts: number; // expected number of attempts = runs / passRate (build only)
   unitPrice: number; // price per unit (buy only)
-  priceKnown: boolean; // whether the item has a price (override or market); false = not on the market
+  priceKnown: boolean; // the needed quantity can be bought (override, or enough on the market)
+  available: number; // units on the market (Infinity for NPC/override); shown when priceKnown is false
   forcedBuild: boolean; // crafted because it is not on the market, even though "buy" was chosen
   buyCost: number; // quantity × unitPrice (buy only)
   jobCost: number; // manufactureCost × attempts × costFactor (Capital Components discounted) (build only)
@@ -38,19 +41,33 @@ export interface TreeParams {
   levels: SkillLevels;
   materialEfficiency: number | null; // manual ME (%, 100 = blueprint base), null = by skills
   buildSet: Set<number>; // itemId of items in build mode (root is always build)
-  priceOverrides: Map<number, number>;
+  books: Books; // live sell orders per item
+  priceOverrides: Map<number, number>; // manual prices (empty when manual pricing is off)
   capComponentCostReduction: number; // % reduction of ISK job cost for Capital Components (0–100)
 }
 
+/**
+ * Pricing context of one tree pass. The same item may be bought in several places of the
+ * tree, so it is priced for its TOTAL quantity (`demand`, from the previous pass): every
+ * node gets the same average price and Σ node costs = the cost of walking the book once.
+ * `unbuyable` = items whose total quantity the market cannot supply.
+ */
+interface PriceCtx {
+  demand: Map<number, number>;
+  unbuyable: Set<number>;
+}
+
+const EMPTY_CTX: PriceCtx = { demand: new Map(), unbuyable: new Set() };
+
 function priceFor(
   itemId: number,
-  data: GameData,
-  overrides: Map<number, number>,
-): { price: number; known: boolean } {
-  if (overrides.has(itemId)) return { price: overrides.get(itemId)!, known: true };
-  const est = data.priceByItemId.get(itemId);
-  if (est != null) return { price: est, known: true };
-  return { price: 0, known: false };
+  nodeQty: number,
+  params: TreeParams,
+  ctx: PriceCtx,
+): { price: number; known: boolean; available: number } {
+  const q = quote(params.books, params.priceOverrides, itemId, ctx.demand.get(itemId) ?? nodeQty);
+  if (!q.override && ctx.unbuyable.has(itemId)) return { price: 0, known: false, available: q.available };
+  return { price: q.unit, known: q.known, available: q.available };
 }
 
 function buildNode(
@@ -62,17 +79,17 @@ function buildNode(
   keyPath: string,
   params: TreeParams,
   visited: Set<number>,
+  ctx: PriceCtx,
   isBlueprint = false,
 ): BuildNode {
-  const { data, levels, materialEfficiency, buildSet, priceOverrides, capComponentCostReduction } =
-    params;
+  const { data, levels, materialEfficiency, buildSet, capComponentCostReduction } = params;
   const recipe = data.recipeByItemId.get(itemId);
   const craftable = recipe != null;
   const icon = iconUrl(data.iconByItemId.get(itemId));
 
   // Build if a recipe exists, there is no cycle, and either build mode was chosen or
   // the item is not on the market (then its own production cost stands in for a price).
-  const price = priceFor(itemId, data, priceOverrides);
+  const price = priceFor(itemId, quantity, params, ctx);
   const buildable = recipe != null && !visited.has(itemId);
   const canBuild = buildable && (mode === "build" || !price.known);
 
@@ -100,6 +117,7 @@ function buildNode(
         `${keyPath}/${idx}:${m.id}`,
         params,
         nextVisited,
+        ctx,
       );
     });
 
@@ -115,7 +133,7 @@ function buildNode(
       const bpType = bpRecipe?.categoryName ?? "Blueprint";
       const bpMode: NodeMode = buildSet.has(bpId) && bpCraftable ? "build" : "buy";
       children.push(
-        buildNode(bpId, bpName, bpType, attempts, bpMode, `${keyPath}/bp:${bpId}`, params, nextVisited, true),
+        buildNode(bpId, bpName, bpType, attempts, bpMode, `${keyPath}/bp:${bpId}`, params, nextVisited, ctx, true),
       );
     }
 
@@ -139,6 +157,7 @@ function buildNode(
       attempts,
       unitPrice: 0,
       priceKnown: price.known,
+      available: price.available,
       forcedBuild: mode !== "build",
       buyCost: 0,
       jobCost,
@@ -166,6 +185,7 @@ function buildNode(
     attempts: 0,
     unitPrice: price.price,
     priceKnown: price.known,
+    available: price.available,
     forcedBuild: false,
     buyCost,
     jobCost: 0,
@@ -176,7 +196,7 @@ function buildNode(
   };
 }
 
-export function buildTree(params: TreeParams): BuildNode {
+export function buildTree(params: TreeParams, ctx: PriceCtx = EMPTY_CTX): BuildNode {
   const recipe = params.data.recipeByItemId.get(params.rootItemId);
   const name = recipe?.name ?? `#${params.rootItemId}`;
   const type = recipe?.categoryName ?? "Невідомо";
@@ -189,6 +209,7 @@ export function buildTree(params: TreeParams): BuildNode {
     `${params.rootItemId}`,
     params,
     new Set(),
+    ctx,
   );
 }
 
@@ -225,6 +246,7 @@ export interface UnpricedItem {
   itemId: number;
   name: string;
   quantity: number;
+  available: number; // units on the market (less than quantity)
 }
 
 export interface TreeSummary {
@@ -236,8 +258,10 @@ export interface TreeSummary {
   totalBlueprintCost: number; // cost of bought blueprints
   grandTotal: number;
   totalTime: number;
-  buyFinishedCost: number | null; // cost to buy the finished item (null = not on the market)
-  unpricedItems: UnpricedItem[]; // bought items with no price: their cost is NOT in the totals
+  buyFinishedCost: number | null; // cost to buy desiredQty finished items (null = not enough on the market)
+  sellPrice: number | null; // finished item: override, else the cheapest sell order (null = no orders)
+  unpricedItems: UnpricedItem[]; // items the market cannot supply and nobody crafts: their cost is NOT in the totals
+  feasible: boolean; // false = the recipe cannot be completed (unpricedItems is not empty)
   relevantSkills: string[]; // industry skills involved in build nodes
 }
 
@@ -257,7 +281,13 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
       if (!node.priceKnown) {
         const u = unpricedMap.get(node.itemId);
         if (u) u.quantity += node.quantity;
-        else unpricedMap.set(node.itemId, { itemId: node.itemId, name: node.name, quantity: node.quantity });
+        else
+          unpricedMap.set(node.itemId, {
+            itemId: node.itemId,
+            name: node.name,
+            quantity: node.quantity,
+            available: node.available,
+          });
       }
       // Bought blueprints go into a separate bucket; not added to the material list.
       if (node.isBlueprint) {
@@ -323,12 +353,14 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
 
   const jobs = [...jobMap.values()].sort((a, b) => b.jobCost - a.jobCost);
 
-  // Finished-item market price, with a user override taking priority (same as
-  // any material). Drives the "market price" card and the craft-vs-buy savings.
-  const finished = priceFor(params.rootItemId, params.data, params.priceOverrides);
-  const buyFinishedCost = finished.known
-    ? finished.price * Math.max(1, params.desiredQty)
-    : null;
+  // Finished item: buying desiredQty walks its book (override wins); the sell price is
+  // the override or the cheapest sell order. Drive the "market price" card and savings.
+  const qty = Math.max(1, params.desiredQty);
+  const finished = quote(params.books, params.priceOverrides, params.rootItemId, qty);
+  const buyFinishedCost = finished.known ? finished.cost : null;
+  const sellPrice =
+    params.priceOverrides.get(params.rootItemId) ?? lowestAsk(params.books, params.rootItemId) ?? null;
+  const unpricedItems = [...unpricedMap.values()].sort((a, b) => a.itemId - b.itemId);
 
   return {
     shoppingList,
@@ -340,7 +372,9 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
     grandTotal: totalBuyCost + totalJobCost + totalBlueprintCost,
     totalTime,
     buyFinishedCost,
-    unpricedItems: [...unpricedMap.values()].sort((a, b) => a.itemId - b.itemId),
+    sellPrice,
+    unpricedItems,
+    feasible: unpricedItems.length === 0,
     relevantSkills: sortSkillsByTier([...skills]),
   };
 }
@@ -360,4 +394,107 @@ export function fullBuildSet(data: GameData, rootItemId: number): Set<number> {
   };
   walk(rootItemId, new Set([rootItemId]));
   return set;
+}
+
+/** Every item the root's tree can touch: materials (recursively), blueprints and the root. */
+export function subtreeItemIds(data: GameData, rootItemId: number): number[] {
+  const seen = new Set<number>();
+  const walk = (id: number): void => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const recipe = data.recipeByItemId.get(id);
+    if (!recipe) return;
+    for (const m of recipe.materials) walk(m.id);
+    if (recipe.kind === "manufacture" && recipe.blueprintId !== 0) walk(recipe.blueprintId);
+  };
+  walk(rootItemId);
+  return [...seen];
+}
+
+// ---- Full calculation (market depth aware) ----
+
+export interface CalcParams extends Omit<TreeParams, "buildSet"> {
+  auto: boolean; // auto-optimize buy vs craft
+  manualBuildSet: Set<number>; // used when auto is off
+}
+
+export interface CalcResult {
+  tree: BuildNode;
+  summary: TreeSummary;
+  buildSet: Set<number>;
+  /** Items whose loaded orders do not cover the quantity but whose book has more pages. */
+  needsMore: Set<number>;
+}
+
+const MAX_PASSES = 8;
+
+/** Sums the quantity of every bought node per item (blueprints included). */
+function buyDemand(root: BuildNode): Map<number, number> {
+  const demand = new Map<number, number>();
+  const walk = (n: BuildNode): void => {
+    if (n.mode === "buy") demand.set(n.itemId, (demand.get(n.itemId) ?? 0) + n.quantity);
+    else n.children.forEach(walk);
+  };
+  walk(root);
+  return demand;
+}
+
+function sameDemand(a: Map<number, number>, b: Map<number, number>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [k, v] of a) if (b.get(k) !== v) return false;
+  return true;
+}
+
+/**
+ * Builds the tree pricing every bought item by walking its order book for the TOTAL
+ * quantity the tree buys. Repeats until the bought quantities settle: an item the market
+ * cannot supply in full becomes "unbuyable" (sticky, so the passes converge) — it is then
+ * crafted if it has a recipe, otherwise the recipe is infeasible (summary.feasible false).
+ */
+export function computeCalculation(params: CalcParams): CalcResult {
+  const { auto, manualBuildSet, ...base } = params;
+  const ctx: PriceCtx = { demand: new Map(), unbuyable: new Set() };
+  const peak = new Map<number, number>(); // largest quantity each item was priced for
+  let buildSet = manualBuildSet;
+  let tree!: BuildNode;
+  let treeParams!: TreeParams;
+
+  for (let pass = 0; pass < MAX_PASSES; pass++) {
+    buildSet = auto
+      ? computeOptimalBuildSet({
+          data: base.data,
+          rootItemId: base.rootItemId,
+          levels: base.levels,
+          materialEfficiency: base.materialEfficiency,
+          books: base.books,
+          priceOverrides: base.priceOverrides,
+          demand: ctx.demand,
+          unbuyable: ctx.unbuyable,
+        })
+      : manualBuildSet;
+    treeParams = { ...base, buildSet };
+    tree = buildTree(treeParams, ctx);
+
+    const demand = buyDemand(tree);
+    let grew = false;
+    for (const [id, qty] of demand) {
+      peak.set(id, Math.max(peak.get(id) ?? 0, qty));
+      if (ctx.unbuyable.has(id)) continue;
+      if (!quote(base.books, base.priceOverrides, id, qty).known) {
+        ctx.unbuyable.add(id);
+        grew = true;
+      }
+    }
+    if (!grew && sameDemand(demand, ctx.demand)) break;
+    ctx.demand = demand;
+  }
+
+  const needsMore = new Set<number>();
+  const qty = Math.max(1, base.desiredQty);
+  peak.set(base.rootItemId, Math.max(peak.get(base.rootItemId) ?? 0, qty));
+  for (const [id, q] of peak) {
+    if (quote(base.books, base.priceOverrides, id, q).needsMore) needsMore.add(id);
+  }
+
+  return { tree, summary: summarizeTree(tree, treeParams), buildSet, needsMore };
 }

@@ -25,7 +25,6 @@ const BASE = "https://echoes.mobi/data";
 const FILES = {
   "blueprints.json": "blueprints",
   "re-recipes.json": "recipes",
-  "prices.json": "prices",
   "skills.json": "by_material_attr",
   "names.en.json": "items",
   "items.json": null,

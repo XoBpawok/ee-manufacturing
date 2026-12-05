@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // English
 const en: Resource = {
   nav: {
+    manualPricesHint: "On — you can enter your own prices (shared by everyone); they replace market prices. Off — every price comes from live market orders.",
+    manualPrices: "Manual prices",
     calculator: "Calculator",
     rating: "Top profitable",
   },
@@ -18,9 +20,12 @@ const en: Resource = {
     all: "All",
     none: "None",
     dash: "—",
-    marketValue: "aggregated value: {{value}}",
+    marketValue: "market from: {{value}}",
   },
   calc: {
+    ordersFailed: "Live orders failed for {{count}} items — a market snapshot is used for them (or they count as not on the market).",
+    ordersMore: "Loading deeper orders for {{count}} items…",
+    ordersLoading: "Loading market orders: {{done}}/{{total}}",
     loading: "Loading game data…",
     noBlueprint: "This item has no blueprint",
     item: "Item",
@@ -51,6 +56,7 @@ const en: Resource = {
     lockedTooltip: "Locked: requires {{skill}} at level {{level}}",
   },
   tree: {
+    notEnough: "only {{count}} on market",
     item: "Item",
     type: "Type",
     quantity: "Quantity",
@@ -72,8 +78,10 @@ const en: Resource = {
     buy: "buy",
   },
   summary: {
-    unpricedWarning:
-      "Not on the market and not craftable: {{items}}. Their cost is not included in the totals — enter a price manually.",
+    needHave: "{{name}} (need {{need}}, market has {{have}})",
+    infeasibleShort: "impossible",
+    infeasibleHint: "To estimate with your own price, turn on “Manual prices” at the top.",
+    infeasible: "Cannot be made by this recipe: the market doesn't have enough of these and they can't be crafted",
     totalCraft: "Total (craft)",
     materials: "Materials",
     jobsCost: "Jobs cost",
@@ -101,6 +109,8 @@ const en: Resource = {
     reverse: "reverse",
   },
   rating: {
+    snapshotMissing: "Market order snapshot unavailable — the rating can't be computed. Locally: npm run fetch-data.",
+    snapshot: "Prices — market order snapshot from {{time}}",
     item: "Item",
     category: "Category",
     sellPrice: "Sell price",
@@ -116,8 +126,7 @@ const en: Resource = {
     loading: "Computing rating…",
     top50: "Top 50 most profitable to craft",
     top50Selected: "Top 50 most profitable — selected categories ({{enabled}}/{{total}})",
-    description:
-      "Craft cost is computed down to raw materials at max skills, including blueprint prices. Saved (your) prices take priority; the market (weekly average) price is shown alongside. Click a row to edit the prices of the product, ingredients and blueprints.",
+    description: "Craft cost is computed down to raw materials at max skills: raw materials and blueprints are bought off market orders for one run (not enough → the item drops out); sell price is the cheapest order. Click a row for details.",
     categories: "Categories:",
   },
   drawer: {
@@ -128,8 +137,7 @@ const en: Resource = {
     craftCost: "Craft cost",
     profit: "Profit",
     margin: "Margin",
-    ingredientsNote:
-      "Prices of ingredients (raw materials) and blueprints. Saved prices take priority; below the field is the market (weekly average) price. {{cost}} — current craft cost.",
+    ingredientsNote: "Ingredient and blueprint prices come from market orders (yours with “Manual prices”). {{cost}} — current craft cost.",
   },
   freshness: {
     today: "updated today",
@@ -141,6 +149,25 @@ const en: Resource = {
     h: "h",
     m: "m",
     s: "s",
+  },
+  market: {
+    title: "live sell orders",
+    open: "Market: cheapest offers",
+    price: "Price",
+    available: "Available",
+    sold: "Sold",
+    soldHint: "Units sold from the order since it was listed (sold / listed) — a sign people buy it",
+    station: "Station",
+    npc: "NPC order: fixed price, unlimited volume",
+    noOrders: "No sell orders",
+    rateLimited: "Too many requests to echoes.mobi, try again in a minute",
+    error: "Failed to load orders",
+    fillOk: "Buy {{needed}}: {{cost}} (avg {{avg}}/unit, {{orders}} orders)",
+    fillPartial: "Can't buy {{needed}}: only {{filled}} available for {{cost}}",
+    fillPartialMore: "First page covers only {{filled}} of {{needed}} ({{cost}}), more expensive orders follow",
+    vsCalcOverride: "Calculation uses {{price}}/unit — manually entered price · order book {{diff}}",
+    totals: "On the market: {{orders}} orders, {{volume}} units",
+    totalsMore: "Cheapest {{orders}} orders: {{volume}} units (more, pricier ones follow)",
   },
   feedback: {
     button: "Leave feedback",

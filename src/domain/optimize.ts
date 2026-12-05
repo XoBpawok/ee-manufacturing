@@ -1,12 +1,18 @@
 import type { GameData } from "../api/types";
 import { materialFactor, type SkillLevels } from "./skills";
+import { quote, type Books } from "./orderbook";
 
 export interface OptimizeParams {
   data: GameData;
   rootItemId: number;
   levels: SkillLevels;
   materialEfficiency: number | null; // manual ME (%), null = by skills
-  priceOverrides: Map<number, number>;
+  books: Books;
+  priceOverrides: Map<number, number>; // manual prices (empty when manual pricing is off)
+  /** Total quantity the tree buys per item (from the previous pass); absent → priced for 1 unit. */
+  demand?: Map<number, number>;
+  /** Items the market cannot supply in the needed quantity (never "buy"). */
+  unbuyable?: Set<number>;
 }
 
 interface UnitCost {
@@ -22,14 +28,17 @@ interface UnitCost {
  * The decision uses continuous (unrounded) per-unit costs.
  */
 export function computeOptimalBuildSet(params: OptimizeParams): Set<number> {
-  const { data, rootItemId, levels, materialEfficiency, priceOverrides } = params;
+  const { data, rootItemId, levels, materialEfficiency, books, priceOverrides } = params;
+  const demand = params.demand ?? new Map<number, number>();
+  const unbuyable = params.unbuyable ?? new Set<number>();
   const memo = new Map<number, UnitCost>();
   const inProgress = new Set<number>();
 
+  // Average price of buying the needed quantity off the book; Infinity = cannot buy.
   const buyUnit = (itemId: number): number => {
-    if (priceOverrides.has(itemId)) return priceOverrides.get(itemId)!;
-    const est = data.priceByItemId.get(itemId);
-    return est != null ? est : Infinity;
+    const q = quote(books, priceOverrides, itemId, demand.get(itemId) ?? 1);
+    if (!q.override && unbuyable.has(itemId)) return Infinity;
+    return q.known ? q.unit : Infinity;
   };
 
   const unit = (itemId: number): UnitCost => {
@@ -65,9 +74,9 @@ export function computeOptimalBuildSet(params: OptimizeParams): Set<number> {
           const u = unit(recipe.blueprintId).cost;
           blueprintCost = Number.isFinite(u) ? u : 0;
         } else {
-          blueprintCost = priceOverrides.has(recipe.blueprintId)
-            ? priceOverrides.get(recipe.blueprintId)!
-            : data.priceByItemId.get(recipe.blueprintId) ?? 0;
+          // Not craftable: the only option, so an unbuyable blueprint does not change the choice.
+          const u = buyUnit(recipe.blueprintId);
+          blueprintCost = Number.isFinite(u) ? u : 0;
         }
       }
       // Cost per produced unit. For reverse, divide by pass_rate

@@ -1,0 +1,120 @@
+/** One live sell order (bid === 0) from the echoes.mobi orderbook. */
+export interface SellOrder {
+  id: number;
+  price: number;
+  /** Units still on sale; Infinity for unlimited (NPC) orders. */
+  remaining: number;
+  /** Units the order was listed with; Infinity for unlimited. */
+  entered: number;
+  stationId: number;
+  npc: boolean;
+}
+
+/** Sell side of an item's order book, as far as it is loaded. */
+export interface Book {
+  /** Sorted by price, cheapest first. */
+  orders: SellOrder[];
+  /** More (pricier) orders exist beyond the loaded pages. */
+  hasMore: boolean;
+}
+
+/** itemId → book. A missing entry means "not loaded"; an empty book means "no orders". */
+export type Books = Map<number, Book>;
+
+export interface FillResult {
+  /** Units that the given orders can supply (≤ needed). */
+  filled: number;
+  /** ISK to buy `filled` units walking the book from the cheapest order. */
+  cost: number;
+  /** cost / filled, or null when nothing can be bought. */
+  avgPrice: number | null;
+  /** Number of orders touched. */
+  ordersUsed: number;
+}
+
+/**
+ * Walks the sell orders from the cheapest and buys up to `needed` units.
+ * Orders need not be pre-sorted.
+ */
+export function fillFromOrders(orders: SellOrder[], needed: number): FillResult {
+  const sorted = [...orders].sort((a, b) => a.price - b.price);
+  let left = Math.max(0, needed);
+  let cost = 0;
+  let ordersUsed = 0;
+  for (const o of sorted) {
+    if (left <= 0) break;
+    const take = Math.min(left, o.remaining);
+    if (take <= 0) continue;
+    cost += take * o.price;
+    left -= take;
+    ordersUsed++;
+  }
+  const filled = Math.max(0, needed) - left;
+  return { filled, cost, avgPrice: filled > 0 ? cost / filled : null, ordersUsed };
+}
+
+/** Units sold from an order since it was listed (0 for unlimited orders). */
+export function soldFromOrder(o: SellOrder): number {
+  return Number.isFinite(o.entered) && Number.isFinite(o.remaining) ? Math.max(0, o.entered - o.remaining) : 0;
+}
+
+/** What buying `qty` units of an item costs. */
+export interface Quote {
+  /** The whole quantity can be bought (or the price is a manual override). */
+  known: boolean;
+  /** Average price per unit over the units bought (0 when nothing can be bought). */
+  unit: number;
+  /** Total ISK for `qty` units (only meaningful when known). */
+  cost: number;
+  /** Units on the loaded orders (Infinity for NPC orders, also for overrides). */
+  available: number;
+  /** The price is a manual override (unlimited quantity at that price). */
+  override: boolean;
+  /** Loaded orders do not cover `qty`, but the book has more pages. */
+  needsMore: boolean;
+}
+
+/**
+ * Prices `qty` units: a manual override wins (fixed price, any quantity); otherwise the
+ * order book is walked from the cheapest order. If the loaded orders cannot supply the
+ * whole quantity, the item counts as not buyable (`known: false`).
+ */
+export function quote(
+  books: Books,
+  overrides: Map<number, number>,
+  itemId: number,
+  qty: number,
+): Quote {
+  const need = Math.max(qty, 1e-9);
+  const ov = overrides.get(itemId);
+  if (ov != null) {
+    return { known: true, unit: ov, cost: ov * qty, available: Infinity, override: true, needsMore: false };
+  }
+  const book = books.get(itemId);
+  if (!book || book.orders.length === 0) {
+    return { known: false, unit: 0, cost: 0, available: 0, override: false, needsMore: !!book?.hasMore };
+  }
+  const fill = fillFromOrders(book.orders, need);
+  const available = book.orders.reduce((s, o) => s + o.remaining, 0);
+  const enough = fill.filled >= need - 1e-9;
+  return {
+    known: enough,
+    unit: fill.avgPrice ?? 0,
+    cost: enough ? (fill.avgPrice ?? 0) * qty : 0,
+    available,
+    override: false,
+    needsMore: !enough && book.hasMore,
+  };
+}
+
+/** Cheapest live sell order — the price a seller has to match. */
+export function lowestAsk(books: Books, itemId: number): number | undefined {
+  return books.get(itemId)?.orders[0]?.price;
+}
+
+/** Lowest asks of every loaded book, for "market value" captions. */
+export function lowestAsks(books: Books): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const [id, b] of books) if (b.orders.length > 0) out.set(id, b.orders[0].price);
+  return out;
+}

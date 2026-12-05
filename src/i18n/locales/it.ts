@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Italian
 const it: Resource = {
   nav: {
+    manualPricesHint: "Attivo — puoi inserire prezzi tuoi (condivisi); sostituiscono quelli di mercato. Spento — tutti i prezzi dagli ordini live.",
+    manualPrices: "Prezzi manuali",
     calculator: "Calcolatore",
     rating: "Più redditizi",
   },
@@ -18,9 +20,12 @@ const it: Resource = {
     all: "Tutte",
     none: "Nessuna",
     dash: "—",
-    marketValue: "valore aggregato: {{value}}",
+    marketValue: "mercato da: {{value}}",
   },
   calc: {
+    ordersFailed: "Ordini live non caricati per {{count}} oggetti — usata un'istantanea (o considerati assenti dal mercato).",
+    ordersMore: "Carico ordini più profondi per {{count}} oggetti…",
+    ordersLoading: "Caricamento ordini: {{done}}/{{total}}",
     loading: "Caricamento dati di gioco…",
     noBlueprint: "Questo oggetto non ha un blueprint",
     item: "Oggetto",
@@ -51,6 +56,7 @@ const it: Resource = {
     lockedTooltip: "Bloccato: richiede {{skill}} al livello {{level}}",
   },
   tree: {
+    notEnough: "solo {{count}} sul mercato",
     item: "Oggetto",
     type: "Tipo",
     quantity: "Quantità",
@@ -72,8 +78,10 @@ const it: Resource = {
     buy: "compra",
   },
   summary: {
-    unpricedWarning:
-      "Non sul mercato e non producibili: {{items}}. Il loro costo non è incluso nei totali — inserisci un prezzo manualmente.",
+    needHave: "{{name}} (servono {{need}}, sul mercato {{have}})",
+    infeasibleShort: "impossibile",
+    infeasibleHint: "Per stimare con un tuo prezzo, attiva «Prezzi manuali» in alto.",
+    infeasible: "Impossibile da produrre con questa ricetta: non ce n'è abbastanza sul mercato e non è producibile",
     totalCraft: "Totale (costruzione)",
     materials: "Materiali",
     jobsCost: "Costo dei job",
@@ -101,6 +109,8 @@ const it: Resource = {
     reverse: "reverse",
   },
   rating: {
+    snapshotMissing: "Istantanea degli ordini non disponibile — classifica non calcolabile. In locale: npm run fetch-data.",
+    snapshot: "Prezzi — istantanea degli ordini del {{time}}",
     item: "Oggetto",
     category: "Categoria",
     sellPrice: "Prezzo di vendita",
@@ -117,8 +127,7 @@ const it: Resource = {
     top50: "Top 50 più redditizi da costruire",
     top50Selected:
       "Top 50 più redditizi — categorie selezionate ({{enabled}}/{{total}})",
-    description:
-      "Il costo di costruzione è calcolato fino alle materie prime con abilità al massimo, inclusi i prezzi dei blueprint. I prezzi salvati (i tuoi) hanno priorità; il prezzo di mercato (media settimanale) è mostrato accanto. Clicca una riga per modificare i prezzi del prodotto, degli ingredienti e dei blueprint.",
+    description: "Costo di produzione fino alle materie prime con abilità al massimo: materie e progetti comprati dagli ordini per un ciclo (non abbastanza → escluso); prezzo di vendita = ordine più economico. Clic su una riga per i dettagli.",
     categories: "Categorie:",
   },
   drawer: {
@@ -129,8 +138,7 @@ const it: Resource = {
     craftCost: "Costo di costruzione",
     profit: "Profitto",
     margin: "Margine",
-    ingredientsNote:
-      "Prezzi degli ingredienti (materie prime) e dei blueprint. I prezzi salvati hanno priorità; sotto il campo c'è il prezzo di mercato (media settimanale). {{cost}} — costo di costruzione attuale.",
+    ingredientsNote: "Prezzi di ingredienti e progetti dagli ordini di mercato (i tuoi con «Prezzi manuali»). {{cost}} — costo attuale.",
   },
   freshness: {
     today: "aggiornato oggi",
@@ -142,6 +150,25 @@ const it: Resource = {
     h: "h",
     m: "m",
     s: "s",
+  },
+  market: {
+    title: "ordini di vendita live",
+    open: "Mercato: offerte più economiche",
+    price: "Prezzo",
+    available: "Disponibili",
+    sold: "Venduti",
+    soldHint: "Unità vendute dall'inserimento (vendute / inserite) — segno che qualcuno compra",
+    station: "Stazione",
+    npc: "Ordine NPC: prezzo fisso, volume illimitato",
+    noOrders: "Nessun ordine di vendita",
+    rateLimited: "Troppe richieste a echoes.mobi, riprova tra un minuto",
+    error: "Impossibile caricare gli ordini",
+    fillOk: "Compra {{needed}}: {{cost}} (media {{avg}}/u, {{orders}} ordini)",
+    fillPartial: "Impossibile comprare {{needed}}: solo {{filled}} per {{cost}}",
+    fillPartialMore: "La 1ª pagina copre solo {{filled}} su {{needed}} ({{cost}}), seguono ordini più cari",
+    vsCalcOverride: "Il calcolo usa {{price}}/u — prezzo inserito a mano · book {{diff}}",
+    totals: "Sul mercato: {{orders}} ordini, {{volume}} u",
+    totalsMore: "{{orders}} ordini più economici: {{volume}} u (seguono altri, più cari)",
   },
   feedback: {
     button: "Lascia un feedback",

@@ -1,11 +1,12 @@
 import { useEffect } from "react";
-import { ConfigProvider, Layout, Menu, Typography, theme } from "antd";
+import { ConfigProvider, Layout, Menu, Switch, Tooltip, Typography, theme } from "antd";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { antdLocaleFor } from "./i18n/languages";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { LanguagePrompt } from "./components/LanguagePrompt";
 import { FeedbackButton } from "./components/FeedbackButton";
+import { useManualPrices } from "./store/manualPrices";
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
@@ -14,6 +15,7 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { manual, setManual } = useManualPrices();
 
   useEffect(() => {
     document.title = `EVE Echoes — ${t("nav.calculator")}`;
@@ -53,6 +55,12 @@ export default function App() {
             ]}
             style={{ flex: 1, minWidth: 0 }}
           />
+          <Tooltip title={t("nav.manualPricesHint")}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "rgba(255,255,255,0.85)", whiteSpace: "nowrap", cursor: "pointer" }}>
+              <Switch size="small" checked={manual} onChange={setManual} />
+              {t("nav.manualPrices")}
+            </label>
+          </Tooltip>
           <LanguageSwitcher />
         </Header>
         <Content style={{ padding: 16, width: "100%" }}>
