@@ -109,7 +109,11 @@ const es: Resource = {
     reverse: "inversa",
   },
   rating: {
-    snapshotMissing: "Instantánea de órdenes no disponible — no se puede calcular el ranking. En local: npm run fetch-data.",
+    liveFailed: "No se cargaron {{count}} objetos — se usa la instantánea para ellos",
+    live: "Precios — órdenes en vivo cargadas el {{time}}",
+    liveProgress: "Cargando órdenes en vivo: {{done}}/{{total}}",
+    liveButton: "Actualizar en vivo",
+    snapshotMissing: "Instantánea de órdenes no disponible — pulsa «Actualizar en vivo».",
     snapshot: "Precios — instantánea de órdenes del {{time}}",
     item: "Objeto",
     category: "Categoría",

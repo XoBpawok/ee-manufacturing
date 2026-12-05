@@ -109,7 +109,11 @@ const en: Resource = {
     reverse: "reverse",
   },
   rating: {
-    snapshotMissing: "Market order snapshot unavailable — the rating can't be computed. Locally: npm run fetch-data.",
+    liveFailed: "{{count}} items failed to load — the snapshot is used for them",
+    live: "Prices — live market orders loaded {{time}}",
+    liveProgress: "Loading live orders: {{done}}/{{total}}",
+    liveButton: "Refresh live",
+    snapshotMissing: "Market order snapshot unavailable — press “Refresh live”.",
     snapshot: "Prices — market order snapshot from {{time}}",
     item: "Item",
     category: "Category",

@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Button, Card, Checkbox, Divider, Space, Spin, Table, Tag, Typography } from "antd";
-import { ReloadOutlined } from "@ant-design/icons";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Button, Card, Checkbox, Divider, Progress, Space, Spin, Table, Tag, Typography, message } from "antd";
+import { CloudDownloadOutlined, ReloadOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { ColumnsType } from "antd/es/table";
 import { loadGameData } from "../api/client";
-import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
+import { fetchAllBooks, loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
 import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
 import type { GameData } from "../api/types";
-import { rankCraftProfits, recipeCategories, type CraftProfit } from "../domain/rating";
+import { rankCraftProfits, ratingItemIds, recipeCategories, type CraftProfit } from "../domain/rating";
 import { loadDisabledCategories, saveDisabledCategories } from "../store/useCalculator";
 import { usePrices } from "../store/usePrices";
 import { ItemIcon } from "../components/ItemIcon";
@@ -129,6 +129,16 @@ export function RatingPage() {
   const columns = useMemo(() => buildColumns(t), [t]);
   const [data, setData] = useState<GameData | null>(null);
   const [snapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
+  // "live" = orders fetched right now by the button; otherwise the CI snapshot.
+  const [isLive, setIsLive] = useState(false);
+  const [refresh, setRefresh] = useState<{ done: number; total: number } | null>(null);
+  const cancelled = useRef(false);
+  useEffect(
+    () => () => {
+      cancelled.current = true;
+    },
+    [],
+  );
   const { manual } = useManualPrices();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -174,6 +184,31 @@ export function RatingPage() {
       return next;
     });
   }, []);
+
+  const refreshLive = useCallback(async () => {
+    if (!data) return;
+    const ids = ratingItemIds(data);
+    cancelled.current = false;
+    setRefresh({ done: 0, total: ids.length });
+    let last = 0;
+    const { snapshot: live, failed } = await fetchAllBooks(
+      ids,
+      snapshot?.books ?? null,
+      (done, total) => {
+        // Throttle re-renders: ~100 progress updates for the whole run.
+        if (done === total || done - last >= total / 100) {
+          last = done;
+          setRefresh({ done, total });
+        }
+      },
+      () => cancelled.current,
+    );
+    if (cancelled.current) return;
+    setSnapshot(live);
+    setIsLive(true);
+    setRefresh(null);
+    if (failed > 0) void message.warning(t("rating.liveFailed", { count: failed }));
+  }, [data, snapshot, t]);
 
   const categories = useMemo(() => (data ? recipeCategories(data) : []), [data]);
 
@@ -231,13 +266,32 @@ export function RatingPage() {
       }
     >
       <Text type="secondary">{t("rating.description")}</Text>
-      {snapshot ? (
-        <div>
+      <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        {snapshot && (
           <Text type="secondary" style={{ fontSize: 12 }}>
-            {t("rating.snapshot", { time: new Date(snapshot.fetchedAt).toLocaleString(i18n.language) })}
+            {t(isLive ? "rating.live" : "rating.snapshot", {
+              time: new Date(snapshot.fetchedAt).toLocaleString(i18n.language),
+            })}
           </Text>
-        </div>
-      ) : (
+        )}
+        {refresh ? (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, minWidth: 280 }}>
+            <Progress
+              percent={Math.floor((refresh.done / refresh.total) * 100)}
+              size="small"
+              style={{ width: 160, margin: 0 }}
+            />
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {t("rating.liveProgress", { done: refresh.done, total: refresh.total })}
+            </Text>
+          </span>
+        ) : (
+          <Button size="small" icon={<CloudDownloadOutlined />} onClick={() => void refreshLive()}>
+            {t("rating.liveButton")}
+          </Button>
+        )}
+      </div>
+      {!snapshot && !refresh && (
         <Alert style={{ marginTop: 12 }} type="error" showIcon message={t("rating.snapshotMissing")} />
       )}
       <div style={{ marginTop: 12 }}>

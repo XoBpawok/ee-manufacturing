@@ -108,7 +108,11 @@ const zh: Resource = {
     reverse: "逆向",
   },
   rating: {
-    snapshotMissing: "市场订单快照不可用——无法计算排行。本地：npm run fetch-data。",
+    liveFailed: "{{count}} 个物品加载失败——改用快照",
+    live: "价格——{{time}} 加载的实时市场订单",
+    liveProgress: "正在加载实时订单：{{done}}/{{total}}",
+    liveButton: "实时刷新",
+    snapshotMissing: "市场订单快照不可用——请点击“实时刷新”。",
     snapshot: "价格——{{time}} 的市场订单快照",
     item: "物品",
     category: "类别",

@@ -11,7 +11,7 @@ const SNAPSHOT_URL = `${import.meta.env.BASE_URL}data/orderbook.json`;
 
 /** In-memory cache lifetime: live orders change, but reopening a page shouldn't refetch. */
 const TTL_MS = 5 * 60 * 1000;
-const MAX_CONCURRENT = 6;
+const MAX_CONCURRENT = 8;
 const MAX_RETRIES = 4;
 
 export interface OrderBookPage {
@@ -169,6 +169,39 @@ export function loadBooksSnapshot(): Promise<BooksSnapshot | null> {
     .then(async (r) => (r.ok ? parseSnapshot((await r.json()) as RawSnapshot) : null))
     .catch(() => null);
   return snapshotPromise;
+}
+
+/**
+ * Live refresh of many books at once (the rating's "refresh now" button): first page of
+ * each item, through the shared limiter. Items whose request fails keep the `fallback`
+ * book (the CI snapshot), so a few errors don't hollow out the rating.
+ */
+export async function fetchAllBooks(
+  itemIds: number[],
+  fallback: Books | null,
+  onProgress: (done: number, total: number) => void,
+  isCancelled: () => boolean = () => false,
+): Promise<{ snapshot: BooksSnapshot; failed: number }> {
+  const books: Books = new Map();
+  let done = 0;
+  let failed = 0;
+  let next = 0;
+  // A pool of workers (not one promise per item) so cancelling stops queued requests too.
+  const worker = async () => {
+    while (next < itemIds.length && !isCancelled()) {
+      const id = itemIds[next++];
+      try {
+        books.set(id, mergePages([await fetchBookPage(id, 0)]));
+      } catch {
+        failed++;
+        const fb = fallback?.get(id);
+        if (fb) books.set(id, fb);
+      }
+      onProgress(++done, itemIds.length);
+    }
+  };
+  await Promise.all(Array.from({ length: MAX_CONCURRENT }, worker));
+  return { snapshot: { fetchedAt: new Date().toISOString(), books }, failed };
 }
 
 let stationsPromise: Promise<Record<string, string>> | null = null;

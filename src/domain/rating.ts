@@ -37,6 +37,17 @@ export function recipeCategories(data: GameData): string[] {
   return [...set].sort();
 }
 
+/** Every item a rating needs a book for: products, their materials and blueprints. */
+export function ratingItemIds(data: GameData): number[] {
+  const ids = new Set<number>();
+  for (const r of data.recipeByItemId.values()) {
+    ids.add(r.itemId);
+    for (const m of r.materials) ids.add(m.id);
+    if (r.kind === "manufacture" && r.blueprintId !== 0) ids.add(r.blueprintId);
+  }
+  return [...ids];
+}
+
 interface UnitCT {
   cost: number; // cost per unit
   time: number; // seconds per unit

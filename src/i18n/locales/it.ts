@@ -109,7 +109,11 @@ const it: Resource = {
     reverse: "reverse",
   },
   rating: {
-    snapshotMissing: "Istantanea degli ordini non disponibile — classifica non calcolabile. In locale: npm run fetch-data.",
+    liveFailed: "{{count}} oggetti non caricati — per loro si usa l'istantanea",
+    live: "Prezzi — ordini live caricati il {{time}}",
+    liveProgress: "Caricamento ordini live: {{done}}/{{total}}",
+    liveButton: "Aggiorna live",
+    snapshotMissing: "Istantanea degli ordini non disponibile — premi «Aggiorna live».",
     snapshot: "Prezzi — istantanea degli ordini del {{time}}",
     item: "Oggetto",
     category: "Categoria",

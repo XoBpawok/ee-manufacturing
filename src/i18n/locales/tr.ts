@@ -109,7 +109,11 @@ const tr: Resource = {
     reverse: "tersine",
   },
   rating: {
-    snapshotMissing: "Emir anlık görüntüsü yok — sıralama hesaplanamaz. Yerelde: npm run fetch-data.",
+    liveFailed: "{{count}} öğe yüklenemedi — onlar için anlık görüntü kullanıldı",
+    live: "Fiyatlar — {{time}} yüklenen canlı pazar emirleri",
+    liveProgress: "Canlı emirler yükleniyor: {{done}}/{{total}}",
+    liveButton: "Canlı yenile",
+    snapshotMissing: "Emir anlık görüntüsü yok — «Canlı yenile»ye basın.",
     snapshot: "Fiyatlar — {{time}} tarihli emir anlık görüntüsü",
     item: "Öğe",
     category: "Kategori",

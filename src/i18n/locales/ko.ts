@@ -109,7 +109,11 @@ const ko: Resource = {
     reverse: "리버스",
   },
   rating: {
-    snapshotMissing: "시장 주문 스냅샷 없음 — 순위를 계산할 수 없습니다. 로컬: npm run fetch-data.",
+    liveFailed: "{{count}}개 품목 불러오기 실패 — 스냅샷 사용",
+    live: "가격 — {{time}}에 불러온 실시간 시장 주문",
+    liveProgress: "실시간 주문 불러오는 중: {{done}}/{{total}}",
+    liveButton: "실시간 새로고침",
+    snapshotMissing: "시장 주문 스냅샷 없음 — 「실시간 새로고침」을 누르세요.",
     snapshot: "가격 — {{time}} 시장 주문 스냅샷",
     item: "아이템",
     category: "카테고리",

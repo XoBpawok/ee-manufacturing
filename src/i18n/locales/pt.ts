@@ -109,7 +109,11 @@ const pt: Resource = {
     reverse: "reversa",
   },
   rating: {
-    snapshotMissing: "Instantâneo das ordens indisponível — ranking não calculável. Local: npm run fetch-data.",
+    liveFailed: "{{count}} itens não carregados — usado o instantâneo para eles",
+    live: "Preços — ordens ao vivo carregadas em {{time}}",
+    liveProgress: "Carregando ordens ao vivo: {{done}}/{{total}}",
+    liveButton: "Atualizar ao vivo",
+    snapshotMissing: "Instantâneo das ordens indisponível — clique em «Atualizar ao vivo».",
     snapshot: "Preços — instantâneo das ordens de {{time}}",
     item: "Item",
     category: "Categoria",

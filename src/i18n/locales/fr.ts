@@ -109,7 +109,11 @@ const fr: Resource = {
     reverse: "rétro",
   },
   rating: {
-    snapshotMissing: "Instantané des ordres indisponible — classement impossible. En local : npm run fetch-data.",
+    liveFailed: "{{count}} objets non chargés — l'instantané est utilisé pour eux",
+    live: "Prix — ordres du marché en direct chargés le {{time}}",
+    liveProgress: "Chargement des ordres en direct : {{done}}/{{total}}",
+    liveButton: "Actualiser en direct",
+    snapshotMissing: "Instantané des ordres indisponible — cliquez « Actualiser en direct ».",
     snapshot: "Prix — instantané des ordres du {{time}}",
     item: "Objet",
     category: "Catégorie",

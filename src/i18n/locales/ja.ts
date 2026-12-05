@@ -109,7 +109,11 @@ const ja: Resource = {
     reverse: "リバース",
   },
   rating: {
-    snapshotMissing: "市場注文スナップショットがありません — ランキングを計算できません。ローカル：npm run fetch-data。",
+    liveFailed: "{{count}} 品目の読み込みに失敗 — スナップショットを使用",
+    live: "価格 — {{time}} に読み込んだライブ注文",
+    liveProgress: "ライブ注文を読み込み中：{{done}}/{{total}}",
+    liveButton: "ライブ更新",
+    snapshotMissing: "市場注文スナップショットがありません —「ライブ更新」を押してください。",
     snapshot: "価格 — {{time}} の市場注文スナップショット",
     item: "アイテム",
     category: "カテゴリ",

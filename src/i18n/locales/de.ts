@@ -109,7 +109,11 @@ const de: Resource = {
     reverse: "Reverse",
   },
   rating: {
-    snapshotMissing: "Snapshot der Marktaufträge nicht verfügbar — Rangliste nicht berechenbar. Lokal: npm run fetch-data.",
+    liveFailed: "{{count}} Items nicht geladen — dafür wird der Snapshot verwendet",
+    live: "Preise — Live-Marktaufträge, geladen {{time}}",
+    liveProgress: "Lade Live-Aufträge: {{done}}/{{total}}",
+    liveButton: "Live aktualisieren",
+    snapshotMissing: "Snapshot der Marktaufträge nicht verfügbar — „Live aktualisieren“ drücken.",
     snapshot: "Preise — Snapshot der Marktaufträge vom {{time}}",
     item: "Gegenstand",
     category: "Kategorie",

@@ -109,7 +109,11 @@ const pl: Resource = {
     reverse: "wsteczna",
   },
   rating: {
-    snapshotMissing: "Zrzut zleceń niedostępny — ranking nie do policzenia. Lokalnie: npm run fetch-data.",
+    liveFailed: "Nie wczytano {{count}} przedm. — użyto dla nich zrzutu",
+    live: "Ceny — aktywne zlecenia rynku wczytane {{time}}",
+    liveProgress: "Wczytuję aktywne zlecenia: {{done}}/{{total}}",
+    liveButton: "Odśwież na żywo",
+    snapshotMissing: "Zrzut zleceń niedostępny — kliknij „Odśwież na żywo”.",
     snapshot: "Ceny — zrzut zleceń rynku z {{time}}",
     item: "Przedmiot",
     category: "Kategoria",
