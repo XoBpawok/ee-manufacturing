@@ -8,8 +8,8 @@ import {
   RateLimitedError,
   type OrderBookSnapshot,
 } from "../api/orderbook";
-import { fillFromOrders, soldFromOrder, type SellOrder } from "../domain/orderbook";
-import { formatISK, formatISKExact, formatQuantity } from "../domain/format";
+import { fillFromOrders, salesPerDay, soldFromOrder, type SellOrder } from "../domain/orderbook";
+import { formatISK, formatISKExact, formatQuantity, formatSalesPerDay } from "../domain/format";
 
 const { Text } = Typography;
 const TOP_N = 3;
@@ -103,6 +103,7 @@ function MarketContent({ itemId, needed, calcPrice, calcPriceOverridden }: Omit<
   }
 
   const top = book.orders.slice(0, TOP_N);
+  const sales = salesPerDay(book, Date.now());
   const qty = (n: number) => (Number.isFinite(n) ? formatQuantity(n) : "∞");
 
   return (
@@ -149,6 +150,13 @@ function MarketContent({ itemId, needed, calcPrice, calcPriceOverridden }: Omit<
         ]}
       />
       {needed != null && needed > 0 && <FillLine book={book} needed={needed} calcPrice={calcPrice} calcPriceOverridden={calcPriceOverridden} />}
+      {sales != null && (
+        <Tooltip title={t("rating.salesPerDayHint")}>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {t("market.salesPerDay", { value: formatSalesPerDay(sales) })}
+          </Text>
+        </Tooltip>
+      )}
       <Text type="secondary" style={{ fontSize: 11 }}>
         {t(book.hasMore ? "market.totalsMore" : "market.totals", {
           orders: book.orders.length,

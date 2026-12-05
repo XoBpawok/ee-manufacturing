@@ -8,6 +8,8 @@ export interface SellOrder {
   entered: number;
   stationId: number;
   npc: boolean;
+  /** When the order was listed (ms since epoch); undefined when unknown. */
+  issuedAt?: number;
 }
 
 /** Sell side of an item's order book, as far as it is loaded. */
@@ -56,6 +58,29 @@ export function fillFromOrders(orders: SellOrder[], needed: number): FillResult 
 /** Units sold from an order since it was listed (0 for unlimited orders). */
 export function soldFromOrder(o: SellOrder): number {
   return Number.isFinite(o.entered) && Number.isFinite(o.remaining) ? Math.max(0, o.entered - o.remaining) : 0;
+}
+
+/** Orders younger than this still count as this old, so a fresh sale doesn't look like a flood. */
+const MIN_SALES_WINDOW_DAYS = 1;
+
+/**
+ * Estimated units sold per day, from the loaded player orders: Σ(entered − remaining)
+ * over the age of the oldest of them. A lower bound — fully sold orders have left the
+ * book and only loaded pages are seen. null = no player order with a listing date
+ * (nothing to judge by); NPC orders are ignored.
+ */
+export function salesPerDay(book: Book | undefined, asOf: number): number | null {
+  if (!book) return null;
+  let sold = 0;
+  let oldest: number | null = null;
+  for (const o of book.orders) {
+    if (o.npc || o.issuedAt == null) continue;
+    sold += soldFromOrder(o);
+    oldest = oldest == null ? o.issuedAt : Math.min(oldest, o.issuedAt);
+  }
+  if (oldest == null) return null;
+  const days = Math.max(MIN_SALES_WINDOW_DAYS, (asOf - oldest) / 86_400_000);
+  return sold / days;
 }
 
 /** What buying `qty` units of an item costs. */

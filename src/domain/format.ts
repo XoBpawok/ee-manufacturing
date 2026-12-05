@@ -33,3 +33,10 @@ export function formatDuration(seconds: number): string {
   if (!days && !hours && secs) parts.push(`${secs}${t("format.s")}`);
   return parts.join(" ") || `0${t("format.s")}`;
 }
+
+const rateFmt = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 1 });
+
+/** Units per day: one decimal below 10 ("0,3", "4,5"), whole above ("120"). */
+export function formatSalesPerDay(value: number): string {
+  return value >= 10 ? numberFmt.format(Math.round(value)) : rateFmt.format(value);
+}

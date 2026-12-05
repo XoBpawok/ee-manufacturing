@@ -6,8 +6,10 @@
 // to fetch-data.mjs and ships public/data/orderbook.json: the FIRST page (cheapest ~16
 // orders) of each item's sell book. The calculator itself loads orders live.
 //
-// Format: { fetched_at, count, books: { [type_id]: { m: hasMore 0|1, o: [[price, remaining]] } } }
-// remaining −1 = unlimited (NPC). Items without sell orders are omitted.
+// Format: { fetched_at, count, books: { [type_id]: { m: hasMore 0|1, o: [[price, remaining, entered, issued]] } } }
+// remaining −1 = unlimited (NPC; then only [price, −1]); issued = unix seconds (UTC), −1 if unknown.
+// entered − remaining over the order's age → the rating's sales/day estimate.
+// Items without sell orders are omitted.
 //
 // Usage (needs public/data/{blueprints,re-recipes}.json — run fetch-data.mjs first):
 //   node scripts/fetch-orderbook.mjs              — always download fresh
@@ -70,7 +72,12 @@ async function fetchBook(id) {
     const orders = (j.orders ?? [])
       .filter((o) => o.bid === 0 && o.price > 0)
       .sort((a, b) => a.price - b.price)
-      .map((o) => [o.price, o.vol_remaining_unlimited || o.npc ? -1 : (o.vol_remaining ?? 0)]);
+      .map((o) => {
+        if (o.vol_remaining_unlimited || o.npc) return [o.price, -1];
+        const rem = o.vol_remaining ?? 0;
+        const issued = o.issue_date ? Date.parse(/Z|[+-]\d\d:?\d\d$/.test(o.issue_date) ? o.issue_date : `${o.issue_date}Z`) : NaN;
+        return [o.price, rem, o.vol_entered ?? rem, Number.isFinite(issued) ? Math.round(issued / 1000) : -1];
+      });
     return orders.length > 0 ? { m: j.has_more ? 1 : 0, o: orders } : null;
   }
 }

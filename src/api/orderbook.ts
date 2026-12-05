@@ -39,12 +39,20 @@ interface RawOrder {
   vol_entered_unlimited?: boolean;
   station_id: number;
   npc?: boolean;
+  issue_date?: string;
 }
 
 interface RawResponse {
   orders?: RawOrder[];
   has_more?: boolean;
   fetched_at?: string;
+}
+
+/** issue_date is UTC without a zone ("2026-12-04T13:26:18"). */
+export function parseIssueDate(v: string | undefined): number | undefined {
+  if (!v) return undefined;
+  const ms = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? v : `${v}Z`);
+  return Number.isFinite(ms) ? ms : undefined;
 }
 
 /** Pure: raw response → page (sell orders only, sorted by price). */
@@ -60,6 +68,7 @@ export function parseOrderBook(raw: RawResponse): OrderBookPage {
         entered: unlimited || o.vol_entered_unlimited ? Infinity : (o.vol_entered ?? 0),
         stationId: o.station_id,
         npc: !!o.npc,
+        issuedAt: parseIssueDate(o.issue_date),
       };
     })
     .sort((a, b) => a.price - b.price);
@@ -131,10 +140,14 @@ export function fetchSellOrders(typeId: number): Promise<OrderBookSnapshot> {
 
 // ---- CI snapshot (rating page, and fallback when a live book fails) ----
 
-/** public/data/orderbook.json: first page per item; remaining −1 = unlimited. */
+/**
+ * public/data/orderbook.json: first page per item. Order = [price, remaining, entered,
+ * issued (unix seconds)]; remaining −1 = unlimited. Older snapshots carry only
+ * [price, remaining].
+ */
 export interface RawSnapshot {
   fetched_at: string;
-  books: Record<string, { m: 0 | 1; o: Array<[number, number]> }>;
+  books: Record<string, { m: 0 | 1; o: Array<[number, number, number?, number?]> }>;
 }
 
 export interface BooksSnapshot {
@@ -148,13 +161,14 @@ export function parseSnapshot(raw: RawSnapshot): BooksSnapshot {
   for (const [id, b] of Object.entries(raw.books)) {
     books.set(Number(id), {
       hasMore: b.m === 1,
-      orders: b.o.map(([price, rem], i) => ({
+      orders: b.o.map(([price, rem, entered, issued], i) => ({
         id: i,
         price,
         remaining: rem < 0 ? Infinity : rem,
-        entered: rem < 0 ? Infinity : rem,
+        entered: rem < 0 ? Infinity : (entered ?? rem),
         stationId: 0,
         npc: rem < 0,
+        issuedAt: rem >= 0 && issued != null && issued >= 0 ? issued * 1000 : undefined,
       })),
     });
   }

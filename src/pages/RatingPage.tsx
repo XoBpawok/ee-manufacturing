@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Button, Card, Checkbox, Divider, Progress, Space, Spin, Table, Tag, Typography, message } from "antd";
+import { Alert, Button, Card, Checkbox, Divider, Progress, Space, Spin, Table, Tag, Tooltip, Typography, message } from "antd";
 import { CloudDownloadOutlined, ReloadOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -14,9 +14,17 @@ import { loadDisabledCategories, saveDisabledCategories } from "../store/useCalc
 import { usePrices } from "../store/usePrices";
 import { ItemIcon } from "../components/ItemIcon";
 import { RatingPriceDrawer } from "../components/RatingPriceDrawer";
-import { formatDuration, formatISK } from "../domain/format";
+import { formatDuration, formatISK, formatSalesPerDay } from "../domain/format";
 
 const { Text } = Typography;
+
+/** Unknown (null) values sort last whichever way the column is sorted. */
+function nullsLast(a: number | null, b: number | null, order?: "ascend" | "descend" | null): number {
+  if (a == null && b == null) return 0;
+  if (a == null) return order === "ascend" ? 1 : -1;
+  if (b == null) return order === "ascend" ? -1 : 1;
+  return a - b;
+}
 
 function buildColumns(t: TFunction): ColumnsType<CraftProfit> {
   return [
@@ -117,9 +125,26 @@ function buildColumns(t: TFunction): ColumnsType<CraftProfit> {
       dataIndex: "profitPerHour",
       key: "profitPerHour",
       align: "right",
-      defaultSortOrder: "descend",
       sorter: (a, b) => a.profitPerHour - b.profitPerHour,
       render: (v: number) => formatISK(v),
+    },
+    {
+      title: <Tooltip title={t("rating.salesPerDayHint")}>{t("rating.salesPerDay")}</Tooltip>,
+      dataIndex: "salesPerDay",
+      key: "salesPerDay",
+      align: "right",
+      sorter: (a, b, order) => nullsLast(a.salesPerDay, b.salesPerDay, order),
+      render: (v: number | null) => (v == null ? "—" : formatSalesPerDay(v)),
+    },
+    {
+      title: <Tooltip title={t("rating.profitPerDayHint")}>{t("rating.profitPerDay")}</Tooltip>,
+      dataIndex: "profitPerDay",
+      key: "profitPerDay",
+      align: "right",
+      defaultSortOrder: "descend",
+      sorter: (a, b, order) => nullsLast(a.profitPerDay, b.profitPerDay, order),
+      render: (v: number | null) =>
+        v == null ? "—" : <Text type={v >= 0 ? "success" : "danger"}>{formatISK(v)}</Text>,
     },
   ];
 }
@@ -227,6 +252,7 @@ export function RatingPage() {
       priceOverrides,
       levels: new Map(),
       enabledCategories,
+      asOf: Date.parse(snapshot.fetchedAt) || Date.now(),
     });
     // priceOverrides is tracked by content (overridesKey): usePrices returns a new Map each render
   }, [data, snapshot, overridesKey, enabledCategories]);
@@ -261,8 +287,8 @@ export function RatingPage() {
     <Card
       title={
         allEnabled
-          ? t("rating.top50")
-          : t("rating.top50Selected", { enabled: enabledCategories.size, total: categories.length })
+          ? t("rating.title")
+          : t("rating.titleSelected", { enabled: enabledCategories.size, total: categories.length })
       }
     >
       <Text type="secondary">{t("rating.description")}</Text>
@@ -321,7 +347,12 @@ export function RatingPage() {
         columns={columns}
         dataSource={rows}
         size="small"
-        pagination={false}
+        pagination={{
+          defaultPageSize: 50,
+          pageSizeOptions: [25, 50, 100, 200],
+          showSizeChanger: true,
+          showTotal: (total) => t("rating.total", { count: total }),
+        }}
         scroll={{ x: true }}
         onRow={(r) => ({
           style: { cursor: "pointer" },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fillFromOrders, soldFromOrder, type SellOrder } from "./orderbook";
+import { fillFromOrders, salesPerDay, soldFromOrder, type SellOrder } from "./orderbook";
 
 const o = (price: number, remaining: number, entered = remaining): SellOrder => ({
   id: price,
@@ -37,5 +37,32 @@ describe("soldFromOrder", () => {
   it("is entered − remaining, 0 for unlimited", () => {
     expect(soldFromOrder(o(1, 2, 5))).toBe(3);
     expect(soldFromOrder(o(1, Infinity, Infinity))).toBe(0);
+  });
+});
+
+describe("salesPerDay", () => {
+  const DAY = 86_400_000;
+  const now = 100 * DAY;
+  const aged = (remaining: number, entered: number, ageDays: number): SellOrder => ({
+    ...o(1, remaining, entered),
+    issuedAt: now - ageDays * DAY,
+  });
+
+  it("is units sold over the age of the oldest player order", () => {
+    // 3 + 1 sold, oldest listed 4 days ago → 1/day
+    const book = { orders: [aged(2, 5, 4), aged(0, 1, 2)], hasMore: false };
+    expect(salesPerDay(book, now)).toBeCloseTo(1);
+  });
+
+  it("treats orders younger than a day as a day old", () => {
+    const book = { orders: [aged(0, 6, 0.25)], hasMore: false };
+    expect(salesPerDay(book, now)).toBe(6);
+  });
+
+  it("ignores NPC and undated orders; null when nothing to judge by", () => {
+    const npc = { ...aged(Infinity, Infinity, 3), npc: true };
+    expect(salesPerDay({ orders: [npc, o(1, 0, 9)], hasMore: false }, now)).toBeNull();
+    expect(salesPerDay(undefined, now)).toBeNull();
+    expect(salesPerDay({ orders: [aged(4, 4, 2)], hasMore: false }, now)).toBe(0);
   });
 });

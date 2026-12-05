@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchAllBooks, parseOrderBook } from "./orderbook";
+import { fetchAllBooks, parseOrderBook, parseSnapshot } from "./orderbook";
 
 describe("parseOrderBook", () => {
   it("keeps sell orders sorted by price, maps unlimited/NPC volume to Infinity", () => {
@@ -17,8 +17,29 @@ describe("parseOrderBook", () => {
     expect(book.hasMore).toBe(true);
   });
 
+  it("reads issue_date as UTC", () => {
+    const book = parseOrderBook({
+      orders: [{ order_id: 1, bid: 0, price: 1, vol_remaining: 1, vol_entered: 2, station_id: 1, issue_date: "2026-12-04T13:26:18" }],
+    });
+    expect(book.orders[0].issuedAt).toBe(Date.UTC(2026, 11, 4, 13, 26, 18));
+  });
+
   it("handles a refused/empty response", () => {
     expect(parseOrderBook({ orders: [] })).toMatchObject({ orders: [], hasMore: false });
+  });
+});
+
+describe("parseSnapshot", () => {
+  it("reads entered/issued, and old two-field orders without them", () => {
+    const { books } = parseSnapshot({
+      fetched_at: "2026-12-05T00:00:00Z",
+      books: { "7": { m: 0, o: [[10, 2, 5, 1_700_000_000], [11, 3], [12, -1], [13, 1, 1, -1]] } },
+    });
+    const [a, b, npc, undated] = books.get(7)!.orders;
+    expect(a).toMatchObject({ remaining: 2, entered: 5, issuedAt: 1_700_000_000_000 });
+    expect(b).toMatchObject({ remaining: 3, entered: 3, issuedAt: undefined });
+    expect(npc).toMatchObject({ remaining: Infinity, npc: true, issuedAt: undefined });
+    expect(undated.issuedAt).toBeUndefined();
   });
 });
 

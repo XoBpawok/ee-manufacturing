@@ -81,7 +81,38 @@ describe("rankCraftProfits", () => {
     expect(rows.find((r) => r.itemId === 1)).toBeUndefined();
   });
 
-  it("сортує за ISK/год спадання й обрізає до limit", () => {
+  it("без limit повертає всі рядки", () => {
+    const recipes = [1, 2, 3].map((itemId) =>
+      mk({ itemId, manufactureTime: 3600, materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }] }),
+    );
+    const data = gameData(recipes, [[1, 100], [2, 200], [3, 300], [9, 10]]);
+    expect(rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels })).toHaveLength(3);
+  });
+
+  it("продажі/день і прибуток/день — з проданого в ордерах, не більше за одну лінію", () => {
+    const DAY = 86_400_000;
+    const now = 50 * DAY;
+    const widget = mk({
+      itemId: 1, manufactureTime: 86_400 / 4, // one line makes 4/day
+      materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
+    });
+    const data = gameData([widget], [[9, 10]]);
+    const sold = (sold: number) => ({ ...order(110, 1), entered: 1 + sold, issuedAt: now - 2 * DAY });
+    const rank = (n: number) => {
+      data.books.set(1, { orders: [sold(n)], hasMore: false });
+      return rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now })[0];
+    };
+    // profit 100; 2 sold in 2 days → 1/day
+    expect(rank(2)).toMatchObject({ salesPerDay: 1, profitPerDay: 100 });
+    // 20 sold in 2 days → 10/day, but one line makes only 4/day
+    expect(rank(20)).toMatchObject({ salesPerDay: 10, profitPerDay: 400 });
+    // NPC-only book → unknown
+    data.books.set(1, { orders: [order(110, Infinity)], hasMore: false });
+    expect(rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now })[0])
+      .toMatchObject({ salesPerDay: null, profitPerDay: null });
+  });
+
+  it("без даних про продажі сортує за ISK/год спадання й обрізає до limit", () => {
     const lo = mk({
       itemId: 1, manufactureCost: 0, manufactureTime: 3600,
       materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
@@ -95,6 +126,18 @@ describe("rankCraftProfits", () => {
     const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, limit: 1 });
     expect(rows).toHaveLength(1);
     expect(rows[0].itemId).toBe(2);
+  });
+
+  it("сортує за прибутком/день: дешевий, але ходовий — вище за дорогий неліквід", () => {
+    const DAY = 86_400_000;
+    const now = 50 * DAY;
+    const mat = [{ id: 9, name: "R", type: "Mineral", quantity: 1 }];
+    const data = gameData([mk({ itemId: 1, manufactureTime: 60, materials: mat }), mk({ itemId: 2, manufactureTime: 60, materials: mat })], [[9, 10]]);
+    const listed = (price: number, sold: number) => ({ ...order(price, 1), entered: 1 + sold, issuedAt: now - DAY });
+    data.books.set(1, { orders: [listed(10_010, 0)], hasMore: false }); // profit 10 000, never sells
+    data.books.set(2, { orders: [listed(110, 50)], hasMore: false }); // profit 100, 50/day
+    const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now });
+    expect(rows.map((r) => r.itemId)).toEqual([2, 1]);
   });
 
   it("override ціни перекриває ринкову для матеріалів і предмета", () => {
