@@ -83,6 +83,7 @@ const pl: Resource = {
     infeasibleHint: "Aby oszacować z własną ceną, włącz „Ceny ręczne” u góry.",
     infeasible: "Nie da się wykonać według receptury: na rynku brakuje tego, a nie da się tego wyprodukować",
     totalCraft: "Razem (wytwarzanie)",
+    producedNote: "powstaje {{qty}} szt. · {{unit}} za szt.",
     materials: "Materiały",
     jobsCost: "Koszt zadań",
     blueprints: "Schematy",

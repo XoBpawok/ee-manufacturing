@@ -83,6 +83,7 @@ const en: Resource = {
     infeasibleHint: "To estimate with your own price, turn on “Manual prices” at the top.",
     infeasible: "Cannot be made by this recipe: the market doesn't have enough of these and they can't be crafted",
     totalCraft: "Total (craft)",
+    producedNote: "makes {{qty}} units · {{unit}} per unit",
     materials: "Materials",
     jobsCost: "Jobs cost",
     blueprints: "Blueprints",

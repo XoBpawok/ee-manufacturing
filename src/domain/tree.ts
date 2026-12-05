@@ -257,8 +257,19 @@ export interface TreeSummary {
   totalJobCost: number; // cost of all jobs (including reverse of crafted blueprints)
   totalBlueprintCost: number; // cost of bought blueprints
   grandTotal: number;
+  /**
+   * Units the root jobs actually make: runs × output per run (a recipe with output 10 makes
+   * 10 even when 1 is asked for). Not crafted (no recipe) → desiredQty.
+   */
+  producedQty: number;
+  unitCraftCost: number; // grandTotal / producedQty — compare THIS with the unit market price
   totalTime: number;
   buyFinishedCost: number | null; // cost to buy desiredQty finished items (null = not enough on the market)
+  /**
+   * buyFinishedCost − unitCraftCost × desiredQty: what crafting the asked quantity saves over
+   * buying it (surplus units of a multi-output run are not charged). null = not comparable.
+   */
+  savings: number | null;
   sellPrice: number | null; // finished item: override, else the cheapest sell order (null = no orders)
   unpricedItems: UnpricedItem[]; // items the market cannot supply and nobody crafts: their cost is NOT in the totals
   feasible: boolean; // false = the recipe cannot be completed (unpricedItems is not empty)
@@ -361,6 +372,9 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
   const sellPrice =
     params.priceOverrides.get(params.rootItemId) ?? lowestAsk(params.books, params.rootItemId) ?? null;
   const unpricedItems = [...unpricedMap.values()].sort((a, b) => a.itemId - b.itemId);
+  const rootRecipe = root.mode === "build" ? params.data.recipeByItemId.get(params.rootItemId) : undefined;
+  const producedQty = rootRecipe ? root.runs * rootRecipe.outputNumber : qty;
+  const grandTotal = totalBuyCost + totalJobCost + totalBlueprintCost;
 
   return {
     shoppingList,
@@ -369,8 +383,14 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
     totalBuyCost,
     totalJobCost,
     totalBlueprintCost,
-    grandTotal: totalBuyCost + totalJobCost + totalBlueprintCost,
+    grandTotal,
+    producedQty,
+    unitCraftCost: grandTotal / producedQty,
     totalTime,
+    savings:
+      buyFinishedCost != null && unpricedItems.length === 0
+        ? buyFinishedCost - (grandTotal / producedQty) * qty
+        : null,
     buyFinishedCost,
     sellPrice,
     unpricedItems,

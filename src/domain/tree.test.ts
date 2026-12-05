@@ -96,6 +96,27 @@ describe("buildTree + summarizeTree", () => {
     expect(tree.children[0].quantity).toBe(6); // 2 × 3
     const sum = summarizeTree(tree, params);
     expect(sum.buyFinishedCost).toBe(99999 * 3);
+    expect(sum.producedQty).toBe(3);
+    expect(sum.unitCraftCost).toBeCloseTo(sum.grandTotal / 3);
+  });
+
+  it("рецепт з output > 1: прогін дає більше, ніж просили — ціна крафту за шт. ділиться на вихід", () => {
+    const data = makeData();
+    data.recipeByItemId.set(1, { ...data.recipeByItemId.get(1)!, outputNumber: 10 });
+    const books = unlimitedBooks([[2, 500], [3, 5], [1, 99999], [9001, 3000]]);
+    const params = { ...baseParams(data, new Set()), books, desiredQty: 1 };
+    const tree = buildTree(params);
+    expect(tree.runs).toBe(1);
+    const sum = summarizeTree(tree, params);
+    expect(sum.feasible).toBe(true);
+    expect(sum.grandTotal).toBe(1000 + 1000 + 3000); // job + 2 components + blueprint
+    expect(sum.producedQty).toBe(10);
+    expect(sum.unitCraftCost).toBeCloseTo(sum.grandTotal / 10);
+    // 1 unit bought at 99999 vs 1 unit's share of the run, not the whole run.
+    expect(sum.savings).toBeCloseTo(99999 - sum.grandTotal / 10);
+
+    const sum12 = summarizeTree(buildTree({ ...params, desiredQty: 12 }), { ...params, desiredQty: 12 });
+    expect(sum12.producedQty).toBe(20); // 2 runs × 10
   });
 
   it("relevantSkills збирає скіли лише з build-вузлів", () => {

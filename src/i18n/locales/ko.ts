@@ -83,6 +83,7 @@ const ko: Resource = {
     infeasibleHint: "직접 가격으로 추정하려면 상단의 「수동 가격」을 켜세요.",
     infeasible: "이 레시피로 제작 불가: 시장에 충분하지 않고 제작할 수도 없음",
     totalCraft: "합계 (제작)",
+    producedNote: "{{qty}}개 생산 · 개당 {{unit}}",
     materials: "재료",
     jobsCost: "작업 비용",
     blueprints: "블루프린트",

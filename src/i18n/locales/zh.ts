@@ -82,6 +82,7 @@ const zh: Resource = {
     infeasibleHint: "要用自己的价格估算，请在顶部开启“手动价格”。",
     infeasible: "无法按此配方制造：市场数量不足且无法制造",
     totalCraft: "合计（制造）",
+    producedNote: "产出 {{qty}} 个 · 每个 {{unit}}",
     materials: "材料",
     jobsCost: "作业成本",
     blueprints: "蓝图",

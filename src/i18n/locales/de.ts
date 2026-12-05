@@ -83,6 +83,7 @@ const de: Resource = {
     infeasibleHint: "Um mit eigenem Preis zu rechnen, oben „Manuelle Preise“ einschalten.",
     infeasible: "Mit diesem Rezept nicht herstellbar: davon gibt es am Markt nicht genug, und es ist nicht herstellbar",
     totalCraft: "Gesamt (Herstellung)",
+    producedNote: "ergibt {{qty}} Stk. · {{unit}} pro Stk.",
     materials: "Materialien",
     jobsCost: "Job-Kosten",
     blueprints: "Blaupausen",

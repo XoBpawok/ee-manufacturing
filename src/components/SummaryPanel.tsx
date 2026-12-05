@@ -50,10 +50,7 @@ export function SummaryPanel({
   const finishedMarket = marketPrices.get(rootItemId);
   const finishedUnitPrice = summary.sellPrice ?? 0;
   const finishedPriceKnown = summary.sellPrice != null;
-  const savings =
-    summary.buyFinishedCost != null && summary.feasible
-      ? summary.buyFinishedCost - summary.grandTotal
-      : null;
+  const savings = summary.savings;
   // Show the total caption only when buying more than one unit (unit price ≠ total).
   const showFinishedTotal =
     summary.buyFinishedCost != null &&
@@ -223,7 +220,17 @@ export function SummaryPanel({
         <Col xs={12} md={6}>
           <Card>
             {summary.feasible ? (
-              <Statistic title={t("summary.totalCraft")} value={Math.round(summary.grandTotal)} suffix="ISK" />
+              <>
+                <Statistic title={t("summary.totalCraft")} value={Math.round(summary.grandTotal)} suffix="ISK" />
+                {summary.producedQty > 1 && (
+                  <Text type="secondary" style={{ fontSize: 11 }}>
+                    {t("summary.producedNote", {
+                      qty: formatQuantity(summary.producedQty),
+                      unit: formatISK(summary.unitCraftCost),
+                    })}
+                  </Text>
+                )}
+              </>
             ) : (
               <Statistic
                 title={t("summary.totalCraft")}

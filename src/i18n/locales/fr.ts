@@ -83,6 +83,7 @@ const fr: Resource = {
     infeasibleHint: "Pour estimer avec votre prix, activez « Prix manuels » en haut.",
     infeasible: "Impossible à fabriquer avec cette recette : pas assez sur le marché et non fabricable",
     totalCraft: "Total (fabrication)",
+    producedNote: "donne {{qty}} unités · {{unit}} l’unité",
     materials: "Matériaux",
     jobsCost: "Coût des jobs",
     blueprints: "Plans",

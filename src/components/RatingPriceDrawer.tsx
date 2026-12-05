@@ -62,7 +62,7 @@ export function RatingPriceDrawer({
   const market = itemId != null ? lowestAsk(books, itemId) : undefined;
   const sellOverride = itemId != null ? priceOverrides.get(itemId) : undefined;
   const sell = sellOverride ?? market ?? 0;
-  const craftCost = summary?.grandTotal ?? 0;
+  const craftCost = summary?.unitCraftCost ?? 0; // per unit: one run may make several
   const profit = sell - craftCost;
 
   return (

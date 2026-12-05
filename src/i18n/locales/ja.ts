@@ -83,6 +83,7 @@ const ja: Resource = {
     infeasibleHint: "自分の価格で試算するには、上部の「手動価格」をオンにしてください。",
     infeasible: "このレシピでは製造できません：市場に十分になく、製造もできません",
     totalCraft: "合計（製造）",
+    producedNote: "{{qty}} 個できる · 1個 {{unit}}",
     materials: "材料",
     jobsCost: "ジョブコスト",
     blueprints: "ブループリント",

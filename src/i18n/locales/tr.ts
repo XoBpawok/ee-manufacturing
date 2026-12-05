@@ -83,6 +83,7 @@ const tr: Resource = {
     infeasibleHint: "Kendi fiyatınızla tahmin için üstte «Elle fiyatlar»ı açın.",
     infeasible: "Bu tarifle üretilemez: pazarda yeterince yok ve üretilemiyor",
     totalCraft: "Toplam (üretim)",
+    producedNote: "{{qty}} adet çıkar · adet başı {{unit}}",
     materials: "Malzemeler",
     jobsCost: "İş maliyeti",
     blueprints: "Blueprint'ler",
