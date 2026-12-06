@@ -180,7 +180,7 @@ export function useCalculator(): Calculator {
   const [skillLevels, setSkillLevels] = useState<Map<string, number>>(loadSkillLevels);
   const [materialEfficiency, setMaterialEfficiency] = useState<number | null>(null);
   const [manualBuildSet, setManualBuildSet] = useState<Set<number>>(new Set());
-  const [auto, setAuto] = useState(false);
+  const [auto, setAuto] = useState(true); // auto-optimize by default
   const { priceOverrides: storedOverrides, priceMeta, pricesLoading, setPriceOverride } = usePrices();
   const { manual: manualPrices } = useManualPrices();
   const priceOverrides = manualPrices ? storedOverrides : NO_OVERRIDES;
