@@ -73,6 +73,8 @@ export interface ProfitLimitParams extends Omit<CalcParams, "desiredQty"> {
   netSellPrice: number;
   /** Search cap on runs. */
   maxRuns?: number;
+  /** Extra evenly spaced probes for the profit chart (default 24; 0 = just the search). */
+  curveSamples?: number;
 }
 
 const DEFAULT_MAX_RUNS = 100_000;
@@ -88,7 +90,7 @@ interface Probe {
 }
 
 export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
-  const { netSellPrice, maxRuns = DEFAULT_MAX_RUNS, ...calc } = params;
+  const { netSellPrice, maxRuns = DEFAULT_MAX_RUNS, curveSamples = CURVE_SAMPLES, ...calc } = params;
   const recipe = calc.data.recipeByItemId.get(calc.rootItemId);
   if (!recipe || !(netSellPrice > 0)) return null;
   const out = recipe.outputNumber;
@@ -169,7 +171,7 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
 
   // Even samples for the chart, up to half past the limit so the loss side shows too.
   const span = capped ? lo : Math.max(lo + 1, Math.ceil(lo * 1.5));
-  for (let i = 1; i <= CURVE_SAMPLES; i++) probe(Math.max(1, Math.round((i * span) / CURVE_SAMPLES)));
+  for (let i = 1; i <= curveSamples; i++) probe(Math.max(1, Math.round((i * span) / curveSamples)));
 
   const best = probe(lo);
   const next = capped && lo >= maxRuns ? null : runCost(lo + 1);

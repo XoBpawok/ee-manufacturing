@@ -102,6 +102,13 @@ function buildColumns(
               {t("rating.byMarketValue", { value: formatISK(r.craftCostMarket) })}
             </Text>
           )}
+          {r.mixedPlan && (
+            <Tooltip title={t("rating.mixedPlanHint")}>
+              <Text type="warning" style={{ fontSize: 11 }}>
+                {t("rating.mixedPlan")}
+              </Text>
+            </Tooltip>
+          )}
         </div>
       ),
     },

@@ -36,6 +36,10 @@ export function CalculatorPage() {
     !!calc.summary &&
     calc.materialEfficiency == null &&
     calc.summary.relevantSkills.some((n) => effectiveSkillLevel(n, calc.skillLevels) === 0);
+  const outputPerRun = calc.data?.recipeByItemId.get(calc.rootItemId)?.outputNumber ?? 1;
+  const runsNeeded = Math.ceil(Math.max(1, calc.desiredQty) / outputPerRun);
+  const producedQty = runsNeeded * outputPerRun;
+  const qtyRounded = producedQty !== calc.desiredQty;
   const profitAtDesired = calc.summary
     ? saleProfit(
         calc.summary.sellPrice,
@@ -85,9 +89,18 @@ export function CalculatorPage() {
                 <Text type="secondary">{t("calc.quantity")}</Text>
                 <InputNumber
                   min={1}
+                  step={outputPerRun}
                   value={calc.desiredQty}
                   onChange={(v) => calc.setDesiredQty(Number(v) || 1)}
                 />
+                {outputPerRun > 1 && (
+                  // One run makes several units: 1..N all need the same single run.
+                  <Tooltip title={qtyRounded ? t("calc.runsRounded", { produced: producedQty }) : undefined}>
+                    <Text type={qtyRounded ? "warning" : "secondary"} style={{ fontSize: 12 }}>
+                      {t("calc.runsNote", { out: outputPerRun, runs: runsNeeded, produced: producedQty })}
+                    </Text>
+                  </Tooltip>
+                )}
               </Space>
               <Space direction="vertical" size={2}>
                 <Tooltip title={t("production.linesHint")}>

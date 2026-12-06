@@ -3,6 +3,7 @@ import type { Recipe } from "../api/types";
 import { order, unlimitedBooks, type TestData } from "./testBooks";
 import type { Book } from "./orderbook";
 import { rankCraftProfits, recipeCategories } from "./rating";
+import { profitableRuns } from "./ratingLimit";
 
 function gameData(recipes: Recipe[], prices: [number, number][]): TestData {
   return {
@@ -334,5 +335,45 @@ describe("rankCraftProfits: market depth", () => {
   it("first page short but more orders exist → rest estimated at the last price", () => {
     const [row] = rank({ orders: [order(10, 2)], hasMore: true });
     expect(row.craftCost).toBe(30);
+  });
+});
+
+describe("rankCraftProfits: a raw material shared by sub-recipes", () => {
+  // Ship(1) ← CompA(2) + CompB(3); each Comp ← 2× Raw(4). Raw book: 2 @10, then 10 @100.
+  // One Ship needs 4 Raw at once: 2×10 + 2×100 = 220 — not 2 × (2×10) = 40 per Comp.
+  const ship = mk({ itemId: 1, materials: [{ id: 2, name: "A", type: "C", quantity: 1 }, { id: 3, name: "B", type: "C", quantity: 1 }] });
+  const compA = mk({ itemId: 2, materials: [{ id: 4, name: "Raw", type: "Mineral", quantity: 2 }] });
+  const compB = mk({ itemId: 3, materials: [{ id: 4, name: "Raw", type: "Mineral", quantity: 2 }] });
+  const data = gameData([ship, compA, compB], [[1, 200]]);
+  data.books.set(4, { orders: [order(10, 2), order(100, 10)], hasMore: false } as Book);
+
+  it("prices the raw material for its total quantity across the chain", () => {
+    const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
+    const row = rows.find((r) => r.itemId === 1)!;
+    expect(row.craftCost).toBe(220);
+    expect(row.profit).toBe(-20); // sells for 200: a loss, as «Вигідно до» («—») says
+  });
+});
+
+describe("rankCraftProfits: raw materials short for a whole-chain run", () => {
+  // Ship(1) ← CompA(2) + CompB(3); each Comp ← 2× Raw(4). Only 2 Raw on the market, but
+  // CompB sells for 50: the calculator crafts A (2 Raw = 20) and buys B → 70 per Ship.
+  const ship = mk({ itemId: 1, materials: [{ id: 2, name: "A", type: "C", quantity: 1 }, { id: 3, name: "B", type: "C", quantity: 1 }] });
+  const compA = mk({ itemId: 2, materials: [{ id: 4, name: "Raw", type: "Mineral", quantity: 2 }] });
+  const compB = mk({ itemId: 3, materials: [{ id: 4, name: "Raw", type: "Mineral", quantity: 2 }] });
+  const data = gameData([ship, compA, compB], [[1, 200], [3, 50]]);
+  data.books.set(4, { orders: [order(10, 2)], hasMore: false } as Book);
+
+  it("falls back to the calculator's auto plan instead of dropping the item", () => {
+    const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
+    const row = rows.find((r) => r.itemId === 1)!;
+    expect(row.mixedPlan).toBe(true);
+    expect(row.craftCost).toBe(70);
+    expect(row.profit).toBe(130);
+  });
+
+  it("«Вигідно до» searches with the same plan", () => {
+    const r = profitableRuns({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, itemId: 1, netSellPrice: 200 });
+    expect(r.runs).toBeGreaterThanOrEqual(1);
   });
 });

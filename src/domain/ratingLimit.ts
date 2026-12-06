@@ -1,7 +1,9 @@
 import type { GameData } from "../api/types";
-import { materialFactor, type SkillLevels } from "./skills";
+import type { SkillLevels } from "./skills";
 import type { Books } from "./orderbook";
-import { buyCost } from "./rating";
+import { costOfRuns, flattenRun } from "./runCost";
+import { findProfitLimit } from "./limit";
+import { ratingCalcParams } from "./rating";
 
 /** Never search beyond this many runs; reaching it is shown as "≥". */
 export const RUN_LIMIT_CAP = 10_000;
@@ -15,58 +17,6 @@ export interface RunLimit {
   capped: boolean;
   /** The limit depends on prices extrapolated past the loaded orders. */
   approximate: boolean;
-}
-
-interface Flat {
-  /** Items bought off the books, with the quantity needed per top-level run. */
-  buys: Map<number, number>;
-  /** ISK of jobs per top-level run. */
-  jobs: number;
-  known: boolean;
-}
-
-/**
- * Flattens the craft chain of one run the way the rating prices it (every craftable
- * material is built, raw ones bought; a manufacture blueprint is bought if the market has
- * one, else crafted) into raw quantities plus job costs per run, so k runs can be priced
- * off the books in one go.
- */
-function flatten(
-  data: GameData,
-  books: Books,
-  overrides: Map<number, number>,
-  levels: SkillLevels,
-  rootId: number,
-): Flat {
-  const flat: Flat = { buys: new Map(), jobs: 0, known: true };
-  const inProgress = new Set<number>();
-  const addBuy = (id: number, qty: number) => flat.buys.set(id, (flat.buys.get(id) ?? 0) + qty);
-
-  // `units` of the item are needed; they take units / (output × pass rate) attempts.
-  const visit = (itemId: number, units: number) => {
-    const recipe = data.recipeByItemId.get(itemId)!;
-    const attempts = units / (recipe.outputNumber * recipe.passRate);
-    inProgress.add(itemId);
-    flat.jobs += recipe.manufactureCost * attempts;
-    for (const m of recipe.materials) {
-      const perRun =
-        recipe.kind === "manufacture"
-          ? m.quantity * materialFactor(recipe, levels, data.skillByName, null)
-          : m.quantity;
-      if (data.recipeByItemId.has(m.id) && !inProgress.has(m.id)) visit(m.id, perRun * attempts);
-      else addBuy(m.id, perRun * attempts);
-    }
-    if (recipe.kind === "manufacture" && recipe.blueprintId !== 0) {
-      const bpId = recipe.blueprintId;
-      if (buyCost(books, overrides, bpId, 1).known) addBuy(bpId, attempts);
-      else if (data.recipeByItemId.has(bpId) && !inProgress.has(bpId)) visit(bpId, attempts);
-      else flat.known = false;
-    }
-    inProgress.delete(itemId);
-  };
-  const root = data.recipeByItemId.get(rootId)!;
-  visit(rootId, root.outputNumber);
-  return flat;
 }
 
 /**
@@ -90,25 +40,23 @@ export function profitableRuns(params: {
   const none: RunLimit = { runs: 0, units: 0, capped: false, approximate: false };
   const recipe = data.recipeByItemId.get(itemId);
   if (!recipe) return none;
-  const flat = flatten(data, books, priceOverrides, levels, itemId);
-  if (!flat.known) return none;
+  const flat = flattenRun(data, books, priceOverrides, levels, itemId);
   const income = netSellPrice * recipe.outputNumber;
+  const costOf = (k: number) => costOfRuns(flat, books, priceOverrides, k);
 
-  // Total cost of k runs; Infinity when the market cannot supply them.
-  const costOf = (k: number): { cost: number; extrapolated: boolean } => {
-    let cost = flat.jobs * k;
-    let extrapolated = false;
-    for (const [id, perRun] of flat.buys) {
-      const total = perRun * k;
-      if (total <= 0) continue;
-      const need = Math.max(1, Math.ceil(total - 1e-9));
-      const b = buyCost(books, priceOverrides, id, need);
-      if (!b.known) return { cost: Infinity, extrapolated };
-      if (b.extrapolated) extrapolated = true;
-      cost += (b.cost / need) * total;
-    }
-    return { cost, extrapolated };
-  };
+  if (!Number.isFinite(costOf(1).cost)) {
+    // Not even one run of the whole chain is on the market: the rating priced this row with
+    // the calculator's auto plan (mixedPlan), so search with it too.
+    const lim = findProfitLimit({
+      ...ratingCalcParams(data, books, priceOverrides, levels, itemId),
+      netSellPrice,
+      maxRuns: cap,
+      curveSamples: 0,
+    });
+    if (!lim || lim.status === "none") return none;
+    return { runs: lim.runs, units: lim.qty, capped: lim.status === "capped", approximate: lim.needsMore.size > 0 };
+  }
+
   const worth = (k: number): boolean => costOf(k).cost - costOf(k - 1).cost <= income + 1e-9;
 
   if (!worth(1)) return none;
