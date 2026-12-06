@@ -253,6 +253,10 @@ const de: Resource = {
     copyLine: "{{qty}} Stk., bis {{price}} ISK",
     curveX: "Menge",
     curveY: "Gewinn",
+    curveTip: "{{qty}} Stk. · Gewinn {{profit}}",
+    curveTipUnit: "pro Stück: {{unit}}",
+    curveCurrent: "aktuell",
+    curveHint: "Fahre über das Diagramm, um den Gewinn zu sehen; klicke, um für diese Menge neu zu rechnen.",
   },
   feedback: {
     button: "Feedback geben",

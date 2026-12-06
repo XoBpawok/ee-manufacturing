@@ -253,6 +253,10 @@ const pl: Resource = {
     copyLine: "{{qty}} szt., do {{price}} ISK",
     curveX: "Ilość",
     curveY: "Zysk",
+    curveTip: "{{qty}} szt. · zysk {{profit}}",
+    curveTipUnit: "za sztukę: {{unit}}",
+    curveCurrent: "teraz",
+    curveHint: "Najedź na wykres, aby zobaczyć zysk; kliknij, aby przeliczyć dla tej ilości.",
   },
   feedback: {
     button: "Zostaw opinię",

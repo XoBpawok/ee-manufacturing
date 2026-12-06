@@ -253,6 +253,10 @@ const fr: Resource = {
     copyLine: "{{qty}} unités, jusqu'à {{price}} ISK",
     curveX: "Quantité",
     curveY: "Bénéfice",
+    curveTip: "{{qty}} unités · bénéfice {{profit}}",
+    curveTipUnit: "par unité : {{unit}}",
+    curveCurrent: "actuel",
+    curveHint: "Survolez le graphique pour voir le bénéfice ; cliquez pour recalculer pour cette quantité.",
   },
   feedback: {
     button: "Laisser un avis",

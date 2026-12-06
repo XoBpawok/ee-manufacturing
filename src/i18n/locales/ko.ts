@@ -253,6 +253,10 @@ const ko: Resource = {
     copyLine: "{{qty}}개, 최대 {{price}} ISK",
     curveX: "수량",
     curveY: "이익",
+    curveTip: "{{qty}}개 · 이익 {{profit}}",
+    curveTipUnit: "개당: {{unit}}",
+    curveCurrent: "현재",
+    curveHint: "그래프에 마우스를 올리면 이익이 보이고, 클릭하면 그 수량으로 다시 계산합니다.",
   },
   feedback: {
     button: "피드백 남기기",

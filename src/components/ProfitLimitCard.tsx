@@ -167,9 +167,19 @@ export function ProfitLimitCard({
           <ProfitCurve
             curve={limit.curve}
             limitQty={limit.qty}
+            currentQty={desiredQty}
+            onSelect={onApply}
             xLabel={t("limit.curveX")}
             yLabel={t("limit.curveY")}
+            currentLabel={t("limit.curveCurrent")}
+            tip={(p) => [
+              t("limit.curveTip", { qty: formatQuantity(p.qty), profit: formatISK(p.profit) }),
+              t("limit.curveTipUnit", { unit: formatISK(p.profit / p.qty) }),
+            ]}
           />
+        )}
+        {limit.curve.length >= 3 && (
+          <Text type="secondary" style={{ fontSize: 12 }}>{t("limit.curveHint")}</Text>
         )}
         {overBy > 0 && overLoss != null && overLoss > 0 && (
           <Alert

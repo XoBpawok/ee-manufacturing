@@ -157,3 +157,12 @@ describe("findProfitLimit past market exhaustion", () => {
     expect(r.nextUnitCost).toBe(30); // crafted, not "the market runs out"
   });
 });
+
+describe("findProfitLimit curve", () => {
+  it("samples past the limit so the chart shows the loss side", () => {
+    const r = findProfitLimit(params(tiered(), 350))!;
+    // limit 4 runs, market supplies 6: samples up to 6 runs (4 × 1.5).
+    expect(Math.max(...r.curve.map((c) => c.runs))).toBe(6);
+    expect(r.curve[r.curve.length - 1].profit).toBeLessThan(r.profit);
+  });
+});

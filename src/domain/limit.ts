@@ -76,6 +76,8 @@ export interface ProfitLimitParams extends Omit<CalcParams, "desiredQty"> {
 }
 
 const DEFAULT_MAX_RUNS = 100_000;
+/** Evenly spaced extra probes for the profit chart. */
+const CURVE_SAMPLES = 24;
 
 interface Probe {
   cost: number;
@@ -164,6 +166,10 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
     else hi = mid;
   }
   if (!capped || lo < maxRuns) losing(lo + 1);
+
+  // Even samples for the chart, up to half past the limit so the loss side shows too.
+  const span = capped ? lo : Math.max(lo + 1, Math.ceil(lo * 1.5));
+  for (let i = 1; i <= CURVE_SAMPLES; i++) probe(Math.max(1, Math.round((i * span) / CURVE_SAMPLES)));
 
   const best = probe(lo);
   const next = capped && lo >= maxRuns ? null : runCost(lo + 1);

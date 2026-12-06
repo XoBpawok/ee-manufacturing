@@ -252,6 +252,10 @@ const uk = {
     copyLine: "{{qty}} шт., до {{price}} ISK",
     curveX: "Кількість, шт.",
     curveY: "Прибуток",
+    curveTip: "{{qty}} шт. · прибуток {{profit}}",
+    curveTipUnit: "за штуку: {{unit}}",
+    curveCurrent: "зараз",
+    curveHint: "Наведіть на графік, щоб побачити прибуток; клікніть — калькулятор перерахує для цієї кількості.",
   },
   feedback: {
     button: "Залишити відгук",

@@ -252,6 +252,10 @@ const zh: Resource = {
     copyLine: "{{qty}} 件，最高 {{price}} ISK",
     curveX: "数量",
     curveY: "利润",
+    curveTip: "{{qty}} 件 · 利润 {{profit}}",
+    curveTipUnit: "每件：{{unit}}",
+    curveCurrent: "当前",
+    curveHint: "将鼠标悬停在图表上查看利润；点击即按该数量重新计算。",
   },
   feedback: {
     button: "留下反馈",

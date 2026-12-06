@@ -253,6 +253,10 @@ const pt: Resource = {
     copyLine: "{{qty}} un., até {{price}} ISK",
     curveX: "Quantidade",
     curveY: "Lucro",
+    curveTip: "{{qty}} un. · lucro {{profit}}",
+    curveTipUnit: "por unidade: {{unit}}",
+    curveCurrent: "agora",
+    curveHint: "Passe o mouse no gráfico para ver o lucro; clique para recalcular para essa quantidade.",
   },
   feedback: {
     button: "Deixar feedback",

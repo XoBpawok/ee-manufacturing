@@ -253,6 +253,10 @@ const ja: Resource = {
     copyLine: "{{qty}}個、最大{{price}} ISK",
     curveX: "数量",
     curveY: "利益",
+    curveTip: "{{qty}}個 · 利益 {{profit}}",
+    curveTipUnit: "1個あたり：{{unit}}",
+    curveCurrent: "現在",
+    curveHint: "グラフにカーソルを合わせると利益を表示、クリックでその数量で再計算します。",
   },
   feedback: {
     button: "フィードバックを送る",

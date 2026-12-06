@@ -253,6 +253,10 @@ const es: Resource = {
     copyLine: "{{qty}} uds., hasta {{price}} ISK",
     curveX: "Cantidad",
     curveY: "Beneficio",
+    curveTip: "{{qty}} uds. · beneficio {{profit}}",
+    curveTipUnit: "por unidad: {{unit}}",
+    curveCurrent: "ahora",
+    curveHint: "Pasa el ratón por el gráfico para ver el beneficio; haz clic para recalcular con esa cantidad.",
   },
   feedback: {
     button: "Dejar comentario",

@@ -253,6 +253,10 @@ const tr: Resource = {
     copyLine: "{{qty}} adet, en çok {{price}} ISK",
     curveX: "Miktar",
     curveY: "Kâr",
+    curveTip: "{{qty}} adet · kâr {{profit}}",
+    curveTipUnit: "adet başına: {{unit}}",
+    curveCurrent: "şu an",
+    curveHint: "Kârı görmek için grafiğin üzerine gelin; o miktar için yeniden hesaplamak üzere tıklayın.",
   },
   feedback: {
     button: "Geri bildirim bırak",
