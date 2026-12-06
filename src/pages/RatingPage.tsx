@@ -17,6 +17,7 @@ import { loadDisabledCategories, saveDisabledCategories } from "../store/useCalc
 import { usePrices } from "../store/usePrices";
 import { ItemIcon } from "../components/ItemIcon";
 import { RatingPriceDrawer } from "../components/RatingPriceDrawer";
+import { profitableRuns, type RunLimit } from "../domain/ratingLimit";
 import { formatDuration, formatISK, formatQuantity, formatSalesPerDay } from "../domain/format";
 
 const { Text } = Typography;
@@ -34,6 +35,7 @@ function buildColumns(
   sales: SalesData | null,
   locale: string,
   feeFraction: number,
+  limitOf: (r: CraftProfit) => RunLimit,
 ): ColumnsType<CraftProfit> {
   const feePct = +(feeFraction * 100).toFixed(1);
   return [
@@ -135,6 +137,18 @@ function buildColumns(
       render: (v: number) => formatDuration(v),
     },
     {
+      title: <Tooltip title={t("rating.worthUntilHint")}>{t("rating.worthUntil")}</Tooltip>,
+      key: "worthUntil",
+      align: "right",
+      // Computed lazily — only for the rows being rendered (the current page).
+      render: (_: unknown, r: CraftProfit) => {
+        const l = limitOf(r);
+        if (l.runs === 0) return "—";
+        const text = `${l.capped ? "≥ " : l.approximate ? "≈ " : ""}${formatQuantity(l.units)}`;
+        return l.approximate ? <Tooltip title={t("rating.worthUntilApprox")}>{text}</Tooltip> : text;
+      },
+    },
+    {
       title: t("rating.iskPerHour"),
       dataIndex: "profitPerHour",
       key: "profitPerHour",
@@ -190,10 +204,6 @@ export function RatingPage() {
   const { t, i18n } = useTranslation();
   const [sales, setSales] = useState<SalesData | null>(null);
   const { feeFraction } = useSaleFees();
-  const columns = useMemo(
-    () => buildColumns(t, sales, i18n.language, feeFraction),
-    [t, sales, i18n.language, feeFraction],
-  );
   const [data, setData] = useState<GameData | null>(null);
   const [snapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
   // "live" = orders fetched right now by the button; otherwise the CI snapshot.
@@ -215,6 +225,39 @@ export function RatingPage() {
   const overridesKey = JSON.stringify([...priceOverrides].sort((a, b) => a[0] - b[0]));
   const [disabledCategories, setDisabledCategories] = useState<Set<string>>(loadDisabledCategories);
   const [drawerItemId, setDrawerItemId] = useState<number | null>(null);
+
+  // Profitable-volume limits, computed on demand per rendered row and cached until inputs change.
+  const limitCache = useMemo(
+    () => new Map<number, RunLimit>(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data, snapshot, overridesKey, feeFraction],
+  );
+  const limitOf = useCallback(
+    (r: CraftProfit): RunLimit => {
+      let l = limitCache.get(r.itemId);
+      if (!l) {
+        l =
+          data && snapshot
+            ? profitableRuns({
+                data,
+                books: snapshot.books,
+                priceOverrides,
+                levels: new Map(),
+                itemId: r.itemId,
+                netSellPrice: r.netSellPrice,
+              })
+            : { runs: 0, units: 0, capped: false, approximate: false };
+        limitCache.set(r.itemId, l);
+      }
+      return l;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [limitCache, data, snapshot, overridesKey],
+  );
+  const columns = useMemo(
+    () => buildColumns(t, sales, i18n.language, feeFraction, limitOf),
+    [t, sales, i18n.language, feeFraction, limitOf],
+  );
 
   useEffect(() => {
     let active = true;

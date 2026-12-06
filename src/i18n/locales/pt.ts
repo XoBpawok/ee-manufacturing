@@ -161,6 +161,9 @@ const pt: Resource = {
     total: "Total: {{count}}",
     description: "Custo de fabricação até matérias-primas com habilidades no máximo: matérias e plantas compradas das ordens para uma execução (insuficiente → item sai); preço de venda = ordem mais barata. Clique numa linha para detalhes.",
     categories: "Categorias:",
+    worthUntil: "Compensa até, un.",
+    worthUntilHint: "Quantas unidades ainda compensa produzir antes que a alta do preço dos materiais (pelas ordens do mercado) coma o lucro: enquanto cada produção adicional custar não mais do que rende. O preço de venda é considerado fixo. Calculado apenas para as linhas da página atual, por isso a coluna não pode ser ordenada. «—» significa prejuízo já na primeira produção; «≥» significa que o limite está acima do teto de cálculo.",
+    worthUntilApprox: "Aproximado: além da primeira página de ordens carregada, o preço do material é estimado pela última ordem conhecida.",
   },
   drawer: {
     pricesTitle: "Preços: {{name}}",
