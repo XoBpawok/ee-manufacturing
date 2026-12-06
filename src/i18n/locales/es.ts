@@ -25,6 +25,16 @@ const es: Resource = {
     saleProfit: "Beneficio de la venta",
     saleProfitAfterFees: "Beneficio de la venta (−{{pct}}%)",
     saleProfitHint: "Lo que ganas fabricando la cantidad pedida y vendiéndola a la orden más barata del mercado (con comisiones, si están activadas en la cabecera).",
+    undercut: "Vender más barato en",
+    undercutHint: "Para vender de verdad, publicas por debajo de la orden más barata. Este descuento se resta del precio de venta (se aplica con las comisiones activadas).",
+  },
+  production: {
+    lines: "Líneas de producción",
+    linesHint: "Cuántas líneas de producción tienes. Los trabajos se reparten por igual, así que el tiempo real ≈ tiempo total / líneas (aproximado).",
+    onLines: "en {{n}} líneas ≈ {{time}}",
+    sellDays: "— venderás {{qty}} uds. en ≈ {{days}} d.",
+    lessThanDay: "<1",
+    runLine: "Producir {{qty}} uds.: ≈ {{time}} en {{lines}} líneas, beneficio ≈ {{perDay}}/día",
   },
   lang: {
     label: "Idioma",

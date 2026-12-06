@@ -12,6 +12,7 @@ export interface SaleFees {
   salesTaxPct: number; // market: transaction tax, %
   brokerPct: number; // market: broker's fee, %
   contractPct: number; // contract: fee, %
+  undercutPct: number; // list this % below the cheapest order to actually sell (0..50)
 }
 
 export const DEFAULT_SALE_FEES: SaleFees = {
@@ -20,6 +21,7 @@ export const DEFAULT_SALE_FEES: SaleFees = {
   salesTaxPct: 12,
   brokerPct: 1,
   contractPct: 4,
+  undercutPct: 0,
 };
 
 const clampPct = (v: unknown, fallback: number): number =>
@@ -35,14 +37,21 @@ export function parseSaleFees(raw: unknown): SaleFees {
     salesTaxPct: clampPct(o.salesTaxPct, d.salesTaxPct),
     brokerPct: clampPct(o.brokerPct, d.brokerPct),
     contractPct: clampPct(o.contractPct, d.contractPct),
+    undercutPct: Math.min(50, clampPct(o.undercutPct, d.undercutPct)),
   };
 }
 
-/** Share of the sale price lost to fees (0..1); 0 when fees are off. */
+/**
+ * Share of the market price lost before it reaches the seller (0..1): fees, then the undercut
+ * (the item is listed `undercutPct`% below the cheapest order). 0 while the fees switch is off —
+ * the undercut is part of the same switch.
+ */
 export function saleFeeFraction(f: SaleFees): number {
   if (!f.enabled) return 0;
   const pct = f.channel === "market" ? f.salesTaxPct + f.brokerPct : f.contractPct;
-  return Math.min(100, Math.max(0, pct)) / 100;
+  const fees = Math.min(100, Math.max(0, pct)) / 100;
+  const undercut = Math.min(50, Math.max(0, f.undercutPct)) / 100;
+  return 1 - (1 - fees) * (1 - undercut);
 }
 
 /** What the seller receives for `price` after fees. */

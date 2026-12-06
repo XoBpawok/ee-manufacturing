@@ -33,3 +33,11 @@ export function observedPerDay(sales: SalesData | null | undefined, itemId: numb
   if (days < 1) return null;
   return sold[1] / Math.min(7, days);
 }
+
+/**
+ * Demand estimate: the larger of two lower bounds (order-based and tracked 7-day sales);
+ * null when neither is known.
+ */
+export function bestPerDay(estimated: number | null, observed: number | null): number | null {
+  return estimated == null ? observed : observed == null ? estimated : Math.max(estimated, observed);
+}

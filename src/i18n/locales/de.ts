@@ -25,6 +25,16 @@ const de: Resource = {
     saleProfit: "Verkaufsgewinn",
     saleProfitAfterFees: "Verkaufsgewinn (−{{pct}}%)",
     saleProfitHint: "Was du verdienst, wenn du die gewünschte Menge herstellst und zum günstigsten Marktauftrag verkaufst (nach Gebühren, falls im Kopfbereich aktiviert).",
+    undercut: "Günstiger verkaufen um",
+    undercutHint: "Um wirklich zu verkaufen, stellst du unter dem günstigsten Auftrag ein. Dieser Abschlag wird vom Verkaufspreis abgezogen (gilt, wenn Gebühren aktiv sind).",
+  },
+  production: {
+    lines: "Produktionslinien",
+    linesHint: "Wie viele Produktionslinien du hast. Die Jobs werden gleichmäßig verteilt, die echte Zeit ≈ Gesamtzeit / Linien (ungefähr).",
+    onLines: "auf {{n}} Linien ≈ {{time}}",
+    sellDays: "— {{qty}} Stk. verkaufst du in ≈ {{days}} T.",
+    lessThanDay: "<1",
+    runLine: "Produktion von {{qty}} Stk.: ≈ {{time}} auf {{lines}} Linien, Gewinn ≈ {{perDay}}/Tag",
   },
   lang: {
     label: "Sprache",

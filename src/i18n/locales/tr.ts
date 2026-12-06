@@ -25,6 +25,16 @@ const tr: Resource = {
     saleProfit: "Satış kârı",
     saleProfitAfterFees: "Satış kârı (−%{{pct}})",
     saleProfitHint: "İstenen miktarı üretip pazardaki en ucuz emirden sattığınızda kazancınız (başlıkta açıksa ücretler düşülerek).",
+    undercut: "Şu kadar ucuza sat",
+    undercutHint: "Gerçekten satmak için en ucuz emrin altında listelersin. Bu indirim satış fiyatından düşülür (ücretler açıkken geçerli).",
+  },
+  production: {
+    lines: "Üretim hatları",
+    linesHint: "Kaç üretim hattın var. İşler eşit paylaştırılır, yani gerçek süre ≈ toplam süre / hat sayısı (yaklaşık).",
+    onLines: "{{n}} hatta ≈ {{time}}",
+    sellDays: "— {{qty}} adedi ≈ {{days}} günde satarsın",
+    lessThanDay: "<1",
+    runLine: "{{qty}} adet üretim: {{lines}} hatta ≈ {{time}}, kâr ≈ {{perDay}}/gün",
   },
   lang: {
     label: "Dil",

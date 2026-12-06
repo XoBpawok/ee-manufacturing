@@ -72,6 +72,18 @@ export function CalculatorPage() {
                 />
               </Space>
               <Space direction="vertical" size={2}>
+                <Tooltip title={t("production.linesHint")}>
+                  <Text type="secondary">{t("production.lines")}</Text>
+                </Tooltip>
+                <InputNumber
+                  min={1}
+                  max={50}
+                  precision={0}
+                  value={calc.productionLines}
+                  onChange={(v) => calc.setProductionLines(Number(v) || 1)}
+                />
+              </Space>
+              <Space direction="vertical" size={2}>
                 <Text type="secondary">
                   <ThunderboltOutlined /> {t("calc.autoOptimize")}
                 </Text>
@@ -142,6 +154,7 @@ export function CalculatorPage() {
                     pricesLoading={calc.pricesLoading}
                     editable={calc.manualPrices}
                     desiredQty={calc.desiredQty}
+                    productionLines={calc.productionLines}
                     afterStats={
                       calc.profitLimit && (
                         <ProfitLimitCard
@@ -149,6 +162,7 @@ export function CalculatorPage() {
                           desiredQty={calc.desiredQty}
                           onApply={calc.setDesiredQty}
                           salesPerDay={calc.finishedSalesPerDay}
+                          productionLines={calc.productionLines}
                           loadingMore={calc.ordersLoadingMore > 0 && calc.profitLimit.needsMore.size > 0}
                         />
                       )

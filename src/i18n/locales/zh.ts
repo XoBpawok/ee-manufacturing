@@ -25,6 +25,16 @@ const zh: Resource = {
     saleProfit: "销售利润",
     saleProfitAfterFees: "销售利润（−{{pct}}%）",
     saleProfitHint: "制造所需数量并按市场最低卖单价格出售可获得的利润（若在页眉启用，则扣除费用）。",
+    undercut: "降价出售",
+    undercutHint: "要真正卖出，需要挂得比最低卖单更低。该折扣会从售价中扣除（开启手续费时生效）。",
+  },
+  production: {
+    lines: "生产线数量",
+    linesHint: "你有多少条生产线。任务会平均分配，所以实际时间 ≈ 总时间 / 生产线数（近似值）。",
+    onLines: "{{n}} 条线上 ≈ {{time}}",
+    sellDays: "— {{qty}} 件约 {{days}} 天卖完",
+    lessThanDay: "<1",
+    runLine: "生产 {{qty}} 件：{{lines}} 条线 ≈ {{time}}，利润 ≈ {{perDay}}/天",
   },
   lang: {
     label: "语言",

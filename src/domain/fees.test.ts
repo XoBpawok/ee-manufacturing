@@ -19,6 +19,20 @@ describe("saleFeeFraction", () => {
   });
 });
 
+describe("saleFeeFraction with undercut", () => {
+  it("compounds with the fees: 1 − (1 − fees)(1 − undercut)", () => {
+    expect(saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: true, undercutPct: 10 })).toBeCloseTo(1 - 0.87 * 0.9);
+  });
+
+  it("works alone when fees are zero", () => {
+    expect(saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: true, channel: "contract", contractPct: 0, undercutPct: 5 })).toBeCloseTo(0.05);
+  });
+
+  it("is ignored while the switch is off", () => {
+    expect(saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: false, undercutPct: 20 })).toBe(0);
+  });
+});
+
 describe("netSale", () => {
   it("subtracts the fee share", () => {
     expect(netSale(1000, 0.13)).toBeCloseTo(870);
@@ -38,7 +52,13 @@ describe("parseSaleFees", () => {
       salesTaxPct: 8,
       brokerPct: 0,
       contractPct: 4,
+      undercutPct: 0,
     });
+  });
+
+  it("clamps the undercut to 0..50", () => {
+    expect(parseSaleFees({ undercutPct: 80 }).undercutPct).toBe(50);
+    expect(parseSaleFees({ undercutPct: -3 }).undercutPct).toBe(0);
   });
 });
 

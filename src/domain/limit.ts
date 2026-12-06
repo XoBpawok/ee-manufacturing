@@ -44,6 +44,8 @@ export interface ProfitLimit {
   cost: number;
   /** Net sale of qty units minus cost. */
   profit: number;
+  /** Total production time of those runs, seconds (0 when none). */
+  time: number;
   /** Cost per unit of the first run (the cheapest one). */
   firstUnitCost: number | null;
   /** Cost per unit of the last profitable run. */
@@ -69,6 +71,7 @@ const DEFAULT_MAX_RUNS = 100_000;
 interface Probe {
   cost: number;
   feasible: boolean;
+  time: number;
   tree: BuildNode;
   needsMore: Set<number>;
 }
@@ -87,7 +90,7 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
       const r = computeCalculation({ ...calc, desiredQty: k * out });
       const needsMore = new Set(r.needsMore);
       needsMore.delete(calc.rootItemId); // the finished item's depth does not matter here
-      p = { cost: r.summary.grandTotal, feasible: r.summary.feasible, tree: r.tree, needsMore };
+      p = { cost: r.summary.grandTotal, feasible: r.summary.feasible, time: r.summary.totalTime, tree: r.tree, needsMore };
       probes.set(k, p);
     }
     return p;
@@ -117,6 +120,7 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
       qty: 0,
       cost: 0,
       profit: 0,
+      time: 0,
       firstUnitCost: c != null ? c / out : null,
       lastUnitCost: null,
       nextUnitCost: c != null ? c / out : null,
@@ -153,6 +157,7 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
     qty: lo * out,
     cost: best.cost,
     profit: runIncome * lo - best.cost,
+    time: best.time,
     firstUnitCost: runCost(1)! / out,
     lastUnitCost: runCost(lo)! / out,
     nextUnitCost: next != null ? next / out : null,
