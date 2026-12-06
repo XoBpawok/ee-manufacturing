@@ -24,8 +24,8 @@ interface Props {
   loadingMore: boolean;
 }
 
-/** Days to sell: "<1" under a day, one decimal below 10, whole above. */
-const formatDays = (d: number, less: string) => (d < 1 ? less : d < 10 ? d.toFixed(1) : String(Math.round(d)));
+/** Days to sell: at least 1, one decimal below 10, whole above. */
+const formatDays = (d: number) => (d < 1 ? "1" : d < 10 ? d.toFixed(1) : String(Math.round(d)));
 
 const price = (v: number) => formatISKExact(Math.round(v * 100) / 100);
 
@@ -187,16 +187,13 @@ export function ProfitLimitCard({
           <Tooltip title={t("limit.demandHint")}>
             <Text type={salesPerDay < limit.qty ? "warning" : "secondary"}>
               {t("limit.demand", { n: formatSalesPerDay(salesPerDay) })}
+              {salesPerDay > 0 &&
+                ` ${t("production.sellDays", {
+                  qty: formatQuantity(limit.qty),
+                  days: formatDays(limit.qty / salesPerDay),
+                })}`}
             </Text>
           </Tooltip>
-        )}
-        {limit.qty > 0 && salesPerDay != null && salesPerDay > 0 && (
-          <Text type="secondary">
-            {t("production.sellDays", {
-              qty: formatQuantity(limit.qty),
-              days: formatDays(limit.qty / salesPerDay, t("production.lessThanDay")),
-            })}
-          </Text>
         )}
         {limit.qty > 0 && limit.time > 0 && (
           <Tooltip title={t("production.linesHint")}>

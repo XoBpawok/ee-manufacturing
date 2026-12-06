@@ -32,8 +32,7 @@ const pl: Resource = {
     lines: "Linie produkcyjne",
     linesHint: "Ile masz linii produkcyjnych. Zadania są dzielone po równo, więc realny czas ≈ czas całkowity / linie (w przybliżeniu).",
     onLines: "na {{n}} liniach ≈ {{time}}",
-    sellDays: "— {{qty}} szt. sprzedasz w ≈ {{days}} dn.",
-    lessThanDay: "<1",
+    sellDays: "{{qty}} szt. sprzedasz w ≈ {{days}} dn.",
     runLine: "Produkcja {{qty}} szt.: ≈ {{time}} na {{lines}} liniach, zysk ≈ {{perDay}}/dzień",
   },
   lang: {

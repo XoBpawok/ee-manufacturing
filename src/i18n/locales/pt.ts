@@ -32,8 +32,7 @@ const pt: Resource = {
     lines: "Linhas de produção",
     linesHint: "Quantas linhas de produção você tem. Os trabalhos são divididos por igual, então tempo real ≈ tempo total / linhas (aproximado).",
     onLines: "em {{n}} linhas ≈ {{time}}",
-    sellDays: "— você vende {{qty}} un. em ≈ {{days}} d.",
-    lessThanDay: "<1",
+    sellDays: "Você vende {{qty}} un. em ≈ {{days}} d.",
     runLine: "Produzir {{qty}} un.: ≈ {{time}} em {{lines}} linhas, lucro ≈ {{perDay}}/dia",
   },
   lang: {

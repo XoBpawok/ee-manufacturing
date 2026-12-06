@@ -32,8 +32,7 @@ const tr: Resource = {
     lines: "Üretim hatları",
     linesHint: "Kaç üretim hattın var. İşler eşit paylaştırılır, yani gerçek süre ≈ toplam süre / hat sayısı (yaklaşık).",
     onLines: "{{n}} hatta ≈ {{time}}",
-    sellDays: "— {{qty}} adedi ≈ {{days}} günde satarsın",
-    lessThanDay: "<1",
+    sellDays: "{{qty}} adedi ≈ {{days}} günde satarsın",
     runLine: "{{qty}} adet üretim: {{lines}} hatta ≈ {{time}}, kâr ≈ {{perDay}}/gün",
   },
   lang: {

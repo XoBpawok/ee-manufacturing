@@ -11,7 +11,7 @@ interface Props {
 
 const W = 600;
 const H = 160;
-const M = { l: 64, r: 16, t: 14, b: 30 };
+const M = { l: 110, r: 16, t: 26, b: 30 };
 
 /** Small inline SVG line chart: total profit (y) by quantity crafted (x). */
 export function ProfitCurve({ curve, limitQty, xLabel, yLabel }: Props) {
