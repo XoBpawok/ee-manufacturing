@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import type { GameData, Recipe } from "../api/types";
+import { order } from "./testBooks";
+import type { Books } from "./orderbook";
+import { findProfitLimit } from "./limit";
+
+// Item(1) ← 10× Mineral(3) per run, job 100 ISK, no blueprint, no skills (amend 100%).
+function data(outputNumber = 1): GameData {
+  const r: Recipe = {
+    itemId: 1, blueprintId: 0, name: "Item", categoryName: "Cat", groupName: "G", groupId: 0,
+    materialBase: 100, materialFloor: 75, kind: "manufacture", outputNumber,
+    manufactureCost: 100, manufactureTime: 10, passRate: 1, skills: [],
+    materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
+  };
+  return {
+    craftables: [{ id: 1, name: "Item", groupName: "G", categoryName: "Cat" }],
+    recipeByItemId: new Map([[1, r]]),
+    iconByItemId: new Map(),
+    skillByName: new Map(),
+  };
+}
+
+function params(books: Books, netSellPrice: number, d = data()) {
+  return {
+    data: d,
+    rootItemId: 1,
+    levels: new Map(),
+    materialEfficiency: null,
+    books,
+    priceOverrides: new Map<number, number>(),
+    capComponentCostReduction: 0,
+    auto: false,
+    manualBuildSet: new Set<number>(),
+    netSellPrice,
+  };
+}
+
+// Mineral: 20 @ 10, 20 @ 20, 20 @ 50 → run costs 100+100=200, 200, 300, 300, 600, 600.
+const tiered = (): Books =>
+  new Map([[3, { orders: [order(10, 20), order(20, 20), order(50, 20)], hasMore: false }]]);
+
+describe("findProfitLimit", () => {
+  it("stops at the last run whose cost is covered by the sale", () => {
+    const r = findProfitLimit(params(tiered(), 350))!;
+    expect(r.status).toBe("ok");
+    expect(r.runs).toBe(4);
+    expect(r.qty).toBe(4);
+    expect(r.cost).toBe(200 + 200 + 300 + 300);
+    expect(r.profit).toBe(350 * 4 - 1000);
+    expect(r.firstUnitCost).toBe(200);
+    expect(r.lastUnitCost).toBe(300);
+    expect(r.nextUnitCost).toBe(600);
+    const m = r.ingredients.find((i) => i.itemId === 3)!;
+    expect(m.quantity).toBe(40);
+    expect(m.maxPrice).toBe(20);
+    expect(m.nextPrice).toBe(50);
+    expect(m.avgPrice).toBe(15);
+  });
+
+  it("reports none when even the first run loses money", () => {
+    const r = findProfitLimit(params(tiered(), 150))!;
+    expect(r.status).toBe("none");
+    expect(r.runs).toBe(0);
+    expect(r.firstUnitCost).toBe(200);
+  });
+
+  it("stops where the market runs out", () => {
+    const r = findProfitLimit(params(tiered(), 10_000))!;
+    expect(r.runs).toBe(6);
+    expect(r.nextUnitCost).toBeNull();
+    expect(r.ingredients[0].nextPrice).toBeNull();
+  });
+
+  it("caps an unlimited supply", () => {
+    const books: Books = new Map([[3, { orders: [order(10, Infinity)], hasMore: false }]]);
+    const r = findProfitLimit({ ...params(books, 1000), maxRuns: 50 })!;
+    expect(r.status).toBe("capped");
+    expect(r.runs).toBe(50);
+  });
+
+  it("asks for deeper pages when the boundary hits unloaded orders", () => {
+    const books: Books = new Map([[3, { orders: [order(10, 20)], hasMore: true }]]);
+    const r = findProfitLimit(params(books, 1000))!;
+    expect(r.runs).toBe(2);
+    expect([...r.needsMore]).toEqual([3]);
+  });
+
+  it("works per unit when a run makes several items", () => {
+    // 10 per run: a run (cost 200, then 300) pays while 10 × price ≥ its cost.
+    const r = findProfitLimit(params(tiered(), 25, data(10)))!;
+    expect(r.runs).toBe(2);
+    expect(r.qty).toBe(20);
+    expect(r.lastUnitCost).toBe(20);
+  });
+
+  it("returns null without a sale price", () => {
+    expect(findProfitLimit(params(tiered(), 0))).toBeNull();
+  });
+});

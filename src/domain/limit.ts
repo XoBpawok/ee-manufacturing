@@ -1,0 +1,204 @@
+import { computeCalculation, type BuildNode, type CalcParams } from "./tree";
+import type { Books } from "./orderbook";
+
+/**
+ * "Up to where does crafting pay off?"
+ *
+ * Every extra run buys its materials deeper in the order books, so it costs the same or more
+ * than the previous one. A run is worth doing while what it costs (cost(k) − cost(k−1)) is no
+ * more than what its output sells for after fees. The limit is the last such run; for every
+ * bought item we then report the dearest order it takes ("buy up to this price") and the
+ * next pricier order (where buying more stops paying off).
+ */
+
+export interface IngredientLimit {
+  itemId: number;
+  name: string;
+  iconUrl?: string;
+  isBlueprint: boolean;
+  /** Units to buy for the profitable runs. */
+  quantity: number;
+  /** Average price over those units. */
+  avgPrice: number;
+  /** Dearest order taken: buy up to this price per unit. */
+  maxPrice: number;
+  /** Price of the next pricier order beyond the limit (null = none loaded / fixed price). */
+  nextPrice: number | null;
+}
+
+export type ProfitLimitStatus =
+  /** Profitable up to `runs` runs. */
+  | "ok"
+  /** Still profitable at the search cap: the limit is at least `runs`. */
+  | "capped"
+  /** Even the first run loses money (or cannot be completed). */
+  | "none";
+
+export interface ProfitLimit {
+  status: ProfitLimitStatus;
+  /** Profitable runs (0 when status is "none"). */
+  runs: number;
+  /** Units those runs make (runs × output per run). */
+  qty: number;
+  /** Total craft cost of those runs. */
+  cost: number;
+  /** Net sale of qty units minus cost. */
+  profit: number;
+  /** Cost per unit of the first run (the cheapest one). */
+  firstUnitCost: number | null;
+  /** Cost per unit of the last profitable run. */
+  lastUnitCost: number | null;
+  /** Cost per unit of the next run (the first losing one); null = it cannot be completed. */
+  nextUnitCost: number | null;
+  /** Net sale price per unit (after fees). */
+  netSellPrice: number;
+  ingredients: IngredientLimit[];
+  /** Items whose deeper order pages would change the answer: load them and recompute. */
+  needsMore: Set<number>;
+}
+
+export interface ProfitLimitParams extends Omit<CalcParams, "desiredQty"> {
+  /** Sale price per unit after fees. */
+  netSellPrice: number;
+  /** Search cap on runs. */
+  maxRuns?: number;
+}
+
+const DEFAULT_MAX_RUNS = 100_000;
+
+interface Probe {
+  cost: number;
+  feasible: boolean;
+  tree: BuildNode;
+  needsMore: Set<number>;
+}
+
+export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
+  const { netSellPrice, maxRuns = DEFAULT_MAX_RUNS, ...calc } = params;
+  const recipe = calc.data.recipeByItemId.get(calc.rootItemId);
+  if (!recipe || !(netSellPrice > 0)) return null;
+  const out = recipe.outputNumber;
+  const runIncome = netSellPrice * out;
+
+  const probes = new Map<number, Probe>();
+  const probe = (k: number): Probe => {
+    let p = probes.get(k);
+    if (!p) {
+      const r = computeCalculation({ ...calc, desiredQty: k * out });
+      const needsMore = new Set(r.needsMore);
+      needsMore.delete(calc.rootItemId); // the finished item's depth does not matter here
+      p = { cost: r.summary.grandTotal, feasible: r.summary.feasible, tree: r.tree, needsMore };
+      probes.set(k, p);
+    }
+    return p;
+  };
+  const runCost = (k: number): number | null => {
+    const cur = probe(k);
+    if (!cur.feasible) return null;
+    if (k === 1) return cur.cost;
+    const prev = probe(k - 1);
+    return prev.feasible ? cur.cost - prev.cost : null;
+  };
+  // Float noise: a run that costs exactly its income still counts as break-even, not a loss.
+  const pays = (k: number): boolean => {
+    const c = runCost(k);
+    return c != null && c <= runIncome * (1 + 1e-9);
+  };
+
+  const needsMore = new Set<number>();
+  const losing = (k: number) => probe(k).needsMore.forEach((id) => needsMore.add(id));
+
+  if (!pays(1)) {
+    losing(1);
+    const c = runCost(1);
+    return {
+      status: "none",
+      runs: 0,
+      qty: 0,
+      cost: 0,
+      profit: 0,
+      firstUnitCost: c != null ? c / out : null,
+      lastUnitCost: null,
+      nextUnitCost: c != null ? c / out : null,
+      netSellPrice,
+      ingredients: [],
+      needsMore,
+    };
+  }
+
+  // Double until a run loses money (or the cap), then bisect: run costs only grow.
+  let lo = 1;
+  let hi = 2;
+  while (hi <= maxRuns && pays(hi)) {
+    lo = hi;
+    hi *= 2;
+  }
+  const capped = hi > maxRuns;
+  if (capped) {
+    hi = maxRuns + 1;
+    if (pays(maxRuns)) lo = maxRuns;
+  }
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (pays(mid)) lo = mid;
+    else hi = mid;
+  }
+  if (!capped || lo < maxRuns) losing(lo + 1);
+
+  const best = probe(lo);
+  const next = capped && lo >= maxRuns ? null : runCost(lo + 1);
+  return {
+    status: capped && lo >= maxRuns ? "capped" : "ok",
+    runs: lo,
+    qty: lo * out,
+    cost: best.cost,
+    profit: runIncome * lo - best.cost,
+    firstUnitCost: runCost(1)! / out,
+    lastUnitCost: runCost(lo)! / out,
+    nextUnitCost: next != null ? next / out : null,
+    netSellPrice,
+    ingredients: ingredientLimits(best.tree, calc.books, calc.priceOverrides),
+    needsMore,
+  };
+}
+
+/** Bought items of a tree (blueprints included), with the dearest order each one takes. */
+export function ingredientLimits(
+  root: BuildNode,
+  books: Books,
+  overrides: Map<number, number>,
+): IngredientLimit[] {
+  const byId = new Map<number, IngredientLimit>();
+  const walk = (n: BuildNode): void => {
+    if (n.mode === "build") {
+      n.children.forEach(walk);
+      return;
+    }
+    const acc = byId.get(n.itemId);
+    if (acc) acc.quantity += n.quantity;
+    else
+      byId.set(n.itemId, {
+        itemId: n.itemId,
+        name: n.name,
+        iconUrl: n.iconUrl,
+        isBlueprint: n.isBlueprint,
+        quantity: n.quantity,
+        avgPrice: n.unitPrice,
+        maxPrice: n.unitPrice,
+        nextPrice: null,
+      });
+  };
+  walk(root);
+
+  for (const ing of byId.values()) {
+    if (overrides.has(ing.itemId)) continue; // fixed price, any quantity
+    const orders = [...(books.get(ing.itemId)?.orders ?? [])].sort((a, b) => a.price - b.price);
+    let left = ing.quantity;
+    for (let i = 0; i < orders.length && left > 1e-9; i++) {
+      ing.maxPrice = orders[i].price;
+      left -= orders[i].remaining;
+    }
+    ing.nextPrice = orders.find((o) => o.price > ing.maxPrice)?.price ?? null;
+  }
+  return [...byId.values()].sort((a, b) => b.avgPrice * b.quantity - a.avgPrice * a.quantity);
+}

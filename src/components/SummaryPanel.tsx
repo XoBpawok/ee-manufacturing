@@ -34,6 +34,8 @@ interface Props {
   editable: boolean;
   /** Units asked for (profit from selling them). */
   desiredQty?: number;
+  /** Shown between the stat cards and the shopping list. */
+  afterStats?: React.ReactNode;
 }
 
 export function SummaryPanel({
@@ -47,6 +49,7 @@ export function SummaryPanel({
   pricesLoading = false,
   editable,
   desiredQty = 1,
+  afterStats,
 }: Props) {
   const { t } = useTranslation();
   const { feeFraction } = useSaleFees();
@@ -373,6 +376,8 @@ export function SummaryPanel({
           </Card>
         </Col>
       </Row>
+
+      {afterStats && <div style={{ marginTop: 16 }}>{afterStats}</div>}
 
       <Collapse
         defaultActiveKey={["shopping"]}

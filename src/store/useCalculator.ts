@@ -8,7 +8,10 @@ import {
   type BuildNode,
   type TreeSummary,
 } from "../domain/tree";
-import { lowestAsks } from "../domain/orderbook";
+import { lowestAsks, salesPerDay } from "../domain/orderbook";
+import { findProfitLimit, type ProfitLimit } from "../domain/limit";
+import { netSale } from "../domain/fees";
+import { useSaleFees } from "./saleFees";
 import { usePrices } from "./usePrices";
 import { useMarketBooks } from "./useMarketBooks";
 import { NO_OVERRIDES, useManualPrices } from "./manualPrices";
@@ -146,6 +149,10 @@ export interface Calculator {
 
   tree: BuildNode | null;
   summary: TreeSummary | null;
+  /** How many units are still worth crafting and selling, and up to which price to buy. */
+  profitLimit: ProfitLimit | null;
+  /** Estimated units/day the market buys of the finished item (lower bound; null = unknown). */
+  finishedSalesPerDay: number | null;
 }
 
 export function useCalculator(): Calculator {
@@ -261,8 +268,29 @@ export function useCalculator(): Calculator {
     });
   }, [data, booksReady, rootItemId, desiredQty, skillLevels, materialEfficiency, market.books, overridesKey, capComponentCostReduction, auto, manualBuildSet]);
 
-  // Items whose first pages don't cover the quantity → load deeper pages, then recompute.
-  const needsMoreKey = calcResult ? [...calcResult.needsMore].sort().join(",") : "";
+  const { feeFraction } = useSaleFees();
+  const sellPrice = calcResult?.summary.sellPrice ?? null;
+  const profitLimit = useMemo(() => {
+    if (!data || !calcResult || sellPrice == null) return null;
+    return findProfitLimit({
+      data,
+      rootItemId,
+      levels: skillLevels,
+      materialEfficiency,
+      books: market.books,
+      priceOverrides,
+      capComponentCostReduction,
+      auto,
+      manualBuildSet,
+      netSellPrice: netSale(sellPrice, feeFraction),
+    });
+  }, [calcResult, sellPrice, feeFraction]); // calcResult already tracks every other input
+
+  // Items whose loaded pages don't cover the quantity (or the profit limit) → load deeper
+  // pages, then recompute.
+  const needsMoreKey = calcResult
+    ? [...new Set([...calcResult.needsMore, ...(profitLimit?.needsMore ?? [])])].sort().join(",")
+    : "";
   useEffect(() => {
     setWantMore(new Set(needsMoreKey ? needsMoreKey.split(",").map(Number) : []));
   }, [needsMoreKey]);
@@ -271,6 +299,10 @@ export function useCalculator(): Calculator {
   const tree = calcResult?.tree ?? null;
   const summary = calcResult?.summary ?? null;
   const marketPrices = useMemo(() => lowestAsks(market.books), [market.books]);
+  const finishedSalesPerDay = useMemo(
+    () => salesPerDay(market.books.get(rootItemId), Date.now()),
+    [market.books, rootItemId],
+  );
 
   return {
     data,
@@ -304,5 +336,7 @@ export function useCalculator(): Calculator {
     setCapComponentCostReduction,
     tree,
     summary,
+    profitLimit,
+    finishedSalesPerDay,
   };
 }

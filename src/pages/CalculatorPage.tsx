@@ -17,6 +17,7 @@ import { ItemSelector } from "../components/ItemSelector";
 import { SkillsPanel } from "../components/SkillsPanel";
 import { CraftTree } from "../components/CraftTree";
 import { SummaryPanel } from "../components/SummaryPanel";
+import { ProfitLimitCard } from "../components/ProfitLimitCard";
 import { useCalculator } from "../store/useCalculator";
 import { useTranslation } from "react-i18next";
 
@@ -141,6 +142,17 @@ export function CalculatorPage() {
                     pricesLoading={calc.pricesLoading}
                     editable={calc.manualPrices}
                     desiredQty={calc.desiredQty}
+                    afterStats={
+                      calc.profitLimit && (
+                        <ProfitLimitCard
+                          limit={calc.profitLimit}
+                          desiredQty={calc.desiredQty}
+                          onApply={calc.setDesiredQty}
+                          salesPerDay={calc.finishedSalesPerDay}
+                          loadingMore={calc.ordersLoadingMore > 0 && calc.profitLimit.needsMore.size > 0}
+                        />
+                      )
+                    }
                   />
                   <Collapse
                     items={[
