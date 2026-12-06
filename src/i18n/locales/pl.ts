@@ -171,6 +171,9 @@ const pl: Resource = {
     total: "Razem: {{count}}",
     description: "Koszt produkcji do surowców przy max umiejętnościach: surowce i blueprinty kupowane ze zleceń na jeden przebieg (za mało → przedmiot odpada); cena sprzedaży = najtańsze zlecenie. Kliknij wiersz, by zobaczyć szczegóły.",
     categories: "Kategorie:",
+    worthUntil: "Opłaca się do, szt.",
+    worthUntilHint: "Ile sztuk nadal opłaca się wytwarzać, zanim rosnące ceny surowców (ze zleceń rynkowych) zjedzą zysk: dopóki każde kolejne wytworzenie kosztuje nie więcej, niż daje sprzedaż. Cena sprzedaży jest uznawana za stałą. Liczone tylko dla wierszy bieżącej strony, więc tej kolumny nie można sortować. „—” oznacza stratę już przy pierwszym wytworzeniu; „≥” oznacza, że granica jest powyżej limitu obliczeń.",
+    worthUntilApprox: "Przybliżone: poza załadowaną pierwszą stroną zleceń cena surowca jest szacowana według ostatniego znanego zlecenia.",
   },
   drawer: {
     pricesTitle: "Ceny: {{name}}",

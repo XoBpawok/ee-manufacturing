@@ -171,6 +171,9 @@ const en: Resource = {
     total: "Total: {{count}}",
     description: "Craft cost is computed down to raw materials at max skills: raw materials and blueprints are bought off market orders for one run (not enough → the item drops out); sell price is the cheapest order. Click a row for details.",
     categories: "Categories:",
+    worthUntil: "Worth making up to, pcs",
+    worthUntilHint: "How many units are still worth making before rising ingredient prices (from market orders) eat the profit: as long as each further run costs no more than it sells for. The sell price is assumed fixed. Calculated only for the rows on the current page, so this column cannot be sorted. “—” means a loss even on the first run; “≥” means the limit is above the calculation cap.",
+    worthUntilApprox: "Approximate: beyond the loaded first page of orders the ingredient price is estimated from the last known order.",
   },
   drawer: {
     pricesTitle: "Prices: {{name}}",

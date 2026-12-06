@@ -77,19 +77,19 @@ interface UnitCT {
  * book, so when it runs out but more orders exist, the rest is priced at the last
  * (dearest) loaded order — an estimate. Without more orders the item is not buyable.
  */
-function buyCost(
+export function buyCost(
   books: Books,
   overrides: Map<number, number>,
   itemId: number,
   qty: number,
-): { cost: number; known: boolean } {
+): { cost: number; known: boolean; extrapolated?: boolean } {
   const q = quote(books, overrides, itemId, qty);
   if (q.known) return { cost: q.cost, known: true };
   const book = books.get(itemId);
   if (q.needsMore && book && book.orders.length > 0) {
     const fill = fillFromOrders(book.orders, qty);
     const last = book.orders[book.orders.length - 1].price;
-    return { cost: fill.cost + (qty - fill.filled) * last, known: true };
+    return { cost: fill.cost + (qty - fill.filled) * last, known: true, extrapolated: true };
   }
   return { cost: 0, known: false };
 }

@@ -171,6 +171,9 @@ const tr: Resource = {
     total: "Toplam: {{count}}",
     description: "Üretim maliyeti maks. becerilerle ham maddeye kadar: ham maddeler ve planlar bir çalıştırma için emirlerden alınır (yetmezse öğe çıkar); satış fiyatı = en ucuz emir. Ayrıntı için satıra tıklayın.",
     categories: "Kategoriler:",
+    worthUntil: "Şuna kadar kârlı, adet",
+    worthUntilHint: "Hammadde fiyatlarının artışı (piyasa emirlerine göre) kârı yemeden önce kaç adet üretmenin hâlâ kârlı olduğu: her ek üretim, satışta getirdiğinden fazlaya mal olmadığı sürece. Satış fiyatı sabit kabul edilir. Yalnızca geçerli sayfadaki satırlar için hesaplanır, bu yüzden bu sütun sıralanamaz. «—» ilk üretimde bile zarar demektir; «≥» sınırın hesaplama tavanının üzerinde olduğu anlamına gelir.",
+    worthUntilApprox: "Yaklaşık: yüklenen ilk emir sayfasının ötesinde hammadde fiyatı bilinen son emre göre tahmin edilir.",
   },
   drawer: {
     pricesTitle: "Fiyatlar: {{name}}",

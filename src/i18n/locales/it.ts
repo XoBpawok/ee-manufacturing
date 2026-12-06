@@ -171,6 +171,9 @@ const it: Resource = {
     total: "Totale: {{count}}",
     description: "Costo di produzione fino alle materie prime con abilità al massimo: materie e progetti comprati dagli ordini per un ciclo (non abbastanza → escluso); prezzo di vendita = ordine più economico. Clic su una riga per i dettagli.",
     categories: "Categorie:",
+    worthUntil: "Conviene fino a, pz.",
+    worthUntilHint: "Quante unità conviene ancora produrre prima che l'aumento del prezzo dei materiali (dagli ordini di mercato) si mangi il profitto: finché ogni produzione in più costa non più di quanto rende. Il prezzo di vendita è considerato fisso. Calcolato solo per le righe della pagina corrente, quindi la colonna non è ordinabile. «—» significa perdita già alla prima produzione; «≥» significa che il limite supera il tetto di calcolo.",
+    worthUntilApprox: "Approssimato: oltre la prima pagina di ordini caricata, il prezzo del materiale è stimato dall'ultimo ordine noto.",
   },
   drawer: {
     pricesTitle: "Prezzi: {{name}}",

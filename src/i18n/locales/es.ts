@@ -171,6 +171,9 @@ const es: Resource = {
     total: "Total: {{count}}",
     description: "Coste de fabricación hasta materias primas con habilidades al máximo: materias y planos comprados de órdenes para una tanda (si no hay suficiente, se excluye); precio de venta = orden más barata. Haz clic en una fila para detalles.",
     categories: "Categorías:",
+    worthUntil: "Rentable hasta, uds.",
+    worthUntilHint: "Cuántas unidades siguen siendo rentables antes de que la subida del precio de los materiales (según las órdenes del mercado) se coma el beneficio: mientras cada ejecución adicional cueste no más de lo que se obtiene al vender. Se supone que el precio de venta no cambia. Solo se calcula para las filas de la página actual, por eso esta columna no se puede ordenar. «—» significa pérdida ya en la primera ejecución; «≥» significa que el límite supera el tope de cálculo.",
+    worthUntilApprox: "Aproximado: más allá de la primera página de órdenes cargada, el precio del material se estima con la última orden conocida.",
   },
   drawer: {
     pricesTitle: "Precios: {{name}}",

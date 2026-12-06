@@ -171,6 +171,9 @@ const de: Resource = {
     total: "Gesamt: {{count}}",
     description: "Herstellkosten bis zu Rohstoffen bei max. Skills: Rohstoffe und Blaupausen werden für einen Durchlauf aus Marktaufträgen gekauft (zu wenig → Item fällt raus); Verkaufspreis = günstigster Auftrag. Zeile anklicken für Details.",
     categories: "Kategorien:",
+    worthUntil: "Lohnt sich bis, Stk.",
+    worthUntilHint: "Wie viele Stück sich noch lohnen, bevor steigende Rohstoffpreise (aus den Marktaufträgen) den Gewinn auffressen: solange jeder weitere Durchlauf nicht mehr kostet, als er einbringt. Der Verkaufspreis gilt als unveränderlich. Nur für die Zeilen der aktuellen Seite berechnet, daher nicht sortierbar. „—“ heißt Verlust schon beim ersten Durchlauf; „≥“ heißt, die Grenze liegt über der Berechnungsobergrenze.",
+    worthUntilApprox: "Ungefähr: jenseits der geladenen ersten Auftragsseite wird der Rohstoffpreis am letzten bekannten Auftrag geschätzt.",
   },
   drawer: {
     pricesTitle: "Preise: {{name}}",

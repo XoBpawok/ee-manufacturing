@@ -171,6 +171,9 @@ const fr: Resource = {
     total: "Total : {{count}}",
     description: "Coût de fabrication jusqu'aux matières premières aux compétences max : matières et plans achetés sur les ordres pour un cycle (pas assez → l'objet est exclu) ; prix de vente = ordre le moins cher. Cliquez une ligne pour les détails.",
     categories: "Catégories :",
+    worthUntil: "Rentable jusqu'à, pcs",
+    worthUntilHint: "Combien d'unités restent rentables avant que la hausse du prix des matériaux (d'après les ordres du marché) n'absorbe le bénéfice : tant que chaque production supplémentaire coûte moins qu'elle ne rapporte. Le prix de vente est supposé fixe. Calculé uniquement pour les lignes de la page affichée, donc cette colonne n'est pas triable. « — » signifie perte dès la première production ; « ≥ » signifie que la limite dépasse le plafond de calcul.",
+    worthUntilApprox: "Approximatif : au-delà de la première page d'ordres chargée, le prix du matériau est estimé d'après le dernier ordre connu.",
   },
   drawer: {
     pricesTitle: "Prix : {{name}}",
