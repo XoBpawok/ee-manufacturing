@@ -7,6 +7,7 @@ import {
   fullBuildSet,
   computeCalculation,
   CAPITAL_COMPONENTS_GROUP_ID,
+  MAX_PASSES,
   type TreeParams,
 } from "./tree";
 import type { Book } from "./orderbook";
@@ -638,5 +639,53 @@ describe("computeCalculation: an item short only for an earlier plan", () => {
     const raw = r.summary.shoppingList.find((m) => m.itemId === 3)!;
     expect(raw.quantity).toBe(5);
     expect(r.summary.grandTotal).toBe(1000 + 2 * 500 + 5 * 5);
+  });
+});
+
+describe("computeCalculation: auto mode oscillating between two plans", () => {
+  // Ship(1) ← 10× Comp(2); Comp ← 3× Raw(3) @10 (NPC) = 30 per unit when crafted.
+  // Comp book: 1 @10, then 100 @100. With nothing bought the optimizer prices Comp for one
+  // unit (10 < 30 → buy); bought for 10 it averages 91 (> 30 → craft); crafted, it is priced
+  // for one unit again → buy… The calculation must settle on the cheaper plan (craft).
+  function data(): TestData {
+    const base = {
+      groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture" as const,
+      outputNumber: 1, manufactureTime: 10, passRate: 1, skills: [], blueprintId: 0, manufactureCost: 0,
+    };
+    const ship: Recipe = {
+      ...base, itemId: 1, name: "Ship", categoryName: "Ship",
+      materials: [{ id: 2, name: "Comp", type: "Component", quantity: 10 }],
+    };
+    const comp: Recipe = {
+      ...base, itemId: 2, name: "Comp", categoryName: "Component",
+      materials: [{ id: 3, name: "Raw", type: "Mineral", quantity: 3 }],
+    };
+    const books = unlimitedBooks([[3, 10], [1, 99999]]);
+    books.set(2, { orders: [order(10, 1), order(100, 100)], hasMore: false });
+    return { craftables: [], recipeByItemId: new Map([[1, ship], [2, comp]]), books, iconByItemId: new Map(), skillByName: new Map() };
+  }
+
+  it("picks the cheaper of the plans it cycles between", () => {
+    const d = data();
+    const r = computeCalculation({
+      data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
+      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      auto: true, manualBuildSet: new Set(),
+    });
+    expect(r.buildSet.has(2)).toBe(true);
+    expect(r.summary.grandTotal).toBe(300);
+  });
+
+  it("stops at the cycle instead of running out of passes, priced as that plan alone", () => {
+    const d = data();
+    const params = {
+      data: d, rootItemId: 1, desiredQty: 2, levels: new Map(), materialEfficiency: null,
+      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+    };
+    const r = computeCalculation({ ...params, auto: true, manualBuildSet: new Set() });
+    expect(r.passes).toBeLessThan(MAX_PASSES);
+    const alone = computeCalculation({ ...params, auto: false, manualBuildSet: r.buildSet });
+    expect(r.summary.grandTotal).toBe(alone.summary.grandTotal);
+    expect(r.summary.grandTotal).toBe(600);
   });
 });

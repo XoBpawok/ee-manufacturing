@@ -499,9 +499,13 @@ export interface CalcResult {
   buildSet: Set<number>;
   /** Items whose loaded orders do not cover the quantity but whose book has more pages. */
   needsMore: Set<number>;
+  /** Pricing passes run (diagnostics). */
+  passes: number;
+  /** False when the passes did not settle: a cycle between plans (resolved by pricing each) or MAX_PASSES. */
+  converged: boolean;
 }
 
-const MAX_PASSES = 8;
+export const MAX_PASSES = 8;
 
 /** Sums the quantity of every bought node per item (blueprints included). */
 function buyDemand(root: BuildNode): Map<number, number> {
@@ -538,6 +542,11 @@ function sameDemand(a: Map<number, number>, b: Map<number, number>): boolean {
  * (summary.feasible false). The optimizer keeps avoiding every item that was ever short
  * (sticky, so the passes converge), but a short item whose final demand the market covers
  * is bought, not reported as missing.
+ *
+ * Auto mode can cycle: an item bought in bulk is dear (deep in the book) → crafted → no
+ * longer bought, so priced for one unit (cheap) → bought again… When a plan repeats (or the
+ * passes run out), every plan of the cycle is priced on its own and the cheapest feasible
+ * one wins, instead of whichever plan the last pass happened to land on.
  */
 export function computeCalculation(params: CalcParams): CalcResult {
   const { auto, manualBuildSet, ...base } = params;
@@ -551,8 +560,15 @@ export function computeCalculation(params: CalcParams): CalcResult {
   let buildSet = manualBuildSet;
   let tree!: BuildNode;
   let treeParams!: TreeParams;
+  let passes = 0;
+  let converged = false;
+  // Auto mode: the plans tried, and the pass each (plan, avoid) state was first seen at.
+  const plans: Set<number>[] = [];
+  const seen = new Map<string, number>();
+  let cycleFrom = -1;
 
   for (let pass = 0; pass < MAX_PASSES; pass++) {
+    passes = pass + 1;
     buildSet = auto
       ? computeOptimalBuildSet({
           data: base.data,
@@ -565,6 +581,16 @@ export function computeCalculation(params: CalcParams): CalcResult {
           unbuyable: avoid,
         })
       : manualBuildSet;
+    if (auto) {
+      const key = `${[...buildSet].sort((a, b) => a - b)}|${[...avoid].sort((a, b) => a - b)}`;
+      const first = seen.get(key);
+      if (first != null && plans.length > 0 && !sameSet(buildSet, plans[plans.length - 1])) {
+        cycleFrom = first;
+        break;
+      }
+      if (first == null) seen.set(key, plans.length);
+      plans.push(buildSet);
+    }
     treeParams = { ...base, buildSet };
     tree = buildTree(treeParams, ctx);
 
@@ -580,9 +606,30 @@ export function computeCalculation(params: CalcParams): CalcResult {
         grew = true;
       }
     }
-    if (!grew && sameDemand(demand, ctx.demand) && sameSet(short, ctx.unbuyable)) break;
+    if (!grew && sameDemand(demand, ctx.demand) && sameSet(short, ctx.unbuyable)) {
+      converged = true;
+      break;
+    }
     ctx.demand = demand;
     ctx.unbuyable = short;
+  }
+
+  if (auto && !converged) {
+    // A cycle (or the cap): price every distinct plan tried since it began on its own.
+    const candidates: Set<number>[] = [];
+    for (const p of plans.slice(Math.max(0, cycleFrom))) {
+      if (!candidates.some((c) => sameSet(c, p))) candidates.push(p);
+    }
+    let best: CalcResult | null = null;
+    for (const plan of candidates) {
+      const r = computeCalculation({ ...params, auto: false, manualBuildSet: plan });
+      const better =
+        !best ||
+        (r.summary.feasible && !best.summary.feasible) ||
+        (r.summary.feasible === best.summary.feasible && r.summary.grandTotal < best.summary.grandTotal);
+      if (better) best = r;
+    }
+    if (best) return { ...best, passes, converged: false };
   }
 
   const needsMore = new Set<number>();
@@ -592,5 +639,5 @@ export function computeCalculation(params: CalcParams): CalcResult {
     if (quote(base.books, base.priceOverrides, id, q).needsMore) needsMore.add(id);
   }
 
-  return { tree, summary: summarizeTree(tree, treeParams), buildSet, needsMore };
+  return { tree, summary: summarizeTree(tree, treeParams), buildSet, needsMore, passes, converged };
 }
