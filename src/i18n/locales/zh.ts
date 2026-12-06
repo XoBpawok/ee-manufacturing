@@ -93,6 +93,8 @@ const zh: Resource = {
     toggleSwitch: "切换 制造 / 购买",
     craft: "制造",
     buy: "购买",
+    partialTag: "部分：购买 {{buy}}，制造 {{craft}}",
+    partialHint: "市场上只有 {{count}} 件：买下它们，其余自己制造。",
   },
   summary: {
     needHave: "{{name}}（需要 {{need}}，市场 {{have}}）",

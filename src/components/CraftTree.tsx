@@ -67,18 +67,32 @@ export function CraftTree({
           ) : (
             <Tag style={{ marginInlineEnd: 0 }}>{t("tree.buyTag")}</Tag>
           )}
-          {!node.priceKnown && node.itemId !== rootItemId && (
-            <Tag color={node.mode === "buy" ? "red" : "orange"} style={{ marginInlineEnd: 0 }}>
-              {node.available > 0
-                ? t("tree.notEnough", { count: formatQuantity(node.available) })
-                : t("tree.priceUnknown")}
-            </Tag>
+          {node.partialBuyQty > 0 ? (
+            <Tooltip title={t("tree.partialHint", { count: formatQuantity(node.available) })}>
+              <Tag color="orange" style={{ marginInlineEnd: 0 }}>
+                {t("tree.partialTag", {
+                  buy: formatQuantity(node.partialBuyQty),
+                  craft: formatQuantity(node.quantity - node.partialBuyQty),
+                })}
+              </Tag>
+            </Tooltip>
+          ) : (
+            !node.priceKnown &&
+            node.itemId !== rootItemId && (
+              <Tag color={node.mode === "buy" ? "red" : "orange"} style={{ marginInlineEnd: 0 }}>
+                {node.available > 0
+                  ? t("tree.notEnough", { count: formatQuantity(node.available) })
+                  : t("tree.priceUnknown")}
+              </Tag>
+            )
           )}
           <MarketPopover
             itemId={node.itemId}
             name={node.name}
-            needed={node.mode === "buy" ? node.quantity : undefined}
-            calcPrice={node.mode === "buy" && node.priceKnown ? node.unitPrice : undefined}
+            needed={node.mode === "buy" ? node.quantity : node.partialBuyQty > 0 ? node.partialBuyQty : undefined}
+            calcPrice={
+              (node.mode === "buy" && node.priceKnown) || node.partialBuyQty > 0 ? node.unitPrice : undefined
+            }
             calcPriceOverridden={priceOverrides.has(node.itemId)}
           />
         </Space2>

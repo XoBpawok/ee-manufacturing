@@ -169,24 +169,29 @@ export function ingredientLimits(
   overrides: Map<number, number>,
 ): IngredientLimit[] {
   const byId = new Map<number, IngredientLimit>();
-  const walk = (n: BuildNode): void => {
-    if (n.mode === "build") {
-      n.children.forEach(walk);
-      return;
-    }
+  const add = (n: BuildNode, quantity: number): void => {
     const acc = byId.get(n.itemId);
-    if (acc) acc.quantity += n.quantity;
+    if (acc) acc.quantity += quantity;
     else
       byId.set(n.itemId, {
         itemId: n.itemId,
         name: n.name,
         iconUrl: n.iconUrl,
         isBlueprint: n.isBlueprint,
-        quantity: n.quantity,
+        quantity,
         avgPrice: n.unitPrice,
         maxPrice: n.unitPrice,
         nextPrice: null,
       });
+  };
+  const walk = (n: BuildNode): void => {
+    if (n.mode === "build") {
+      // Market short: only the bought part counts (the rest is crafted below).
+      if (n.partialBuyQty > 0) add(n, n.partialBuyQty);
+      n.children.forEach(walk);
+      return;
+    }
+    add(n, n.quantity);
   };
   walk(root);
 

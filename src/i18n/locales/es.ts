@@ -94,6 +94,8 @@ const es: Resource = {
     toggleSwitch: "Cambiar fabricar / comprar",
     craft: "fabricar",
     buy: "comprar",
+    partialTag: "en parte: comprar {{buy}}, fabricar {{craft}}",
+    partialHint: "Solo {{count}} en el mercado: los compramos y fabricamos el resto.",
   },
   summary: {
     needHave: "{{name}} (necesario {{need}}, en mercado {{have}})",

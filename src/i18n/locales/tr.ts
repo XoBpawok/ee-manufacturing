@@ -94,6 +94,8 @@ const tr: Resource = {
     toggleSwitch: "Üret / satın al değiştir",
     craft: "üret",
     buy: "satın al",
+    partialTag: "kısmen: {{buy}} al, {{craft}} üret",
+    partialHint: "Pazarda yalnızca {{count}} adet var: onları alıp kalanını üretiyoruz.",
   },
   summary: {
     needHave: "{{name}} (gereken {{need}}, pazarda {{have}})",

@@ -94,6 +94,8 @@ const ja: Resource = {
     toggleSwitch: "製造 / 購入を切り替え",
     craft: "製造",
     buy: "購入",
+    partialTag: "一部：{{buy}}個購入、{{craft}}個製造",
+    partialHint: "市場には{{count}}個しかありません：それを購入し、残りを製造します。",
   },
   summary: {
     needHave: "{{name}}（必要 {{need}}、市場 {{have}}）",
