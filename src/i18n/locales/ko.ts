@@ -104,6 +104,8 @@ const ko: Resource = {
     toggleSwitch: "제작 / 구매 전환",
     craft: "제작",
     buy: "구매",
+    partialTag: "일부: {{buy}}개 구매, {{craft}}개 제작",
+    partialHint: "시장에 {{count}}개뿐입니다: 이를 구매하고 나머지는 제작합니다.",
   },
   summary: {
     needHave: "{{name}} (필요 {{need}}, 시장 {{have}})",

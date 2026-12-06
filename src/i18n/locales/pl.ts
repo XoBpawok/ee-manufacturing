@@ -104,6 +104,8 @@ const pl: Resource = {
     toggleSwitch: "Przełącz wytwórz / kup",
     craft: "wytwórz",
     buy: "kup",
+    partialTag: "częściowo: kup {{buy}}, wytwórz {{craft}}",
+    partialHint: "Na rynku tylko {{count}} szt.: kupujemy je, resztę wytwarzamy.",
   },
   summary: {
     needHave: "{{name}} (potrzeba {{need}}, na rynku {{have}})",

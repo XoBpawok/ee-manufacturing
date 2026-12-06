@@ -25,8 +25,14 @@ export interface BuildNode {
   unitPrice: number; // price per unit (buy only)
   priceKnown: boolean; // the needed quantity can be bought (override, or enough on the market)
   available: number; // units on the market (Infinity for NPC/override); shown when priceKnown is false
-  forcedBuild: boolean; // crafted because it is not on the market, even though "buy" was chosen
-  buyCost: number; // quantity × unitPrice (buy only)
+  forcedBuild: boolean; // crafted (in full or in part) because the market is short, even though "buy" was chosen
+  /**
+   * Build node only: units bought off the market at this position before crafting the rest
+   * (the market has some, but not the whole quantity). 0 = nothing bought. Their price is
+   * unitPrice, their cost buyCost; runs/children/jobCost cover only quantity − partialBuyQty.
+   */
+  partialBuyQty: number;
+  buyCost: number; // quantity × unitPrice (buy), partialBuyQty × unitPrice (build)
   jobCost: number; // manufactureCost × attempts × costFactor (Capital Components discounted) (build only)
   jobTime: number; // seconds, effectiveTime × attempts (build only)
   isBlueprint: boolean; // whether this node is a blueprint consumed by the parent manufacture job
@@ -50,14 +56,37 @@ export interface TreeParams {
  * Pricing context of one tree pass. The same item may be bought in several places of the
  * tree, so it is priced for its TOTAL quantity (`demand`, from the previous pass): every
  * node gets the same average price and Σ node costs = the cost of walking the book once.
- * `unbuyable` = items whose total quantity the market cannot supply.
+ * `unbuyable` = items whose total quantity the market cannot supply ("short").
+ * `left` = units of short items still to hand out in this pass (see partialTake).
  */
 interface PriceCtx {
   demand: Map<number, number>;
   unbuyable: Set<number>;
+  left?: Map<number, number>;
 }
 
 const EMPTY_CTX: PriceCtx = { demand: new Map(), unbuyable: new Set() };
+
+/**
+ * A short item that has a recipe: buy what the market has, craft the rest. The units on
+ * the market (capped by the item's total demand) are handed out to the tree positions in
+ * walk order; every position pays the same average price of that one walk, so Σ bought
+ * costs = walking the book once for the total bought.
+ */
+function partialTake(
+  itemId: number,
+  nodeQty: number,
+  available: number,
+  params: TreeParams,
+  ctx: PriceCtx,
+): { take: number; price: number } {
+  if (!(available > 0) || !Number.isFinite(available) || !ctx.left) return { take: 0, price: 0 };
+  const total = Math.min(available, ctx.demand.get(itemId) ?? nodeQty);
+  const left = ctx.left.get(itemId) ?? total;
+  const take = Math.max(0, Math.min(left, nodeQty));
+  ctx.left.set(itemId, left - take);
+  return { take, price: quote(params.books, params.priceOverrides, itemId, total).unit };
+}
 
 function priceFor(
   itemId: number,
@@ -92,10 +121,27 @@ function buildNode(
   const price = priceFor(itemId, quantity, params, ctx);
   const buildable = recipe != null && !visited.has(itemId);
   const canBuild = buildable && (mode === "build" || !price.known);
+  // Chosen "buy" but the market is short: buy what it has, craft the remainder.
+  const partial =
+    canBuild && mode !== "build"
+      ? partialTake(itemId, quantity, price.available, params, ctx)
+      : { take: 0, price: 0 };
+
+  if (partial.take > 0 && partial.take >= quantity) {
+    // The share handed to this position covers it in full: a plain buy node.
+    const buyCost = quantity * partial.price;
+    return {
+      key: keyPath, itemId, name, type, iconUrl: icon, mode: "buy", craftable, recipeKind: null,
+      passRate: 1, quantity, runs: 0, attempts: 0, unitPrice: partial.price, priceKnown: true,
+      available: price.available, forcedBuild: false, partialBuyQty: 0, buyCost, jobCost: 0,
+      jobTime: 0, isBlueprint, nodeTotal: buyCost, children: [],
+    };
+  }
 
   if (canBuild) {
     const r = recipe as Recipe;
-    const runs = Math.ceil(quantity / r.outputNumber);
+    const craftQty = quantity - partial.take;
+    const runs = Math.ceil(craftQty / r.outputNumber);
     const attempts = r.kind === "reverse" ? runs / r.passRate : runs;
     const nextVisited = new Set(visited).add(itemId);
     const children = r.materials.map((m, idx) => {
@@ -142,6 +188,7 @@ function buildNode(
     const jobCost = r.manufactureCost * attempts * costFactor;
     const jobTime = effectiveTime(r, levels, data.skillByName) * attempts;
     const childrenTotal = children.reduce((sum, c) => sum + c.nodeTotal, 0);
+    const partialCost = partial.take * partial.price;
     return {
       key: keyPath,
       itemId,
@@ -155,15 +202,16 @@ function buildNode(
       quantity,
       runs,
       attempts,
-      unitPrice: 0,
+      unitPrice: partial.price,
       priceKnown: price.known,
       available: price.available,
       forcedBuild: mode !== "build",
-      buyCost: 0,
+      partialBuyQty: partial.take,
+      buyCost: partialCost,
       jobCost,
       jobTime,
       isBlueprint,
-      nodeTotal: childrenTotal + jobCost,
+      nodeTotal: partialCost + childrenTotal + jobCost,
       children,
     };
   }
@@ -187,6 +235,7 @@ function buildNode(
     priceKnown: price.known,
     available: price.available,
     forcedBuild: false,
+    partialBuyQty: 0,
     buyCost,
     jobCost: 0,
     jobTime: 0,
@@ -209,7 +258,7 @@ export function buildTree(params: TreeParams, ctx: PriceCtx = EMPTY_CTX): BuildN
     `${params.rootItemId}`,
     params,
     new Set(),
-    ctx,
+    { ...ctx, left: new Map() }, // fresh hand-out of short items' market units
   );
 }
 
@@ -287,6 +336,31 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
   let totalBlueprintCost = 0;
   let totalTime = 0;
 
+  // Units bought off the market: blueprints into their own bucket, the rest into the list.
+  const addBought = (node: BuildNode, quantity: number, cost: number, priceKnown: boolean): void => {
+    if (node.isBlueprint) {
+      totalBlueprintCost += cost;
+      return;
+    }
+    totalBuyCost += cost;
+    const acc = buyMap.get(node.itemId);
+    if (acc) {
+      acc.quantity += quantity;
+      acc.total += cost;
+    } else {
+      buyMap.set(node.itemId, {
+        itemId: node.itemId,
+        name: node.name,
+        type: node.type,
+        iconUrl: node.iconUrl,
+        quantity,
+        unitPrice: node.unitPrice,
+        priceKnown,
+        total: cost,
+      });
+    }
+  };
+
   const walk = (node: BuildNode): void => {
     if (node.mode === "buy") {
       if (!node.priceKnown) {
@@ -300,29 +374,10 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
             available: node.available,
           });
       }
-      // Bought blueprints go into a separate bucket; not added to the material list.
-      if (node.isBlueprint) {
-        totalBlueprintCost += node.buyCost;
-        return;
-      }
-      totalBuyCost += node.buyCost;
-      const acc = buyMap.get(node.itemId);
-      if (acc) {
-        acc.quantity += node.quantity;
-        acc.total += node.buyCost;
-      } else {
-        buyMap.set(node.itemId, {
-          itemId: node.itemId,
-          name: node.name,
-          type: node.type,
-          iconUrl: node.iconUrl,
-          quantity: node.quantity,
-          unitPrice: node.unitPrice,
-          priceKnown: node.priceKnown,
-          total: node.buyCost,
-        });
-      }
+      addBought(node, node.quantity, node.buyCost, node.priceKnown);
     } else {
+      // Partly bought before crafting the rest: the bought part is a purchase like any other.
+      if (node.partialBuyQty > 0) addBought(node, node.partialBuyQty, node.buyCost, true);
       totalJobCost += node.jobCost;
       totalTime += node.jobTime;
       const recipe = params.data.recipeByItemId.get(node.itemId);
@@ -451,9 +506,15 @@ const MAX_PASSES = 8;
 /** Sums the quantity of every bought node per item (blueprints included). */
 function buyDemand(root: BuildNode): Map<number, number> {
   const demand = new Map<number, number>();
+  const add = (n: BuildNode) => demand.set(n.itemId, (demand.get(n.itemId) ?? 0) + n.quantity);
   const walk = (n: BuildNode): void => {
-    if (n.mode === "buy") demand.set(n.itemId, (demand.get(n.itemId) ?? 0) + n.quantity);
-    else n.children.forEach(walk);
+    if (n.mode === "buy") add(n);
+    else {
+      // "Buy" chosen but the market is short (crafted in full or in part): still the quantity
+      // we want to buy — it caps what partialTake hands out.
+      if (n.forcedBuild) add(n);
+      n.children.forEach(walk);
+    }
   };
   walk(root);
   return demand;

@@ -496,3 +496,101 @@ describe("computeCalculation: market depth", () => {
     expect(summary.feasible).toBe(true);
   });
 });
+
+describe("market short: buy what it has, craft the rest", () => {
+  // Root(1) ← 1× A(2); A ← 2× M(4); blueprints 91 (root) and 92 (A).
+  // 91 can be reverse-engineered from 1× datacore D(5); 92 has no recipe.
+  const mk = (itemId: number, bp: number, materials: Recipe["materials"], extra: Partial<Recipe> = {}): Recipe => ({
+    itemId, blueprintId: bp, name: `I${itemId}`, categoryName: "C", groupName: "G", groupId: 0,
+    materialBase: 100, materialFloor: 75, kind: "manufacture", outputNumber: 1, manufactureCost: 0,
+    manufactureTime: 0, passRate: 1, skills: [], materials, ...extra,
+  });
+  const recipes = new Map<number, Recipe>([
+    [1, mk(1, 91, [{ id: 2, name: "A", type: "P", quantity: 1 }])],
+    [2, mk(2, 92, [{ id: 4, name: "M", type: "Mineral", quantity: 2 }])],
+    [91, mk(91, 0, [{ id: 5, name: "D", type: "Datacore", quantity: 1 }], { kind: "reverse", manufactureCost: 10 })],
+  ]);
+  const data = { craftables: [], recipeByItemId: recipes, iconByItemId: new Map(), skillByName: new Map() };
+  const run = (books: Map<number, Book>, desiredQty: number, auto = false, build: number[] = []) =>
+    computeCalculation({
+      data, rootItemId: 1, desiredQty, levels: new Map(), materialEfficiency: null,
+      books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      auto, manualBuildSet: new Set(build),
+    });
+  const base = () => unlimitedBooks([[91, 1], [92, 1], [4, 3], [5, 7]]);
+
+  it("buys the units on the market and crafts only the remainder", () => {
+    const books = base();
+    books.set(2, { orders: [order(5, 1)], hasMore: false }); // 1 A on the market, 3 needed
+    const { tree, summary } = run(books, 3);
+    const a = tree.children.find((c) => c.itemId === 2)!;
+    expect(a.mode).toBe("build");
+    expect(a.forcedBuild).toBe(true);
+    expect(a.partialBuyQty).toBe(1);
+    expect(a.runs).toBe(2);
+    expect(a.buyCost).toBe(5);
+    // 1 × 5 bought + 2 runs × (2 M × 3 + blueprint 1)
+    expect(a.nodeTotal).toBe(5 + 2 * (6 + 1));
+    expect(summary.feasible).toBe(true);
+    expect(summary.shoppingList.find((m) => m.itemId === 2)).toMatchObject({ quantity: 1, total: 5 });
+    expect(summary.jobs.find((j) => j.itemId === 2)!.runs).toBe(2);
+    expect(summary.grandTotal).toBe(tree.nodeTotal);
+  });
+
+  it("auto mode buys the short item's units when they are cheaper than crafting", () => {
+    const books = base();
+    books.set(2, { orders: [order(5, 1)], hasMore: false }); // 5 < 7 to craft
+    const { tree, buildSet } = run(books, 3, true);
+    expect(buildSet.has(2)).toBe(false);
+    expect(tree.children.find((c) => c.itemId === 2)!.partialBuyQty).toBe(1);
+  });
+
+  it("a short blueprint: buy the ones on sale, reverse-engineer the rest", () => {
+    const books = base();
+    books.set(91, { orders: [order(100, 2)], hasMore: false }); // 2 blueprints, 3 needed
+    books.set(2, { orders: [order(1, Infinity)], hasMore: false });
+    const { tree, summary } = run(books, 3);
+    const bp = tree.children.find((c) => c.isBlueprint)!;
+    expect(bp.mode).toBe("build");
+    expect(bp.recipeKind).toBe("reverse");
+    expect(bp.partialBuyQty).toBe(2);
+    expect(bp.runs).toBe(1);
+    expect(summary.totalBlueprintCost).toBe(200); // bought part only
+    expect(summary.totalJobCost).toBe(10); // one reverse job
+    expect(summary.shoppingList.some((m) => m.itemId === 91)).toBe(false);
+    expect(summary.feasible).toBe(true);
+  });
+
+  it("an item without a recipe stays infeasible when short", () => {
+    const books = base();
+    books.set(92, { orders: [order(1, 1)], hasMore: false }); // A's blueprint: no recipe, 1 of 3
+    const { tree, summary } = run(books, 3, false, [2]);
+    const bp92 = tree.children[0].children.find((c) => c.isBlueprint)!;
+    expect(bp92.mode).toBe("buy");
+    expect(bp92.priceKnown).toBe(false);
+    expect(summary.feasible).toBe(false);
+    expect(summary.unpricedItems).toMatchObject([{ itemId: 92, quantity: 3, available: 1 }]);
+  });
+
+  it("several positions share the market units; Σ bought = one walk", () => {
+    // Root(1) ← A(2) + B(3); each needs 2× X(6) (craftable from 1× M), 3 X on the market.
+    const r = new Map<number, Recipe>([
+      [1, mk(1, 0, [{ id: 2, name: "A", type: "P", quantity: 1 }, { id: 3, name: "B", type: "P", quantity: 1 }])],
+      [2, mk(2, 0, [{ id: 6, name: "X", type: "P", quantity: 2 }])],
+      [3, mk(3, 0, [{ id: 6, name: "X", type: "P", quantity: 2 }])],
+      [6, mk(6, 0, [{ id: 4, name: "M", type: "Mineral", quantity: 1 }])],
+    ]);
+    const books = unlimitedBooks([[4, 50]]);
+    books.set(6, { orders: [order(10, 2), order(20, 1)], hasMore: false });
+    const { tree, summary } = computeCalculation({
+      data: { ...data, recipeByItemId: r }, rootItemId: 1, desiredQty: 1, levels: new Map(),
+      materialEfficiency: null, books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      auto: false, manualBuildSet: new Set([2, 3]),
+    });
+    const xs = tree.children.map((c) => c.children.find((x) => x.itemId === 6)!);
+    const bought = xs.reduce((s, x) => s + (x.mode === "buy" ? x.quantity : x.partialBuyQty), 0);
+    expect(bought).toBe(3);
+    expect(summary.shoppingList.find((m) => m.itemId === 6)).toMatchObject({ quantity: 3, total: 40 });
+    expect(summary.grandTotal).toBe(40 + 50); // 3 X bought (10+10+20), 1 X crafted from 1 M
+  });
+});

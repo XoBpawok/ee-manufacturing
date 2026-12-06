@@ -41,6 +41,15 @@ export function computeOptimalBuildSet(params: OptimizeParams): Set<number> {
     return q.known ? q.unit : Infinity;
   };
 
+  // A short item's market units (all of them, capped by demand) and their average price;
+  // null = nothing on the market.
+  const shortBuy = (itemId: number): { qty: number; unit: number } | null => {
+    const { available } = quote(books, priceOverrides, itemId, 0);
+    if (!(available > 0) || !Number.isFinite(available)) return null;
+    const qty = Math.min(available, demand.get(itemId) ?? 1);
+    return { qty, unit: quote(books, priceOverrides, itemId, qty).unit };
+  };
+
   const unit = (itemId: number): UnitCost => {
     const cached = memo.get(itemId);
     if (cached) return cached;
@@ -83,6 +92,20 @@ export function computeOptimalBuildSet(params: OptimizeParams): Set<number> {
       // (expected attempts per success) and by output_number.
       craft =
         (recipe.manufactureCost + blueprintCost + materials) / (recipe.outputNumber * recipe.passRate);
+    }
+
+    // The market is short but has some: "buy" then means buying what it has and crafting
+    // the rest (as the tree does), so it wins when those units are cheaper than crafting;
+    // its unit cost is the blend of the two.
+    if (!Number.isFinite(buy) && Number.isFinite(craft)) {
+      const part = shortBuy(itemId);
+      if (part && part.unit < craft) {
+        const want = Math.max(demand.get(itemId) ?? 1, part.qty);
+        const blended = (part.qty * part.unit + (want - part.qty) * craft) / want;
+        const result: UnitCost = { cost: blended, build: false };
+        memo.set(itemId, result);
+        return result;
+      }
     }
 
     const build = craft < buy;

@@ -102,6 +102,8 @@ const uk = {
     toggleSwitch: "Перемкнути крафт / купити",
     craft: "крафт",
     buy: "купити",
+    partialTag: "частково: купити {{buy}}, крафтити {{craft}}",
+    partialHint: "На ринку лише {{count}} шт.: їх купуємо, решту крафтимо.",
   },
   summary: {
     needHave: "{{name}} (треба {{need}}, на ринку {{have}})",

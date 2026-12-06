@@ -114,3 +114,46 @@ describe("findProfitLimit", () => {
     expect(findProfitLimit(params(tiered(), 0))).toBeNull();
   });
 });
+
+describe("findProfitLimit past market exhaustion", () => {
+  // Item(1) ← 1× Comp(2) per run, no job cost; Comp: 2 on the market @10, else crafted from
+  // 1× Mineral(3) @30. Runs 1–2 cost 10 each, later runs 30 (the crafted remainder).
+  const d = (): GameData => {
+    const mk = (itemId: number, materials: Recipe["materials"]): Recipe => ({
+      itemId, blueprintId: 0, name: `I${itemId}`, categoryName: "Cat", groupName: "G", groupId: 0,
+      materialBase: 100, materialFloor: 75, kind: "manufacture", outputNumber: 1,
+      manufactureCost: 0, manufactureTime: 10, passRate: 1, skills: [], materials,
+    });
+    return {
+      craftables: [],
+      recipeByItemId: new Map([
+        [1, mk(1, [{ id: 2, name: "Comp", type: "P", quantity: 1 }])],
+        [2, mk(2, [{ id: 3, name: "Mineral", type: "Mineral", quantity: 1 }])],
+      ]),
+      iconByItemId: new Map(),
+      skillByName: new Map(),
+    };
+  };
+  const books = (): Books =>
+    new Map([
+      [2, { orders: [order(10, 2)], hasMore: false }],
+      [3, { orders: [order(30, Infinity)], hasMore: false }],
+    ]);
+
+  it("keeps going with the crafted remainder when it still pays", () => {
+    const r = findProfitLimit({ ...params(books(), 35, d()), maxRuns: 10 })!;
+    expect(r.status).toBe("capped");
+    expect(r.runs).toBe(10);
+    expect(r.cost).toBe(2 * 10 + 8 * 30);
+    const comp = r.ingredients.find((i) => i.itemId === 2)!;
+    expect(comp.quantity).toBe(2); // the bought part only
+    expect(comp.maxPrice).toBe(10);
+  });
+
+  it("stops where crafting the remainder no longer pays", () => {
+    const r = findProfitLimit(params(books(), 25, d()))!;
+    expect(r.status).toBe("ok");
+    expect(r.runs).toBe(2);
+    expect(r.nextUnitCost).toBe(30); // crafted, not "the market runs out"
+  });
+});
