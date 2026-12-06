@@ -25,6 +25,16 @@ const ja: Resource = {
     saleProfit: "販売利益",
     saleProfitAfterFees: "販売利益（−{{pct}}%）",
     saleProfitHint: "指定数量を製造し、マーケット最安の注文価格で販売した場合の利益（ヘッダーで有効なら手数料控除後）。",
+    undercut: "値下げ販売",
+    undercutHint: "実際に売るには、最安の注文より安く出品します。この値下げ分が販売価格から引かれます（手数料オン時に適用）。",
+  },
+  production: {
+    lines: "生産ライン数",
+    linesHint: "持っている生産ラインの数。ジョブは均等に分けられるため、実時間 ≈ 合計時間 / ライン数（概算）。",
+    onLines: "{{n}}ライン ≈ {{time}}",
+    sellDays: "— {{qty}}個は約{{days}}日で売れます",
+    lessThanDay: "<1",
+    runLine: "{{qty}}個の生産: {{lines}}ライン ≈ {{time}}、利益 ≈ {{perDay}}/日",
   },
   lang: {
     label: "言語",

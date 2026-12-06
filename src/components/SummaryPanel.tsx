@@ -34,6 +34,8 @@ interface Props {
   editable: boolean;
   /** Units asked for (profit from selling them). */
   desiredQty?: number;
+  /** Parallel production lines (wall-clock time = total time / lines). */
+  productionLines?: number;
   /** Shown between the stat cards and the shopping list. */
   afterStats?: React.ReactNode;
 }
@@ -49,6 +51,7 @@ export function SummaryPanel({
   pricesLoading = false,
   editable,
   desiredQty = 1,
+  productionLines = 1,
   afterStats,
 }: Props) {
   const { t } = useTranslation();
@@ -361,6 +364,16 @@ export function SummaryPanel({
         <Col xs={12} md={6}>
           <Card>
             <Statistic title={t("summary.totalTime")} value={formatDuration(summary.totalTime)} />
+            {productionLines > 1 && summary.totalTime > 0 && (
+              <Tooltip title={t("production.linesHint")}>
+                <Text type="secondary" style={{ fontSize: 11 }}>
+                  {t("production.onLines", {
+                    n: productionLines,
+                    time: formatDuration(summary.totalTime / productionLines),
+                  })}
+                </Text>
+              </Tooltip>
+            )}
           </Card>
         </Col>
         <Col xs={12} md={6}>

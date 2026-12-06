@@ -9,9 +9,12 @@ import {
   type TreeSummary,
 } from "../domain/tree";
 import { lowestAsks, salesPerDay } from "../domain/orderbook";
+import { bestPerDay, observedPerDay, type SalesData } from "../domain/sales";
+import { loadSales } from "../api/sales";
 import { findProfitLimit, type ProfitLimit } from "../domain/limit";
 import { netSale } from "../domain/fees";
 import { useSaleFees } from "./saleFees";
+import { useProductionLines } from "./productionLines";
 import { usePrices } from "./usePrices";
 import { useMarketBooks } from "./useMarketBooks";
 import { NO_OVERRIDES, useManualPrices } from "./manualPrices";
@@ -153,6 +156,8 @@ export interface Calculator {
   profitLimit: ProfitLimit | null;
   /** Estimated units/day the market buys of the finished item (lower bound; null = unknown). */
   finishedSalesPerDay: number | null;
+  productionLines: number;
+  setProductionLines: (n: number) => void;
 }
 
 export function useCalculator(): Calculator {
@@ -299,10 +304,17 @@ export function useCalculator(): Calculator {
   const tree = calcResult?.tree ?? null;
   const summary = calcResult?.summary ?? null;
   const marketPrices = useMemo(() => lowestAsks(market.books), [market.books]);
+  // Same demand estimate as the rating: the larger of order-based and tracked 7-day sales.
+  const [sales, setSales] = useState<SalesData | null>(null);
+  useEffect(() => {
+    void loadSales().then(setSales);
+  }, []);
   const finishedSalesPerDay = useMemo(
-    () => salesPerDay(market.books.get(rootItemId), Date.now()),
-    [market.books, rootItemId],
+    () =>
+      bestPerDay(salesPerDay(market.books.get(rootItemId), Date.now()), observedPerDay(sales, rootItemId)),
+    [market.books, rootItemId, sales],
   );
+  const [productionLines, setProductionLines] = useProductionLines();
 
   return {
     data,
@@ -338,5 +350,7 @@ export function useCalculator(): Calculator {
     summary,
     profitLimit,
     finishedSalesPerDay,
+    productionLines,
+    setProductionLines,
   };
 }

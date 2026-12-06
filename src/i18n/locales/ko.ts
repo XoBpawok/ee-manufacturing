@@ -25,6 +25,16 @@ const ko: Resource = {
     saleProfit: "판매 이익",
     saleProfitAfterFees: "판매 이익 (−{{pct}}%)",
     saleProfitHint: "요청한 수량을 제작해 시장 최저가 주문 가격으로 판매할 때의 이익(헤더에서 켜져 있으면 수수료 차감 후).",
+    undercut: "할인 판매",
+    undercutHint: "실제로 팔려면 최저가 주문보다 낮게 올려야 합니다. 이 할인이 판매가에서 빠집니다(수수료를 켰을 때 적용).",
+  },
+  production: {
+    lines: "생산 라인 수",
+    linesHint: "가진 생산 라인 수입니다. 작업이 균등하게 나뉘므로 실제 시간 ≈ 총 시간 / 라인 수(대략).",
+    onLines: "{{n}}개 라인 ≈ {{time}}",
+    sellDays: "— {{qty}}개는 약 {{days}}일이면 팔립니다",
+    lessThanDay: "<1",
+    runLine: "{{qty}}개 생산: {{lines}}개 라인 ≈ {{time}}, 이익 ≈ {{perDay}}/일",
   },
   lang: {
     label: "언어",

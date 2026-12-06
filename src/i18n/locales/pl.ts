@@ -25,6 +25,16 @@ const pl: Resource = {
     saleProfit: "Zysk ze sprzedaży",
     saleProfitAfterFees: "Zysk ze sprzedaży (−{{pct}}%)",
     saleProfitHint: "Ile zarobisz, produkując żądaną ilość i sprzedając ją po najtańszym zleceniu na rynku (po opłatach, jeśli są włączone w nagłówku).",
+    undercut: "Sprzedawaj taniej o",
+    undercutHint: "Żeby naprawdę sprzedać, wystawiasz poniżej najtańszego zlecenia. Ta obniżka jest odejmowana od ceny sprzedaży (działa, gdy opłaty są włączone).",
+  },
+  production: {
+    lines: "Linie produkcyjne",
+    linesHint: "Ile masz linii produkcyjnych. Zadania są dzielone po równo, więc realny czas ≈ czas całkowity / linie (w przybliżeniu).",
+    onLines: "na {{n}} liniach ≈ {{time}}",
+    sellDays: "— {{qty}} szt. sprzedasz w ≈ {{days}} dn.",
+    lessThanDay: "<1",
+    runLine: "Produkcja {{qty}} szt.: ≈ {{time}} na {{lines}} liniach, zysk ≈ {{perDay}}/dzień",
   },
   lang: {
     label: "Język",

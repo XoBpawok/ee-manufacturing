@@ -25,6 +25,16 @@ const it: Resource = {
     saleProfit: "Profitto dalla vendita",
     saleProfitAfterFees: "Profitto dalla vendita (−{{pct}}%)",
     saleProfitHint: "Quanto guadagni producendo la quantità richiesta e vendendola all'ordine più economico del mercato (al netto delle commissioni, se attivate nell'intestazione).",
+    undercut: "Vendi più economico del",
+    undercutHint: "Per vendere davvero, metti in vendita sotto l'ordine più economico. Questo sconto viene tolto dal prezzo di vendita (vale quando le commissioni sono attive).",
+  },
+  production: {
+    lines: "Linee di produzione",
+    linesHint: "Quante linee di produzione hai. I lavori sono divisi in parti uguali, quindi tempo reale ≈ tempo totale / linee (approssimativo).",
+    onLines: "su {{n}} linee ≈ {{time}}",
+    sellDays: "— venderai {{qty}} pz. in ≈ {{days}} g.",
+    lessThanDay: "<1",
+    runLine: "Produrre {{qty}} pz.: ≈ {{time}} su {{lines}} linee, profitto ≈ {{perDay}}/giorno",
   },
   lang: {
     label: "Lingua",

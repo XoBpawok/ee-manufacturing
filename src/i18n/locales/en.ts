@@ -25,6 +25,16 @@ const en: Resource = {
     saleProfit: "Profit from selling",
     saleProfitAfterFees: "Profit from selling (−{{pct}}%)",
     saleProfitHint: "What you earn by crafting the requested quantity and selling it at the cheapest market order (after fees, if enabled in the header).",
+    undercut: "Sell cheaper by",
+    undercutHint: "To actually sell, you list below the cheapest order. This discount is taken off the sale price (applies when fees are on).",
+  },
+  production: {
+    lines: "Production lines",
+    linesHint: "How many production lines you have. Jobs are split evenly between them, so real time ≈ total time / lines (approximate).",
+    onLines: "on {{n}} lines ≈ {{time}}",
+    sellDays: "— you will sell {{qty}} pcs in ≈ {{days}} d.",
+    lessThanDay: "<1",
+    runLine: "Producing {{qty}} pcs: ≈ {{time}} on {{lines}} lines, profit ≈ {{perDay}}/day",
   },
   lang: {
     label: "Language",

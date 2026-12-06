@@ -1,4 +1,4 @@
-import { InputNumber, Popover, Radio, Space, Switch, Typography } from "antd";
+import { InputNumber, Popover, Radio, Space, Switch, Tooltip, Typography } from "antd";
 import { SettingOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useSaleFees } from "../store/saleFees";
@@ -61,6 +61,21 @@ export function SaleFeesControl() {
           <PctInput value={fees.contractPct} onChange={(v) => setFees({ contractPct: v })} />
         </Space>
       )}
+      <Space style={{ justifyContent: "space-between", width: "100%" }}>
+        <Tooltip title={t("fees.undercutHint")}>
+          <Text>{t("fees.undercut")}</Text>
+        </Tooltip>
+        <InputNumber
+          size="small"
+          min={0}
+          max={50}
+          step={0.5}
+          value={fees.undercutPct}
+          suffix="%"
+          style={{ width: 110 }}
+          onChange={(v) => v != null && setFees({ undercutPct: Number(v) })}
+        />
+      </Space>
       <Text type="secondary" style={{ fontSize: 12 }}>
         {t("fees.total", { pct })}
         {!fees.enabled && ` · ${t("fees.off")}`}

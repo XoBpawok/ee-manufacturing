@@ -3,7 +3,7 @@ import { CopyOutlined, QuestionCircleOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import type { ColumnsType } from "antd/es/table";
 import type { IngredientLimit, ProfitLimit } from "../domain/limit";
-import { formatISK, formatISKExact, formatQuantity, formatSalesPerDay } from "../domain/format";
+import { formatDuration, formatISK, formatISKExact, formatQuantity, formatSalesPerDay } from "../domain/format";
 import { ItemIcon } from "./ItemIcon";
 import { MarketPopover } from "./MarketPopover";
 import { ProfitCurve } from "./ProfitCurve";
@@ -18,13 +18,26 @@ interface Props {
   onApply: (qty: number) => void;
   /** Finished item's estimated sales per day (null = unknown). */
   salesPerDay: number | null;
+  /** Parallel production lines. */
+  productionLines?: number;
   /** Deeper order pages are loading: the answer may still grow. */
   loadingMore: boolean;
 }
 
+/** Days to sell: "<1" under a day, one decimal below 10, whole above. */
+const formatDays = (d: number, less: string) => (d < 1 ? less : d < 10 ? d.toFixed(1) : String(Math.round(d)));
+
 const price = (v: number) => formatISKExact(Math.round(v * 100) / 100);
 
-export function ProfitLimitCard({ limit, desiredQty, profitAtDesired, onApply, salesPerDay, loadingMore }: Props) {
+export function ProfitLimitCard({
+  limit,
+  desiredQty,
+  profitAtDesired,
+  onApply,
+  salesPerDay,
+  productionLines = 1,
+  loadingMore,
+}: Props) {
   const { t } = useTranslation();
   const sell = formatISK(limit.netSellPrice);
 
@@ -174,6 +187,26 @@ export function ProfitLimitCard({ limit, desiredQty, profitAtDesired, onApply, s
           <Tooltip title={t("limit.demandHint")}>
             <Text type={salesPerDay < limit.qty ? "warning" : "secondary"}>
               {t("limit.demand", { n: formatSalesPerDay(salesPerDay) })}
+            </Text>
+          </Tooltip>
+        )}
+        {limit.qty > 0 && salesPerDay != null && salesPerDay > 0 && (
+          <Text type="secondary">
+            {t("production.sellDays", {
+              qty: formatQuantity(limit.qty),
+              days: formatDays(limit.qty / salesPerDay, t("production.lessThanDay")),
+            })}
+          </Text>
+        )}
+        {limit.qty > 0 && limit.time > 0 && (
+          <Tooltip title={t("production.linesHint")}>
+            <Text type="secondary">
+              {t("production.runLine", {
+                qty: formatQuantity(limit.qty),
+                time: formatDuration(limit.time / productionLines),
+                lines: productionLines,
+                perDay: formatISK((limit.profit * 86_400) / (limit.time / productionLines)),
+              })}
             </Text>
           </Tooltip>
         )}
