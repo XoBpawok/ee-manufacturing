@@ -34,6 +34,13 @@ export type ProfitLimitStatus =
   /** Even the first run loses money (or cannot be completed). */
   | "none";
 
+export interface CurvePoint {
+  runs: number;
+  qty: number;
+  /** Net sale of qty units minus the craft cost of that many runs. */
+  profit: number;
+}
+
 export interface ProfitLimit {
   status: ProfitLimitStatus;
   /** Profitable runs (0 when status is "none"). */
@@ -53,6 +60,8 @@ export interface ProfitLimit {
   /** Net sale price per unit (after fees). */
   netSellPrice: number;
   ingredients: IngredientLimit[];
+  /** Profit at the probed run counts (uneven: doubling + bisection), sorted by runs. */
+  curve: CurvePoint[];
   /** Items whose deeper order pages would change the answer: load them and recompute. */
   needsMore: Set<number>;
 }
@@ -105,6 +114,12 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
     return c != null && c <= runIncome * (1 + 1e-9);
   };
 
+  const curve = (): CurvePoint[] =>
+    [...probes.entries()]
+      .filter(([, p]) => p.feasible)
+      .sort((a, b) => a[0] - b[0])
+      .map(([k, p]) => ({ runs: k, qty: k * out, profit: runIncome * k - p.cost }));
+
   const needsMore = new Set<number>();
   const losing = (k: number) => probe(k).needsMore.forEach((id) => needsMore.add(id));
 
@@ -122,6 +137,7 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
       nextUnitCost: c != null ? c / out : null,
       netSellPrice,
       ingredients: [],
+      curve: curve().filter((c) => c.runs === 1),
       needsMore,
     };
   }
@@ -158,6 +174,7 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
     nextUnitCost: next != null ? next / out : null,
     netSellPrice,
     ingredients: ingredientLimits(best.tree, calc.books, calc.priceOverrides),
+    curve: curve(),
     needsMore,
   };
 }

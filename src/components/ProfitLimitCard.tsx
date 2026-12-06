@@ -1,17 +1,20 @@
-import { Alert, Button, Card, Space, Spin, Table, Tag, Tooltip, Typography } from "antd";
-import { QuestionCircleOutlined } from "@ant-design/icons";
+import { Alert, Button, Card, Space, message, Spin, Table, Tag, Tooltip, Typography } from "antd";
+import { CopyOutlined, QuestionCircleOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import type { ColumnsType } from "antd/es/table";
 import type { IngredientLimit, ProfitLimit } from "../domain/limit";
 import { formatISK, formatISKExact, formatQuantity, formatSalesPerDay } from "../domain/format";
 import { ItemIcon } from "./ItemIcon";
 import { MarketPopover } from "./MarketPopover";
+import { ProfitCurve } from "./ProfitCurve";
 
 const { Text, Paragraph } = Typography;
 
 interface Props {
   limit: ProfitLimit;
   desiredQty: number;
+  /** Sale profit at desiredQty (after fees); null = unknown. */
+  profitAtDesired: number | null;
   onApply: (qty: number) => void;
   /** Finished item's estimated sales per day (null = unknown). */
   salesPerDay: number | null;
@@ -21,9 +24,23 @@ interface Props {
 
 const price = (v: number) => formatISKExact(Math.round(v * 100) / 100);
 
-export function ProfitLimitCard({ limit, desiredQty, onApply, salesPerDay, loadingMore }: Props) {
+export function ProfitLimitCard({ limit, desiredQty, profitAtDesired, onApply, salesPerDay, loadingMore }: Props) {
   const { t } = useTranslation();
   const sell = formatISK(limit.netSellPrice);
+
+  const copyList = async () => {
+    const text = limit.ingredients
+      .map((r) => `${r.name} — ${t("limit.copyLine", { qty: formatQuantity(r.quantity), price: price(r.maxPrice) })}`)
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      message.success(t("limit.copied"));
+    } catch {
+      message.error(t("limit.copyFailed"));
+    }
+  };
+  const overBy = limit.status === "ok" ? desiredQty - limit.qty : 0;
+  const overLoss = profitAtDesired != null ? limit.profit - profitAtDesired : null;
 
   const columns: ColumnsType<IngredientLimit> = [
     {
@@ -133,6 +150,26 @@ export function ProfitLimitCard({ limit, desiredQty, onApply, salesPerDay, loadi
         )}
         <div>{headline}</div>
         {explain && <Paragraph type="secondary" style={{ marginBottom: 0 }}>{explain}</Paragraph>}
+        {limit.curve.length >= 3 && (
+          <ProfitCurve
+            curve={limit.curve}
+            limitQty={limit.qty}
+            xLabel={t("limit.curveX")}
+            yLabel={t("limit.curveY")}
+          />
+        )}
+        {overBy > 0 && overLoss != null && overLoss > 0 && (
+          <Alert
+            type="warning"
+            showIcon
+            message={t("limit.overLimit", {
+              qty: formatQuantity(desiredQty),
+              limit: formatQuantity(limit.qty),
+              extra: formatQuantity(overBy),
+              loss: formatISK(overLoss),
+            })}
+          />
+        )}
         {limit.qty > 0 && salesPerDay != null && (
           <Tooltip title={t("limit.demandHint")}>
             <Text type={salesPerDay < limit.qty ? "warning" : "secondary"}>
@@ -142,7 +179,12 @@ export function ProfitLimitCard({ limit, desiredQty, onApply, salesPerDay, loadi
         )}
         {limit.ingredients.length > 0 && (
           <>
-            <Text type="secondary" style={{ marginTop: 8 }}>{t("limit.tableIntro")}</Text>
+            <Space style={{ marginTop: 8, justifyContent: "space-between", width: "100%" }} wrap>
+              <Text type="secondary">{t("limit.tableIntro")}</Text>
+              <Button size="small" icon={<CopyOutlined />} onClick={copyList}>
+                {t("limit.copyList")}
+              </Button>
+            </Space>
             <Table<IngredientLimit>
               columns={columns}
               dataSource={limit.ingredients}

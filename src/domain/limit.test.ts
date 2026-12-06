@@ -40,6 +40,23 @@ const tiered = (): Books =>
   new Map([[3, { orders: [order(10, 20), order(20, 20), order(50, 20)], hasMore: false }]]);
 
 describe("findProfitLimit", () => {
+  it("returns the probed profit curve, sorted, including k=1 and the limit", () => {
+    const r = findProfitLimit(params(tiered(), 350))!;
+    const runs = r.curve.map((c) => c.runs);
+    expect(runs).toEqual([...runs].sort((a, b) => a - b));
+    expect(runs[0]).toBe(1);
+    const at = r.curve.find((c) => c.runs === r.runs)!;
+    expect(at.qty).toBe(r.qty);
+    expect(at.profit).toBe(r.profit);
+    expect(r.curve[0].profit).toBe(350 - 200);
+  });
+
+  it("curve is just the first point when nothing pays", () => {
+    const r = findProfitLimit(params(tiered(), 50))!;
+    expect(r.status).toBe("none");
+    expect(r.curve.length).toBeLessThanOrEqual(1);
+  });
+
   it("stops at the last run whose cost is covered by the sale", () => {
     const r = findProfitLimit(params(tiered(), 350))!;
     expect(r.status).toBe("ok");

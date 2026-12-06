@@ -20,12 +20,30 @@ import { SummaryPanel } from "../components/SummaryPanel";
 import { ProfitLimitCard } from "../components/ProfitLimitCard";
 import { useCalculator } from "../store/useCalculator";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import { saleProfit } from "../domain/fees";
+import { effectiveSkillLevel } from "../domain/skills";
+import { useSaleFees } from "../store/saleFees";
 
 const { Text } = Typography;
 
 export function CalculatorPage() {
   const calc = useCalculator();
   const { t } = useTranslation();
+  const { feeFraction } = useSaleFees();
+  const [skillsWarnDismissed, setSkillsWarnDismissed] = useState(false);
+  const skillsUnset =
+    !!calc.summary &&
+    calc.materialEfficiency == null &&
+    calc.summary.relevantSkills.some((n) => effectiveSkillLevel(n, calc.skillLevels) === 0);
+  const profitAtDesired = calc.summary
+    ? saleProfit(
+        calc.summary.sellPrice,
+        calc.summary.feasible ? calc.summary.unitCraftCost : null,
+        calc.desiredQty,
+        feeFraction,
+      )
+    : null;
 
   return (
     <>
@@ -98,6 +116,20 @@ export function CalculatorPage() {
               message={t("calc.ordersMore", { count: calc.ordersLoadingMore })}
             />
           )}
+          {skillsUnset && !skillsWarnDismissed && (
+            <Alert
+              type="warning"
+              showIcon
+              closable
+              onClose={() => setSkillsWarnDismissed(true)}
+              message={t("limit.skillsUnset")}
+              action={
+                <Button size="small" type="primary" onClick={calc.resetSkills}>
+                  {t("skills.allMax")}
+                </Button>
+              }
+            />
+          )}
           {!calc.data.recipeByItemId.has(calc.rootItemId) ? (
             <Alert type="warning" showIcon message={t("calc.noBlueprint")} />
           ) : !calc.tree || !calc.summary ? (
@@ -147,6 +179,7 @@ export function CalculatorPage() {
                         <ProfitLimitCard
                           limit={calc.profitLimit}
                           desiredQty={calc.desiredQty}
+                          profitAtDesired={profitAtDesired}
                           onApply={calc.setDesiredQty}
                           salesPerDay={calc.finishedSalesPerDay}
                           loadingMore={calc.ordersLoadingMore > 0 && calc.profitLimit.needsMore.size > 0}
