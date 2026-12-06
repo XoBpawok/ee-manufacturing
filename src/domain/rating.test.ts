@@ -377,3 +377,21 @@ describe("rankCraftProfits: raw materials short for a whole-chain run", () => {
     expect(r.runs).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe("rankCraftProfits: quantities rounded up per run, as in the game", () => {
+  it("16 × 95% = 15.2 → 16 per run", () => {
+    const widget = mk({ itemId: 1, materialBase: 95, materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 16 }] });
+    const data = gameData([widget], [[1, 1000], [2, 10]]);
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
+    expect(row.craftCost).toBe(160);
+  });
+
+  it("a craftable material is made in whole runs too", () => {
+    // Ship ← 1 × 95% = 0.95 → 1 Comp; Comp ← 16 × 95% → 16 Raw @10
+    const ship = mk({ itemId: 1, materialBase: 95, materials: [{ id: 2, name: "Comp", type: "C", quantity: 1 }] });
+    const comp = mk({ itemId: 2, materialBase: 95, materials: [{ id: 3, name: "Raw", type: "Mineral", quantity: 16 }] });
+    const data = gameData([ship, comp], [[1, 1000], [3, 10]]);
+    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find((r) => r.itemId === 1)!;
+    expect(row.craftCost).toBe(160);
+  });
+});

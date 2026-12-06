@@ -1,5 +1,5 @@
 import type { GameData } from "../api/types";
-import { materialFactor, type SkillLevels } from "./skills";
+import { effectiveQuantity, type SkillLevels } from "./skills";
 import { fillFromOrders, quote, type Books } from "./orderbook";
 
 /**
@@ -66,7 +66,7 @@ export function flattenRun(
     for (const m of recipe.materials) {
       const perRun =
         recipe.kind === "manufacture"
-          ? m.quantity * materialFactor(recipe, levels, data.skillByName, null)
+          ? effectiveQuantity(m.quantity, recipe, levels, data.skillByName, null)
           : m.quantity;
       if (data.recipeByItemId.has(m.id) && !inProgress.has(m.id)) visit(m.id, perRun * attempts);
       else addBuy(m.id, perRun * attempts);

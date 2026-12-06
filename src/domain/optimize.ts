@@ -1,5 +1,5 @@
 import type { GameData } from "../api/types";
-import { materialFactor, type SkillLevels } from "./skills";
+import { effectiveQuantity, type SkillLevels } from "./skills";
 import { quote, type Books } from "./orderbook";
 
 export interface OptimizeParams {
@@ -25,7 +25,8 @@ interface UnitCost {
  * accounting for sub-material cost, skills and the reverse pass_rate.
  * Returns the set of itemId that are cheaper to craft (for buildSet).
  *
- * The decision uses continuous (unrounded) per-unit costs.
+ * Per-run material quantities are rounded up as in the game (effectiveQuantity); a
+ * reverse step still counts its expected attempts (÷ passRate).
  */
 export function computeOptimalBuildSet(params: OptimizeParams): Set<number> {
   const { data, rootItemId, levels, materialEfficiency, books, priceOverrides } = params;
@@ -69,7 +70,7 @@ export function computeOptimalBuildSet(params: OptimizeParams): Set<number> {
         const childUnit = unit(m.id).cost;
         const perUnit =
           recipe.kind === "manufacture"
-            ? m.quantity * materialFactor(recipe, levels, data.skillByName, materialEfficiency)
+            ? effectiveQuantity(m.quantity, recipe, levels, data.skillByName, materialEfficiency)
             : m.quantity;
         materials += childUnit * perUnit;
       }

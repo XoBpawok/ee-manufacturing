@@ -1,6 +1,6 @@
 import type { GameData, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
-import { effectiveTime, materialFactor, type SkillLevels } from "./skills";
+import { effectiveQuantity, effectiveTime, type SkillLevels } from "./skills";
 import { lowestAsk, salesPerDay, type Books } from "./orderbook";
 import { buyCost, costOfRuns, flattenRun } from "./runCost";
 import { computeCalculation, type CalcParams } from "./tree";
@@ -115,7 +115,7 @@ function makeTime(data: GameData, books: Books, overrides: Map<number, number>, 
       if (!data.recipeByItemId.has(m.id) || inProgress.has(m.id)) continue; // bought
       const perRun =
         recipe.kind === "manufacture"
-          ? m.quantity * materialFactor(recipe, levels, data.skillByName, null)
+          ? effectiveQuantity(m.quantity, recipe, levels, data.skillByName, null)
           : m.quantity;
       materialsTime += time(m.id) * perRun;
     }
