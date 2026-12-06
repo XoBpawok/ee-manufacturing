@@ -520,6 +520,10 @@ function buyDemand(root: BuildNode): Map<number, number> {
   return demand;
 }
 
+function sameSet(a: Set<number>, b: Set<number>): boolean {
+  return a.size === b.size && [...a].every((x) => b.has(x));
+}
+
 function sameDemand(a: Map<number, number>, b: Map<number, number>): boolean {
   if (a.size !== b.size) return false;
   for (const [k, v] of a) if (b.get(k) !== v) return false;
@@ -529,12 +533,20 @@ function sameDemand(a: Map<number, number>, b: Map<number, number>): boolean {
 /**
  * Builds the tree pricing every bought item by walking its order book for the TOTAL
  * quantity the tree buys. Repeats until the bought quantities settle: an item the market
- * cannot supply in full becomes "unbuyable" (sticky, so the passes converge) — it is then
- * crafted if it has a recipe, otherwise the recipe is infeasible (summary.feasible false).
+ * cannot supply in full for the current demand is "short" — what the market has is bought
+ * and the rest crafted if it has a recipe, otherwise the recipe is infeasible
+ * (summary.feasible false). The optimizer keeps avoiding every item that was ever short
+ * (sticky, so the passes converge), but a short item whose final demand the market covers
+ * is bought, not reported as missing.
  */
 export function computeCalculation(params: CalcParams): CalcResult {
   const { auto, manualBuildSet, ...base } = params;
   const ctx: PriceCtx = { demand: new Map(), unbuyable: new Set() };
+  // Items the market was short of at some pass. Sticky, and only for the optimizer (it
+  // steers the plan away from them, so the passes converge). The tree itself is priced
+  // with the items short for the CURRENT demand (ctx.unbuyable): once the plan needs less
+  // of an item than the market has, it is bought again.
+  const avoid = new Set<number>();
   const peak = new Map<number, number>(); // largest quantity each item was priced for
   let buildSet = manualBuildSet;
   let tree!: BuildNode;
@@ -550,24 +562,27 @@ export function computeCalculation(params: CalcParams): CalcResult {
           books: base.books,
           priceOverrides: base.priceOverrides,
           demand: ctx.demand,
-          unbuyable: ctx.unbuyable,
+          unbuyable: avoid,
         })
       : manualBuildSet;
     treeParams = { ...base, buildSet };
     tree = buildTree(treeParams, ctx);
 
     const demand = buyDemand(tree);
+    const short = new Set<number>();
     let grew = false;
     for (const [id, qty] of demand) {
       peak.set(id, Math.max(peak.get(id) ?? 0, qty));
-      if (ctx.unbuyable.has(id)) continue;
-      if (!quote(base.books, base.priceOverrides, id, qty).known) {
-        ctx.unbuyable.add(id);
+      if (quote(base.books, base.priceOverrides, id, qty).known) continue;
+      short.add(id);
+      if (!avoid.has(id)) {
+        avoid.add(id);
         grew = true;
       }
     }
-    if (!grew && sameDemand(demand, ctx.demand)) break;
+    if (!grew && sameDemand(demand, ctx.demand) && sameSet(short, ctx.unbuyable)) break;
     ctx.demand = demand;
+    ctx.unbuyable = short;
   }
 
   const needsMore = new Set<number>();

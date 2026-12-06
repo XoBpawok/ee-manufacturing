@@ -594,3 +594,49 @@ describe("market short: buy what it has, craft the rest", () => {
     expect(summary.grandTotal).toBe(40 + 50); // 3 X bought (10+10+20), 1 X crafted from 1 M
   });
 });
+
+describe("computeCalculation: an item short only for an earlier plan", () => {
+  // Ship(1) ← 2× Comp(2) + 5× Raw(3); Comp ← 10× Raw. Raw: only 10 on the market.
+  // Crafting Comp (100 < 500) needs 25 Raw → short; the optimizer then buys Comp and
+  // the tree needs just 5 Raw, which the market has: feasible, Raw bought.
+  function data(): TestData {
+    const base = {
+      groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture" as const,
+      outputNumber: 1, manufactureTime: 10, passRate: 1, skills: [], blueprintId: 0,
+    };
+    const ship: Recipe = {
+      ...base, itemId: 1, name: "Ship", categoryName: "Ship", manufactureCost: 1000,
+      materials: [
+        { id: 2, name: "Comp", type: "Component", quantity: 2 },
+        { id: 3, name: "Raw", type: "Mineral", quantity: 5 },
+      ],
+    };
+    const comp: Recipe = {
+      ...base, itemId: 2, name: "Comp", categoryName: "Component", manufactureCost: 50,
+      materials: [{ id: 3, name: "Raw", type: "Mineral", quantity: 10 }],
+    };
+    const books = unlimitedBooks([[2, 500], [1, 99999]]);
+    books.set(3, { orders: [order(5, 10)], hasMore: false });
+    return {
+      craftables: [],
+      recipeByItemId: new Map([[1, ship], [2, comp]]),
+      books,
+      iconByItemId: new Map(),
+      skillByName: new Map(),
+    };
+  }
+
+  it("auto mode buys the item again once the plan needs less than the market has", () => {
+    const d = data();
+    const r = computeCalculation({
+      data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
+      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      auto: true, manualBuildSet: new Set(),
+    });
+    expect(r.summary.feasible).toBe(true);
+    expect(r.buildSet.has(2)).toBe(false);
+    const raw = r.summary.shoppingList.find((m) => m.itemId === 3)!;
+    expect(raw.quantity).toBe(5);
+    expect(r.summary.grandTotal).toBe(1000 + 2 * 500 + 5 * 5);
+  });
+});
