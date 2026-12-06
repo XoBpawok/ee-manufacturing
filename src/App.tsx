@@ -6,6 +6,7 @@ import { antdLocaleFor } from "./i18n/languages";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { LanguagePrompt } from "./components/LanguagePrompt";
 import { FeedbackButton } from "./components/FeedbackButton";
+import { SaleFeesControl } from "./components/SaleFeesControl";
 import { useManualPrices } from "./store/manualPrices";
 
 const { Header, Content } = Layout;
@@ -61,6 +62,7 @@ export default function App() {
               {t("nav.manualPrices")}
             </label>
           </Tooltip>
+          <SaleFeesControl />
           <LanguageSwitcher />
         </Header>
         <Content style={{ padding: 16, width: "100%" }}>

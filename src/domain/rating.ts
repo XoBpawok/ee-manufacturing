@@ -2,6 +2,7 @@ import type { GameData, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
 import { effectiveTime, materialFactor, type SkillLevels } from "./skills";
 import { fillFromOrders, lowestAsk, quote, salesPerDay, type Books } from "./orderbook";
+import { netSale } from "./fees";
 import { observedPerDay, soldUnits, type SalesData } from "./sales";
 
 export interface CraftProfit {
@@ -14,9 +15,10 @@ export interface CraftProfit {
   sellPrice: number; // override, else the cheapest sell order
   sellPriceMarket: number; // the cheapest sell order (falls back to sellPrice)
   sellIsOverride: boolean; // whether the sell price is a user override
+  netSellPrice: number; // sellPrice after selling fees (= sellPrice when fees are off)
   craftCost: number; // full craft cost down to raw materials, per unit
   craftCostMarket: number; // craft cost using market orders only (no overrides)
-  profit: number; // sellPrice − craftCost
+  profit: number; // netSellPrice − craftCost
   margin: number; // profit / craftCost (fraction; craftCost>0)
   craftTime: number; // seconds, recursively the whole chain, per unit
   profitPerHour: number; // profit / (craftTime/3600); craftTime>0
@@ -43,6 +45,7 @@ export interface RatingParams {
   enabledCategories?: Set<string>; // if set — only these categories (undefined = all)
   asOf?: number; // when the books were fetched (ms), for order ages (default: now)
   sales?: SalesData | null; // tracked sales (CI), if available
+  saleFee?: number; // share of the sell price lost to fees, 0..1 (default 0 — see domain/fees.ts)
 }
 
 /** Sorted unique list of categories across all recipes (for the filter toggles). */
@@ -159,11 +162,12 @@ function makeUnit(data: GameData, books: Books, overrides: Map<number, number>, 
  * quantity of one run, so a market too thin to supply a run drops the item.
  * The per-unit formula mirrors domain/optimize.ts: (manufactureCost + Σ child×qty) /
  * (outputNumber × passRate). The skill basis is max levels (empty level map → every skill at 5).
- * Sell price = override, else the cheapest sell order (no orders → not ranked).
+ * Sell price = override, else the cheapest sell order (no orders → not ranked); profit is
+ * counted from it after selling fees (saleFee).
  * Sales/day and profit/day come from the sell orders' sold counts (see salesPerDay).
  */
 export function rankCraftProfits(params: RatingParams): CraftProfit[] {
-  const { data, books, priceOverrides, levels, limit, enabledCategories, asOf = Date.now(), sales } = params;
+  const { data, books, priceOverrides, levels, limit, enabledCategories, asOf = Date.now(), sales, saleFee = 0 } = params;
   const unit = makeUnit(data, books, priceOverrides, levels);
   const unitMarket = priceOverrides.size > 0 ? makeUnit(data, books, new Map(), levels) : unit;
 
@@ -176,7 +180,8 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
     const { cost, time, known } = unit(itemId);
     if (!known) continue;
     const m = unitMarket(itemId);
-    const profit = sell - cost;
+    const netSell = netSale(sell, saleFee);
+    const profit = netSell - cost;
     const estimated = salesPerDay(books.get(itemId), asOf);
     const observed = observedPerDay(sales, itemId);
     const perDay = estimated == null ? observed : observed == null ? estimated : Math.max(estimated, observed);
@@ -191,6 +196,7 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
       sellPrice: sell,
       sellPriceMarket: market ?? sell,
       sellIsOverride: priceOverrides.has(itemId),
+      netSellPrice: netSell,
       craftCost: cost,
       craftCostMarket: m.known ? m.cost : cost,
       profit,

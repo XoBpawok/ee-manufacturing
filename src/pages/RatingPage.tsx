@@ -10,6 +10,7 @@ import { fetchAllBooks, loadBooksSnapshot, type BooksSnapshot } from "../api/ord
 import { loadSales } from "../api/sales";
 import { historyDays, type SalesData } from "../domain/sales";
 import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
+import { useSaleFees } from "../store/saleFees";
 import type { GameData } from "../api/types";
 import { rankCraftProfits, ratingItemIds, recipeCategories, type CraftProfit } from "../domain/rating";
 import { loadDisabledCategories, saveDisabledCategories } from "../store/useCalculator";
@@ -28,7 +29,13 @@ function nullsLast(a: number | null, b: number | null, order?: "ascend" | "desce
   return a - b;
 }
 
-function buildColumns(t: TFunction, sales: SalesData | null, locale: string): ColumnsType<CraftProfit> {
+function buildColumns(
+  t: TFunction,
+  sales: SalesData | null,
+  locale: string,
+  feeFraction: number,
+): ColumnsType<CraftProfit> {
+  const feePct = +(feeFraction * 100).toFixed(1);
   return [
     {
       title: t("rating.item"),
@@ -97,7 +104,12 @@ function buildColumns(t: TFunction, sales: SalesData | null, locale: string): Co
       ),
     },
     {
-      title: t("rating.profit"),
+      title:
+        feeFraction > 0 ? (
+          <Tooltip title={t("fees.profitHint", { pct: feePct })}>{t("fees.profitAfterFees", { pct: feePct })}</Tooltip>
+        ) : (
+          t("rating.profit")
+        ),
       dataIndex: "profit",
       key: "profit",
       align: "right",
@@ -177,7 +189,11 @@ function soldHint(t: TFunction, sales: SalesData | null, locale: string): string
 export function RatingPage() {
   const { t, i18n } = useTranslation();
   const [sales, setSales] = useState<SalesData | null>(null);
-  const columns = useMemo(() => buildColumns(t, sales, i18n.language), [t, sales, i18n.language]);
+  const { feeFraction } = useSaleFees();
+  const columns = useMemo(
+    () => buildColumns(t, sales, i18n.language, feeFraction),
+    [t, sales, i18n.language, feeFraction],
+  );
   const [data, setData] = useState<GameData | null>(null);
   const [snapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
   // "live" = orders fetched right now by the button; otherwise the CI snapshot.
@@ -281,9 +297,10 @@ export function RatingPage() {
       enabledCategories,
       asOf: Date.parse(snapshot.fetchedAt) || Date.now(),
       sales,
+      saleFee: feeFraction,
     });
     // priceOverrides is tracked by content (overridesKey): usePrices returns a new Map each render
-  }, [data, snapshot, overridesKey, enabledCategories, sales]);
+  }, [data, snapshot, overridesKey, enabledCategories, sales, feeFraction]);
 
   if (loading) {
     return (

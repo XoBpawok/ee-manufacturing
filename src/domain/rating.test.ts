@@ -40,6 +40,21 @@ describe("rankCraftProfits", () => {
     expect(row.profitPerHour).toBeCloseTo(3800 / (100 / 3600));
   });
 
+  it("комісія продажу зменшує прибуток (ціна продажу лишається ринковою)", () => {
+    const widget = mk({
+      itemId: 1, manufactureCost: 1000, manufactureTime: 100,
+      materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
+    });
+    const data = gameData([widget], [[1, 5000], [2, 100]]);
+    const [row] = rankCraftProfits({
+      data, books: data.books, priceOverrides: noOverrides, levels: noLevels, saleFee: 0.13,
+    });
+    expect(row.sellPrice).toBe(5000);
+    expect(row.netSellPrice).toBeCloseTo(4350);
+    expect(row.profit).toBeCloseTo(4350 - 1200);
+    expect(row.margin).toBeCloseTo(3150 / 1200);
+  });
+
   it("рекурсивно будує компоненти до сировини (вартість і час)", () => {
     const ship = mk({
       itemId: 1, manufactureCost: 1000, manufactureTime: 100,

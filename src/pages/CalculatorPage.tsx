@@ -140,6 +140,7 @@ export function CalculatorPage() {
                     marketPrices={calc.marketPrices}
                     pricesLoading={calc.pricesLoading}
                     editable={calc.manualPrices}
+                    desiredQty={calc.desiredQty}
                   />
                   <Collapse
                     items={[

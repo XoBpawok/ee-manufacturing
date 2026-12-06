@@ -8,6 +8,8 @@ import { SummaryPanel } from "./SummaryPanel";
 import { FreshnessDot } from "./FreshnessDot";
 import { formatISK, formatISKExact } from "../domain/format";
 import type { PriceEntry } from "../api/prices";
+import { netSale } from "../domain/fees";
+import { useSaleFees } from "../store/saleFees";
 
 const { Text } = Typography;
 
@@ -63,7 +65,9 @@ export function RatingPriceDrawer({
   const sellOverride = itemId != null ? priceOverrides.get(itemId) : undefined;
   const sell = sellOverride ?? market ?? 0;
   const craftCost = summary?.unitCraftCost ?? 0; // per unit: one run may make several
-  const profit = sell - craftCost;
+  const { feeFraction } = useSaleFees();
+  const feePct = +(feeFraction * 100).toFixed(1);
+  const profit = netSale(sell, feeFraction) - craftCost;
 
   return (
     <Drawer
@@ -105,7 +109,7 @@ export function RatingPriceDrawer({
               </Col>
               <Col xs={12} md={8}>
                 <Statistic
-                  title={t("drawer.profit")}
+                  title={feeFraction > 0 ? t("fees.profitAfterFees", { pct: feePct }) : t("drawer.profit")}
                   value={Math.round(profit)}
                   suffix="ISK"
                   valueStyle={{ color: profit >= 0 ? "#3f8600" : "#cf1322" }}

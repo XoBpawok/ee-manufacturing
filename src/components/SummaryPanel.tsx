@@ -1,4 +1,4 @@
-import { Alert, Card, Col, Collapse, InputNumber, Row, Spin, Statistic, Table, Tag, Typography } from "antd";
+import { Alert, Card, Col, Collapse, InputNumber, Row, Spin, Statistic, Table, Tag, Tooltip, Typography } from "antd";
 import { EditOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import type { ColumnsType } from "antd/es/table";
@@ -13,6 +13,8 @@ import { ItemIcon } from "./ItemIcon";
 import { FreshnessDot } from "./FreshnessDot";
 import { MarketPopover } from "./MarketPopover";
 import type { PriceEntry } from "../api/prices";
+import { saleProfit } from "../domain/fees";
+import { useSaleFees } from "../store/saleFees";
 
 const { Text } = Typography;
 
@@ -30,6 +32,8 @@ interface Props {
   pricesLoading?: boolean;
   /** Manual prices on: prices are editable. */
   editable: boolean;
+  /** Units asked for (profit from selling them). */
+  desiredQty?: number;
 }
 
 export function SummaryPanel({
@@ -42,8 +46,13 @@ export function SummaryPanel({
   marketPrices,
   pricesLoading = false,
   editable,
+  desiredQty = 1,
 }: Props) {
   const { t } = useTranslation();
+  const { feeFraction } = useSaleFees();
+  const feePct = +(feeFraction * 100).toFixed(1);
+  // Crafting desiredQty and selling them at the market price, after selling fees.
+  const profit = saleProfit(summary.sellPrice, summary.feasible ? summary.unitCraftCost : null, desiredQty, feeFraction);
 
   // Finished item price, editable like any material override.
   const finishedOverridden = priceOverrides.has(rootItemId);
@@ -349,6 +358,18 @@ export function SummaryPanel({
         <Col xs={12} md={6}>
           <Card>
             <Statistic title={t("summary.totalTime")} value={formatDuration(summary.totalTime)} />
+          </Card>
+        </Col>
+        <Col xs={12} md={6}>
+          <Card>
+            <Tooltip title={t("fees.saleProfitHint")}>
+              <Statistic
+                title={feeFraction > 0 ? t("fees.saleProfitAfterFees", { pct: feePct }) : t("fees.saleProfit")}
+                value={profit != null ? Math.round(profit) : "—"}
+                suffix={profit != null ? "ISK" : undefined}
+                valueStyle={profit != null ? { color: profit >= 0 ? "#3f8600" : "#cf1322" } : undefined}
+              />
+            </Tooltip>
           </Card>
         </Col>
       </Row>

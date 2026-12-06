@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_SALE_FEES, netSale, parseSaleFees, saleFeeFraction, saleProfit } from "./fees";
+
+describe("saleFeeFraction", () => {
+  it("is 0 when fees are off", () => {
+    expect(saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: false })).toBe(0);
+  });
+
+  it("market = sales tax + broker fee", () => {
+    expect(saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: true })).toBeCloseTo(0.13);
+  });
+
+  it("contract = contract fee only", () => {
+    expect(saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: true, channel: "contract" })).toBeCloseTo(0.04);
+  });
+
+  it("caps at 100%", () => {
+    expect(saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: true, salesTaxPct: 90, brokerPct: 20 })).toBe(1);
+  });
+});
+
+describe("netSale", () => {
+  it("subtracts the fee share", () => {
+    expect(netSale(1000, 0.13)).toBeCloseTo(870);
+  });
+});
+
+describe("parseSaleFees", () => {
+  it("defaults on garbage", () => {
+    expect(parseSaleFees(null)).toEqual(DEFAULT_SALE_FEES);
+    expect(parseSaleFees("x")).toEqual(DEFAULT_SALE_FEES);
+  });
+
+  it("keeps valid fields, replaces invalid ones", () => {
+    expect(parseSaleFees({ enabled: true, channel: "nope", salesTaxPct: 8, brokerPct: -5, contractPct: "8" })).toEqual({
+      enabled: true,
+      channel: "market",
+      salesTaxPct: 8,
+      brokerPct: 0,
+      contractPct: 4,
+    });
+  });
+});
+
+describe("saleProfit", () => {
+  it("(net price − unit cost) × qty", () => {
+    expect(saleProfit(1000, 600, 3, 0.13)).toBeCloseTo((870 - 600) * 3);
+  });
+
+  it("null without a price or cost", () => {
+    expect(saleProfit(null, 600, 1, 0)).toBeNull();
+    expect(saleProfit(1000, null, 1, 0)).toBeNull();
+  });
+});
