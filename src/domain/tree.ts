@@ -50,6 +50,12 @@ export interface TreeParams {
   books: Books; // live sell orders per item
   priceOverrides: Map<number, number>; // manual prices (empty when manual pricing is off)
   capComponentCostReduction: number; // % reduction of ISK job cost for Capital Components (0–100)
+  /**
+   * Craftable items in build mode of which this many units (in total across the tree) are
+   * bought off the market instead of crafted — set by auto mode when a raw material is
+   * short (see relieveShortRaws). Handed out to the item's positions in walk order.
+   */
+  partialBuy?: Map<number, number>;
 }
 
 /**
@@ -88,6 +94,16 @@ function partialTake(
   return { take, price: quote(params.books, params.priceOverrides, itemId, total).unit };
 }
 
+/** Planned partial buy of a build-mode item (params.partialBuy): this position's share. */
+function plannedTake(itemId: number, nodeQty: number, params: TreeParams, ctx: PriceCtx): { take: number; price: number } {
+  const total = params.partialBuy?.get(itemId) ?? 0;
+  if (!(total > 0) || !ctx.left) return { take: 0, price: 0 };
+  const left = ctx.left.get(itemId) ?? total;
+  const take = Math.max(0, Math.min(left, nodeQty));
+  ctx.left.set(itemId, left - take);
+  return { take, price: quote(params.books, params.priceOverrides, itemId, ctx.demand.get(itemId) ?? total).unit };
+}
+
 function priceFor(
   itemId: number,
   nodeQty: number,
@@ -122,10 +138,11 @@ function buildNode(
   const buildable = recipe != null && !visited.has(itemId);
   const canBuild = buildable && (mode === "build" || !price.known);
   // Chosen "buy" but the market is short: buy what it has, craft the remainder.
-  const partial =
-    canBuild && mode !== "build"
+  const partial = !canBuild
+    ? { take: 0, price: 0 }
+    : mode !== "build"
       ? partialTake(itemId, quantity, price.available, params, ctx)
-      : { take: 0, price: 0 };
+      : plannedTake(itemId, quantity, params, ctx);
 
   if (partial.take > 0 && partial.take >= quantity) {
     // The share handed to this position covers it in full: a plain buy node.
@@ -510,13 +527,15 @@ export const MAX_PASSES = 8;
 /** Sums the quantity of every bought node per item (blueprints included). */
 function buyDemand(root: BuildNode): Map<number, number> {
   const demand = new Map<number, number>();
-  const add = (n: BuildNode) => demand.set(n.itemId, (demand.get(n.itemId) ?? 0) + n.quantity);
+  const add = (n: BuildNode, qty: number) => demand.set(n.itemId, (demand.get(n.itemId) ?? 0) + qty);
   const walk = (n: BuildNode): void => {
-    if (n.mode === "buy") add(n);
+    if (n.mode === "buy") add(n, n.quantity);
     else {
       // "Buy" chosen but the market is short (crafted in full or in part): still the quantity
       // we want to buy — it caps what partialTake hands out.
-      if (n.forcedBuild) add(n);
+      if (n.forcedBuild) add(n, n.quantity);
+      // Crafted, with a planned share bought (params.partialBuy).
+      else if (n.partialBuyQty > 0) add(n, n.partialBuyQty);
       n.children.forEach(walk);
     }
   };
@@ -614,6 +633,7 @@ export function computeCalculation(params: CalcParams): CalcResult {
     ctx.unbuyable = short;
   }
 
+  let result: CalcResult | null = null;
   if (auto && !converged) {
     // A cycle (or the cap): price every distinct plan tried since it began on its own.
     const candidates: Set<number>[] = [];
@@ -629,7 +649,7 @@ export function computeCalculation(params: CalcParams): CalcResult {
         (r.summary.feasible === best.summary.feasible && r.summary.grandTotal < best.summary.grandTotal);
       if (better) best = r;
     }
-    if (best) return { ...best, passes, converged: false };
+    if (best) result = { ...best, passes, converged: false };
   }
 
   const needsMore = new Set<number>();
@@ -639,5 +659,89 @@ export function computeCalculation(params: CalcParams): CalcResult {
     if (quote(base.books, base.priceOverrides, id, q).needsMore) needsMore.add(id);
   }
 
-  return { tree, summary: summarizeTree(tree, treeParams), buildSet, needsMore, passes, converged };
+  result ??= { tree, summary: summarizeTree(tree, treeParams), buildSet, needsMore, passes, converged };
+
+  // A raw material (no recipe) ran short at some pass, so the optimizer steered away from it
+  // entirely — every item made from it is bought instead. Usually cheaper: keep a plan that
+  // crafts and buy only as many of the raw material's consumers as the market lacks. Tried
+  // on every plan of the passes and on crafting everything (the passes' plans may buy an
+  // item they priced for one unit, deep in its book); the cheapest feasible result wins.
+  if (auto && !base.partialBuy && [...avoid].some((id) => !base.data.recipeByItemId.has(id))) {
+    const bases: Set<number>[] = [];
+    for (const p of [...plans, fullBuildSet(base.data, base.rootItemId)]) {
+      if (!bases.some((b) => sameSet(b, p))) bases.push(p);
+    }
+    for (const plan of bases) {
+      const relieved = relieveShortRaws(params, plan);
+      if (relieved && (!result.summary.feasible || relieved.summary.grandTotal < result.summary.grandTotal)) {
+        result = { ...relieved, passes: result.passes, converged: result.converged };
+      }
+    }
+  }
+  return result;
+}
+
+/** Most rounds of relieveShortRaws (a relief can leave another raw material short). */
+const MAX_RELIEF_ROUNDS = 6;
+
+/**
+ * Makes `plan` feasible when raw materials without a recipe are short: buys units of the
+ * items that consume them directly (params.partialBuy, whole runs at a time), picking each
+ * time the consumer whose bought run costs the least extra per unit of raw material it frees
+ * (book price of those units − what crafting them cost). null = not possible.
+ */
+function relieveShortRaws(params: CalcParams, plan: Set<number>): CalcResult | null {
+  const { data, books, priceOverrides } = params;
+  const partialBuy = new Map<number, number>();
+
+  for (let round = 0; round < MAX_RELIEF_ROUNDS; round++) {
+    const r = computeCalculation({ ...params, auto: false, manualBuildSet: plan, partialBuy: new Map(partialBuy) });
+    if (r.summary.feasible) return r;
+    const bought = buyDemand(r.tree);
+    let progressed = false;
+
+    for (const short of r.summary.unpricedItems) {
+      if (data.recipeByItemId.has(short.itemId)) return null;
+      // Crafting positions that consume the raw material directly, per consumer item.
+      const cons = new Map<number, { craft: number; raw: number; cost: number }>();
+      const walk = (n: BuildNode, isRoot: boolean): void => {
+        if (n.mode !== "build") return;
+        const rawQty = n.children.reduce((sum, c) => sum + (c.itemId === short.itemId ? c.quantity : 0), 0);
+        if (!isRoot && !n.forcedBuild && rawQty > 0) {
+          const c = cons.get(n.itemId) ?? { craft: 0, raw: 0, cost: 0 };
+          c.craft += n.quantity - n.partialBuyQty;
+          c.raw += rawQty;
+          c.cost += n.nodeTotal - n.buyCost;
+          cons.set(n.itemId, c);
+        }
+        n.children.forEach((c) => walk(c, false));
+      };
+      walk(r.tree, true);
+
+      let excess = short.quantity - short.available;
+      const extra = new Map<number, number>();
+      while (excess > 1e-9) {
+        let best: { id: number; step: number; freed: number; score: number } | null = null;
+        for (const [id, c] of cons) {
+          const u = extra.get(id) ?? 0;
+          const step = Math.min(data.recipeByItemId.get(id)!.outputNumber, c.craft - u);
+          if (!(step > 0)) continue;
+          const base = (bought.get(id) ?? 0) + u;
+          const q1 = quote(books, priceOverrides, id, base + step);
+          if (!q1.known) continue;
+          const q0 = quote(books, priceOverrides, id, base);
+          const freed = (c.raw / c.craft) * step;
+          const score = (q1.cost - (base > 0 ? q0.cost : 0) - (c.cost / c.craft) * step) / freed;
+          if (!best || score < best.score) best = { id, step, freed, score };
+        }
+        if (!best) return null; // the consumers' market cannot cover the shortfall either
+        extra.set(best.id, (extra.get(best.id) ?? 0) + best.step);
+        excess -= best.freed;
+      }
+      for (const [id, u] of extra) partialBuy.set(id, (partialBuy.get(id) ?? 0) + u);
+      if (extra.size > 0) progressed = true;
+    }
+    if (!progressed) return null;
+  }
+  return null;
 }

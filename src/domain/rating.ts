@@ -75,6 +75,23 @@ export function ratingItemIds(data: GameData): number[] {
   return [...ids];
 }
 
+type MixedUnit = { cost: number; time: number };
+
+/**
+ * Per-unit cost/time of `mixedPlan` rows: a full calculator run each (the slow part of the
+ * rating), and independent of fees and categories — so kept per books snapshot, overrides
+ * and skill levels, across rankings.
+ */
+const mixedCaches = new WeakMap<Books, Map<string, Map<number, MixedUnit | null>>>();
+function mixedCache(books: Books, overrides: Map<number, number>, levels: SkillLevels): Map<number, MixedUnit | null> {
+  let byInputs = mixedCaches.get(books);
+  if (!byInputs) mixedCaches.set(books, (byInputs = new Map()));
+  const key = JSON.stringify([[...overrides].sort((a, b) => a[0] - b[0]), [...levels].sort()]);
+  let cache = byInputs.get(key);
+  if (!cache) byInputs.set(key, (cache = new Map()));
+  return cache;
+}
+
 /** Calculator inputs for an item priced like the rating: auto mode, no job discount. */
 export function ratingCalcParams(
   data: GameData,
@@ -163,7 +180,14 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
   };
   // Not every raw material of the chain is on the market: one run with the calculator's
   // auto plan (it buys intermediates instead), per unit; null = cannot be made at all.
-  const mixedUnit = (itemId: number, overrides: Map<number, number>): { cost: number; time: number } | null => {
+  const mixedUnit = (itemId: number, overrides: Map<number, number>): MixedUnit | null => {
+    const cache = mixedCache(books, overrides, levels);
+    if (cache.has(itemId)) return cache.get(itemId)!;
+    const r = computeMixedUnit(itemId, overrides);
+    cache.set(itemId, r);
+    return r;
+  };
+  const computeMixedUnit = (itemId: number, overrides: Map<number, number>): MixedUnit | null => {
     const { summary } = computeCalculation({
       ...ratingCalcParams(data, books, overrides, levels, itemId),
       desiredQty: data.recipeByItemId.get(itemId)!.outputNumber,

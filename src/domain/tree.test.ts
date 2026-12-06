@@ -689,3 +689,56 @@ describe("computeCalculation: auto mode oscillating between two plans", () => {
     expect(r.summary.grandTotal).toBe(600);
   });
 });
+
+describe("computeCalculation: a raw material without a recipe is short", () => {
+  // Ship(1) ← 2× CompA(2) + 2× CompB(3); each Comp ← 10× Raw(4). Only 30 Raw on the market
+  // (40 needed) @1. CompA sells for 100, CompB for 50 (10 of each).
+  // Avoiding Raw entirely buys all four Comps (2×100 + 2×50 = 300). Better: craft three
+  // Comps from the 30 Raw and buy one CompB (the cheapest per Raw freed): 30 + 50 = 80.
+  function data(): TestData {
+    const base = {
+      groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture" as const,
+      outputNumber: 1, manufactureTime: 10, passRate: 1, skills: [], blueprintId: 0, manufactureCost: 0,
+    };
+    const raw = { id: 4, name: "Raw", type: "Mineral", quantity: 10 };
+    const ship: Recipe = {
+      ...base, itemId: 1, name: "Ship", categoryName: "Ship",
+      materials: [
+        { id: 2, name: "CompA", type: "Component", quantity: 2 },
+        { id: 3, name: "CompB", type: "Component", quantity: 2 },
+      ],
+    };
+    const compA: Recipe = { ...base, itemId: 2, name: "CompA", categoryName: "Component", materials: [raw] };
+    const compB: Recipe = { ...base, itemId: 3, name: "CompB", categoryName: "Component", materials: [raw] };
+    const books = unlimitedBooks([[1, 99999]]);
+    books.set(2, { orders: [order(100, 10)], hasMore: false });
+    books.set(3, { orders: [order(50, 10)], hasMore: false });
+    books.set(4, { orders: [order(1, 30)], hasMore: false });
+    return { craftables: [], recipeByItemId: new Map([[1, ship], [2, compA], [3, compB]]), books, iconByItemId: new Map(), skillByName: new Map() };
+  }
+
+  it("crafts what the raw material allows and buys the rest of the cheapest consumer", () => {
+    const d = data();
+    const r = computeCalculation({
+      data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
+      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      auto: true, manualBuildSet: new Set(),
+    });
+    expect(r.summary.feasible).toBe(true);
+    expect(r.summary.grandTotal).toBe(80);
+    const compB = r.tree.children.find((c) => c.itemId === 3)!;
+    expect(compB.mode).toBe("build");
+    expect(compB.partialBuyQty).toBe(1);
+    expect(r.summary.shoppingList.find((m) => m.itemId === 4)!.quantity).toBe(30);
+  });
+
+  it("manual mode keeps the user's plan (crafting both → infeasible)", () => {
+    const d = data();
+    const r = computeCalculation({
+      data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
+      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      auto: false, manualBuildSet: new Set([2, 3]),
+    });
+    expect(r.summary.feasible).toBe(false);
+  });
+});
