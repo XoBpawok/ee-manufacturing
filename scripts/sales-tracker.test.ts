@@ -144,6 +144,12 @@ describe("cheapest ask history", () => {
     expect(s.asks[7]).toEqual([[sec(0), 100, 5], [sec(12), 90, 8], [sec(36), 90, 8]]);
   });
 
+  it("does not write a point when only the volume changed", () => {
+    let s = advance(null, obs(0, {}, [], { 7: [0, 100, 100, 5] }));
+    s = advance(s, obs(6, {}, [], { 7: [0, 100, 100, 4] }));
+    expect(s.asks[7]).toEqual([[sec(0), 100, 5]]);
+  });
+
   it("marks an item that left the market with a zero point, once", () => {
     let s = advance(null, obs(0, {}, [], { 7: [0, 100, 100, 5] }));
     s = advance(s, obs(6, {}, [], {}));

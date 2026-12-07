@@ -6,6 +6,11 @@ import type { SaleDeal } from "./sales";
 
 const H = 3_600_000;
 const D = 24 * H;
+/**
+ * A deal is stamped with the tracker run that saw it (every 6 h, on the hour); the sale
+ * happened during the 6 h before. Days and weekday slots take the middle of that interval.
+ */
+const SOLD_BEFORE_RUN = 3 * H;
 
 /** One point of the cheapest-ask history; price 0 = no sell orders then. */
 export interface AskPoint {
@@ -38,7 +43,7 @@ export function dailyUnits(deals: SaleDeal[], from: number, to: number, tzOffset
   }
   for (const deal of deals) {
     if (deal.at < from || deal.at >= to) continue;
-    const row = index.get(localDayStart(deal.at, tzOffsetMin));
+    const row = index.get(localDayStart(deal.at - SOLD_BEFORE_RUN, tzOffsetMin));
     if (!row) continue;
     if (deal.probable) row.probable += deal.units;
     else row.confirmed += deal.units;
@@ -65,7 +70,7 @@ export function weekSlots(deals: SaleDeal[], from: number, to: number, tzOffsetM
   }
   for (const deal of deals) {
     if (deal.at < from || deal.at >= to) continue;
-    const [d, s] = slotOf(deal.at);
+    const [d, s] = slotOf(deal.at - SOLD_BEFORE_RUN);
     sums[d][s] += deal.units;
   }
   return sums.map((row, d) => row.map((v, s) => (counts[d][s] > 0 ? v / counts[d][s] : 0)));

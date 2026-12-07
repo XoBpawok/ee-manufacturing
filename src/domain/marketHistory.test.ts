@@ -17,8 +17,13 @@ describe("dailyUnits", () => {
     ]);
   });
 
+  it("puts a deal seen by the midnight run on the day before (it sold in the 6 h before the run)", () => {
+    const days = dailyUnits([deal(MON + D, 2, 10)], MON, MON + 2 * D, 0);
+    expect(days.map((d) => d.confirmed)).toEqual([2, 0]);
+  });
+
   it("splits confirmed and probable units by local day", () => {
-    const days = dailyUnits([deal(MON + 5 * H, 3, 10), deal(MON + 6 * H, 2, 10, true), deal(MON + D + H, 1, 10)], MON, MON + 2 * D, 0);
+    const days = dailyUnits([deal(MON + 5 * H, 3, 10), deal(MON + 6 * H, 2, 10, true), deal(MON + D + 4 * H, 1, 10)], MON, MON + 2 * D, 0);
     expect(days).toEqual([
       { day: MON, confirmed: 3, probable: 2 },
       { day: MON + D, confirmed: 1, probable: 0 },
@@ -26,8 +31,8 @@ describe("dailyUnits", () => {
   });
 
   it("uses the local time zone (offset east of UTC)", () => {
-    // 23:00 UTC Monday = 01:00 Tuesday at UTC+2
-    const days = dailyUnits([deal(MON + 23 * H, 1, 10)], MON - 2 * H, MON + 2 * D - 2 * H, -120);
+    // seen at 02:00 UTC Tuesday → sold ~23:00 UTC Monday = 01:00 Tuesday at UTC+2
+    const days = dailyUnits([deal(MON + 26 * H, 1, 10)], MON - 2 * H, MON + 2 * D - 2 * H, -120);
     expect(days.map((d) => d.confirmed)).toEqual([0, 1]);
   });
 });
@@ -38,7 +43,8 @@ describe("weekSlots", () => {
   });
 
   it("averages units per slot occurrence (Monday 06–12 over two weeks)", () => {
-    const slots = weekSlots([deal(MON + 7 * H, 6, 10)], MON, MON + 14 * D, 0);
+    // seen by the 12:00 run → sold during 06–12
+    const slots = weekSlots([deal(MON + 12 * H, 6, 10)], MON, MON + 14 * D, 0);
     expect(slots[0][1]).toBe(3);
     expect(slots.flat().reduce((s, v) => s + v, 0)).toBe(3);
   });

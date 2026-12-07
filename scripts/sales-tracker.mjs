@@ -45,7 +45,7 @@ const REAL_WINDOW_MS = 7 * DAY;
  * }} State
  * @typedef {[number, number, number]} AskPoint
  *   [run time unix_s, cheapest price (0 = no sell orders), player units remaining on page 1] —
- *   written when either number changes, or a day after the last point
+ *   written when the price changes, or a day after the last point
  * @typedef {[number, number, number, number?]} Deal
  *   [run time unix_s, units, price, probable 0|1 (absent = 0)]: units one order sold between the
  *   previous run and this one, at the order's price — several buyers may hide in one deal, the
@@ -148,7 +148,8 @@ export function advance(prev, now) {
       const point = book ? [nowSec, book[2], book[3]] : [nowSec, 0, 0];
       const list = asks[type] ?? [];
       const last = list[list.length - 1];
-      const same = last && last[1] === point[1] && last[2] === point[2];
+      // Volume moves with every sale: only a price change (or a day) makes a point, so the state stays small.
+      const same = last && last[1] === point[1];
       if (same && (point[1] === 0 || nowSec - last[0] < 86_400)) continue;
       asks[type] = [...list, point];
     }
