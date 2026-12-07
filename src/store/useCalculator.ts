@@ -45,6 +45,27 @@ function saveRootItemId(id: number): void {
 }
 
 /** Categories disabled on the rating page. Empty = all enabled. */
+const RATING_SELL_BASIS_KEY = "ec-manufacturing:ratingSellBasis:v1";
+
+export type SellBasis = "real" | "ask";
+
+/** Rating sell price basis; "real" unless the user picked the cheapest order. */
+export function loadSellBasis(): SellBasis {
+  try {
+    return localStorage.getItem(RATING_SELL_BASIS_KEY) === "ask" ? "ask" : "real";
+  } catch {
+    return "real";
+  }
+}
+
+export function saveSellBasis(basis: SellBasis): void {
+  try {
+    localStorage.setItem(RATING_SELL_BASIS_KEY, basis);
+  } catch {
+    // localStorage unavailable — ignore
+  }
+}
+
 export function loadDisabledCategories(): Set<string> {
   try {
     const raw = localStorage.getItem(RATING_DISABLED_CATEGORIES_KEY);

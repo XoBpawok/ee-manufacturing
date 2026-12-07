@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Button, Card, Checkbox, Divider, Progress, Space, Spin, Table, Tag, Tooltip, Typography, message } from "antd";
+import { Alert, Button, Card, Checkbox, Divider, Progress, Segmented, Space, Spin, Table, Tag, Tooltip, Typography, message } from "antd";
 import { CloudDownloadOutlined, ReloadOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -15,7 +15,13 @@ import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
 import { useSaleFees } from "../store/saleFees";
 import type { GameData } from "../api/types";
 import { rankCraftProfits, ratingItemIds, recipeCategories, type CraftProfit } from "../domain/rating";
-import { loadDisabledCategories, saveDisabledCategories } from "../store/useCalculator";
+import {
+  loadDisabledCategories,
+  loadSellBasis,
+  saveDisabledCategories,
+  saveSellBasis,
+  type SellBasis,
+} from "../store/useCalculator";
 import { usePrices } from "../store/usePrices";
 import { ItemIcon } from "../components/ItemIcon";
 import { RatingPriceDrawer } from "../components/RatingPriceDrawer";
@@ -34,6 +40,18 @@ function nullsLast(a: number | null, b: number | null, order?: "ascend" | "desce
   return a - b;
 }
 
+/** Cheapest order vs 7-day deals, when deals are known. */
+function sellPriceHint(t: TFunction, r: CraftProfit): string | null {
+  if (r.realVwap7d == null) return null;
+  const diff = r.realVwap7d / r.sellPriceMarket - 1;
+  return t("rating.realHint", {
+    ask: formatISK(r.sellPriceMarket),
+    vwap: formatISK(r.realVwap7d),
+    units: formatQuantity(r.realUnits7d),
+    diff: `${diff >= 0 ? "+" : ""}${(diff * 100).toFixed(1)}%`,
+  });
+}
+
 function buildColumns(
   t: TFunction,
   sales: SalesData | null,
@@ -41,6 +59,7 @@ function buildColumns(
   feeFraction: number,
   limitOf: (r: CraftProfit) => RunLimit,
   onShowDeals: (target: SaleDealsTarget) => void,
+  sellBasis: SellBasis,
 ): ColumnsType<CraftProfit> {
   const feePct = +(feeFraction * 100).toFixed(1);
   return [
@@ -74,7 +93,7 @@ function buildColumns(
       ),
     },
     {
-      title: t("rating.sellPrice"),
+      title: sellBasis === "real" ? t("rating.sellPriceReal") : t("rating.sellPrice"),
       dataIndex: "sellPrice",
       key: "sellPrice",
       align: "right",
@@ -82,9 +101,14 @@ function buildColumns(
       render: (_: number, r: CraftProfit) => (
         <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
           <span>
-            {formatISK(r.sellPrice)}{" "}
+            <Tooltip title={sellPriceHint(t, r)}>{formatISK(r.sellPrice)}</Tooltip>{" "}
             {r.sellIsOverride && <Tag color="blue" style={{ marginInlineEnd: 0 }}>{t("rating.yours")}</Tag>}
           </span>
+          {r.realBasis === "ask-fallback" && (
+            <Tooltip title={t("rating.noDealsHint")}>
+              <Tag style={{ marginInlineEnd: 0, fontSize: 11 }}>{t("rating.noDeals")}</Tag>
+            </Tooltip>
+          )}
           {r.sellIsOverride && (
             <Text type="secondary" style={{ fontSize: 11 }}>
               {t("common.marketValue", { value: formatISK(r.sellPriceMarket) })}
@@ -256,6 +280,8 @@ export function RatingPage() {
   const priceOverrides = manual ? storedOverrides : NO_OVERRIDES;
   const overridesKey = JSON.stringify([...priceOverrides].sort((a, b) => a[0] - b[0]));
   const [disabledCategories, setDisabledCategories] = useState<Set<string>>(loadDisabledCategories);
+  const [sellBasis, setSellBasis] = useState<SellBasis>(loadSellBasis);
+  useEffect(() => saveSellBasis(sellBasis), [sellBasis]);
   const [drawerItemId, setDrawerItemId] = useState<number | null>(null);
   const [dealsTarget, setDealsTarget] = useState<SaleDealsTarget | null>(null);
   const { levels: skillLevels, levelsKey: skillsKey } = useSkillProfile();
@@ -264,7 +290,7 @@ export function RatingPage() {
   const limitCache = useMemo(
     () => new Map<number, RunLimit>(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, snapshot, overridesKey, feeFraction, skillsKey],
+    [data, snapshot, overridesKey, feeFraction, skillsKey, sellBasis],
   );
   const limitOf = useCallback(
     (r: CraftProfit): RunLimit => {
@@ -289,8 +315,8 @@ export function RatingPage() {
     [limitCache, data, snapshot, overridesKey, skillLevels],
   );
   const columns = useMemo(
-    () => buildColumns(t, sales, i18n.language, feeFraction, limitOf, setDealsTarget),
-    [t, sales, i18n.language, feeFraction, limitOf],
+    () => buildColumns(t, sales, i18n.language, feeFraction, limitOf, setDealsTarget, sellBasis),
+    [t, sales, i18n.language, feeFraction, limitOf, sellBasis],
   );
 
   useEffect(() => {
@@ -356,9 +382,10 @@ export function RatingPage() {
       asOf: Date.parse(snapshot.fetchedAt) || Date.now(),
       sales,
       saleFee: feeFraction,
+      sellBasis,
     });
     // priceOverrides is tracked by content (overridesKey): usePrices returns a new Map each render
-  }, [data, snapshot, overridesKey, enabledCategories, sales, feeFraction, skillLevels]);
+  }, [data, snapshot, overridesKey, enabledCategories, sales, feeFraction, skillLevels, sellBasis]);
 
   if (loading) {
     return (
@@ -426,6 +453,20 @@ export function RatingPage() {
       )}
       <div style={{ marginTop: 12 }}>
         <Space size={8} wrap align="center">
+          <Text strong>{t("rating.sellBasis")}</Text>
+          <Segmented<SellBasis>
+            size="small"
+            value={sellBasis}
+            onChange={setSellBasis}
+            options={[
+              { value: "real", label: t("rating.sellBasisReal") },
+              { value: "ask", label: t("rating.sellBasisAsk") },
+            ]}
+          />
+        </Space>
+      </div>
+      <div style={{ marginTop: 12 }}>
+        <Space size={8} wrap align="center">
           <Text strong>{t("rating.categories")}</Text>
           {categories.map((c) => (
             <Checkbox
@@ -471,6 +512,7 @@ export function RatingPage() {
           books={snapshot.books}
           editable={manual}
           itemId={drawerItemId}
+          realSellPrice={rows.find((r) => r.itemId === drawerItemId && r.realBasis === "real")?.sellPrice ?? null}
           priceOverrides={priceOverrides}
           priceMeta={priceMeta}
           pricesLoading={pricesLoading}

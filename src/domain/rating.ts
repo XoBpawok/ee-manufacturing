@@ -7,7 +7,7 @@ import { computeCalculation, type CalcParams } from "./tree";
 
 export { buyCost } from "./runCost";
 import { netSale } from "./fees";
-import { observedPerDay, soldPrices, soldUnits, type SalePrices, type SalesData } from "./sales";
+import { observedPerDay, realSellPrice, soldPrices, soldUnits, type SalePrices, type SalesData } from "./sales";
 
 export interface CraftProfit {
   itemId: number;
@@ -16,9 +16,13 @@ export interface CraftProfit {
   groupName: string;
   kind: RecipeKind;
   iconUrl?: string;
-  sellPrice: number; // override, else the cheapest sell order
+  sellPrice: number; // override, else the real price (sellBasis "real") or the cheapest sell order
   sellPriceMarket: number; // the cheapest sell order (falls back to sellPrice)
   sellIsOverride: boolean; // whether the sell price is a user override
+  /** How sellPrice was set with sellBasis "real": from deals, or the cheapest order for want of them; null otherwise. */
+  realBasis: "real" | "ask-fallback" | null;
+  realVwap7d: number | null; // VWAP of every tracked deal over 7 days (null: none)
+  realUnits7d: number; // units of those deals
   netSellPrice: number; // sellPrice after selling fees (= sellPrice when fees are off)
   craftCost: number; // full craft cost down to raw materials, per unit
   craftCostMarket: number; // craft cost using market orders only (no overrides)
@@ -57,6 +61,8 @@ export interface RatingParams {
   asOf?: number; // when the books were fetched (ms), for order ages (default: now)
   sales?: SalesData | null; // tracked sales (CI), if available
   saleFee?: number; // share of the sell price lost to fees, 0..1 (default 0 — see domain/fees.ts)
+  /** Sell at the real price (lower of the cheapest order and the 7-day VWAP) or the cheapest order (default). */
+  sellBasis?: "real" | "ask";
 }
 
 /** Sorted unique list of categories across all recipes (for the filter toggles). */
@@ -165,12 +171,14 @@ function makeTime(data: GameData, books: Books, overrides: Map<number, number>, 
  * calculator's auto plan for one run (`mixedPlan`: some intermediates bought); only an
  * item the calculator cannot make either drops out.
  * The skill basis is max levels (empty level map → every skill at 5).
- * Sell price = override, else the cheapest sell order (no orders → not ranked); profit is
+ * Sell price = override, else the real price (sellBasis "real": the lower of the cheapest
+ * order and the 7-day VWAP of tracked deals; no deals → the cheapest order) or the cheapest
+ * sell order (no sell orders → not ranked either way); profit is
  * counted from it after selling fees (saleFee).
  * Sales/day and profit/day come from the sell orders' sold counts (see salesPerDay).
  */
 export function rankCraftProfits(params: RatingParams): CraftProfit[] {
-  const { data, books, priceOverrides, levels, limit, enabledCategories, asOf = Date.now(), sales, saleFee = 0 } = params;
+  const { data, books, priceOverrides, levels, limit, enabledCategories, asOf = Date.now(), sales, saleFee = 0, sellBasis = "ask" } = params;
   const time = makeTime(data, books, priceOverrides, levels);
   // Cost per unit of one run: the chain flattened to raw materials, each bought off the
   // book for its total quantity (as «Вигідно до» prices run 1); null = cannot be made.
@@ -201,8 +209,10 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
   for (const [itemId, recipe] of data.recipeByItemId) {
     if (enabledCategories && !enabledCategories.has(recipe.categoryName)) continue;
     const market = lowestAsk(books, itemId);
-    const sell = priceOverrides.get(itemId) ?? market;
-    if (sell == null) continue;
+    if (market == null && !priceOverrides.has(itemId)) continue;
+    const real = sales?.real.get(itemId);
+    const realSell = sellBasis === "real" && !priceOverrides.has(itemId) ? realSellPrice(market, real) : null;
+    const sell = priceOverrides.get(itemId) ?? realSell?.price ?? market!;
     let cost = unitCost(itemId, priceOverrides);
     let craftTime = 0;
     let costMarket: number | null = null;
@@ -233,6 +243,9 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
       sellPrice: sell,
       sellPriceMarket: market ?? sell,
       sellIsOverride: priceOverrides.has(itemId),
+      realBasis: realSell?.basis ?? null,
+      realVwap7d: real?.vwap ?? null,
+      realUnits7d: real?.units ?? 0,
       netSellPrice: netSell,
       craftCost: cost,
       craftCostMarket: costMarket ?? cost,

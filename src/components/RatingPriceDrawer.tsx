@@ -20,6 +20,8 @@ interface Props {
   books: Books; // order-book snapshot
   editable: boolean; // manual prices on
   itemId: number | null;
+  /** The rating's real sell price (7-day deals) when it sells at it; null otherwise. */
+  realSellPrice?: number | null;
   priceOverrides: Map<number, number>;
   priceMeta: Map<number, PriceEntry>;
   pricesLoading?: boolean;
@@ -33,6 +35,7 @@ export function RatingPriceDrawer({
   books,
   editable,
   itemId,
+  realSellPrice = null,
   priceOverrides,
   priceMeta,
   pricesLoading = false,
@@ -64,7 +67,7 @@ export function RatingPriceDrawer({
 
   const market = itemId != null ? lowestAsk(books, itemId) : undefined;
   const sellOverride = itemId != null ? priceOverrides.get(itemId) : undefined;
-  const sell = sellOverride ?? market ?? 0;
+  const sell = sellOverride ?? realSellPrice ?? market ?? 0;
   const craftCost = summary?.unitCraftCost ?? 0; // per unit: one run may make several
   const { feeFraction } = useSaleFees();
   const feePct = +(feeFraction * 100).toFixed(1);
@@ -95,6 +98,11 @@ export function RatingPriceDrawer({
                   />
                 ) : (
                   <Text strong>{market != null ? formatISKExact(market) : t("tree.priceUnknown")}</Text>
+                )}
+                {sellOverride == null && realSellPrice != null && (
+                  <Text type="secondary" style={{ fontSize: 11 }}>
+                    {t("drawer.realSellPrice", { value: formatISKExact(realSellPrice) })}
+                  </Text>
                 )}
                 {sellOverride != null && (
                   <Text type="secondary" style={{ fontSize: 11 }}>

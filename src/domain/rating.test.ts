@@ -299,6 +299,48 @@ describe("rankCraftProfits", () => {
   });
 });
 
+describe("rankCraftProfits: real sale price", () => {
+  const widget = mk({ itemId: 1, manufactureCost: 1000, materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 1 }] });
+  const sales = (real: [number, number, number][]) => ({
+    updatedAt: 0, startedAt: 0, items: new Map(), prices: new Map(), probable: new Map(),
+    real: new Map(real.map(([id, vwap, units]) => [id, { vwap, units }])),
+  });
+  const rank = (extra: Partial<Parameters<typeof rankCraftProfits>[0]>, overrides = noOverrides) => {
+    const data = gameData([widget], [[1, 5000], [2, 100]]);
+    return rankCraftProfits({ data, books: data.books, priceOverrides: overrides, levels: noLevels, ...extra })[0];
+  };
+
+  it("sells at the lower of the cheapest order and the 7-day VWAP", () => {
+    const row = rank({ sellBasis: "real", sales: sales([[1, 4500, 3]]) });
+    expect(row.sellPrice).toBe(4500);
+    expect(row.sellPriceMarket).toBe(5000);
+    expect(row.realBasis).toBe("real");
+    expect(row.realVwap7d).toBe(4500);
+    expect(row.realUnits7d).toBe(3);
+    expect(row.profit).toBe(4500 - 1100);
+  });
+
+  it("keeps an item without deals, priced at the cheapest order", () => {
+    const row = rank({ sellBasis: "real", sales: sales([]) });
+    expect(row.sellPrice).toBe(5000);
+    expect(row.realBasis).toBe("ask-fallback");
+    expect(row.realVwap7d).toBeNull();
+  });
+
+  it("a manual sell price wins over the real one", () => {
+    const row = rank({ sellBasis: "real", sales: sales([[1, 4500, 3]]) }, new Map([[1, 6000]]));
+    expect(row.sellPrice).toBe(6000);
+    expect(row.realBasis).toBeNull();
+  });
+
+  it("without sellBasis sells at the cheapest order, as before", () => {
+    const row = rank({ sales: sales([[1, 4500, 3]]) });
+    expect(row.sellPrice).toBe(5000);
+    expect(row.realBasis).toBeNull();
+    expect(row.realVwap7d).toBe(4500);
+  });
+});
+
 describe("recipeCategories", () => {
   it("повертає відсортований унікальний список категорій рецептів", () => {
     const a = mk({ itemId: 1, categoryName: "Ship", materials: [] });
