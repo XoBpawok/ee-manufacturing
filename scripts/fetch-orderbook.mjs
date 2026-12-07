@@ -15,7 +15,7 @@
 //   node scripts/fetch-orderbook.mjs              — always download fresh
 //   node scripts/fetch-orderbook.mjs --if-missing — skip if the snapshot exists
 //   --orders-out <file> — also write every player order with its id for track-sales.mjs:
-//     { fetched_at, failed: [type_id], orders: { [order_id]: [type_id, sold, issued_unix_s] } }
+//     { fetched_at, failed: [type_id], orders: { [order_id]: [type_id, sold, issued_unix_s, price] } }
 
 import { readFile, writeFile, access } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -41,7 +41,7 @@ function issuedSeconds(v) {
   return Number.isFinite(ms) ? Math.round(ms / 1000) : -1;
 }
 
-/** order_id → [type_id, sold, issued] of every player sell order seen (for --orders-out). */
+/** order_id → [type_id, sold, issued, price] of every player sell order seen (for --orders-out). */
 const rawOrders = {};
 
 async function exists(path) {
@@ -86,7 +86,7 @@ async function fetchBook(id) {
       if (o.vol_remaining_unlimited || o.npc || o.vol_entered_unlimited) continue;
       const sold = Math.max(0, (o.vol_entered ?? 0) - (o.vol_remaining ?? 0));
       const issued = issuedSeconds(o.issue_date);
-      rawOrders[o.order_id] = [id, sold, issued];
+      rawOrders[o.order_id] = [id, sold, issued, o.price];
     }
     const orders = sells
       .sort((a, b) => a.price - b.price)

@@ -9,6 +9,26 @@ export interface SalesData {
   startedAt: number;
   /** itemId → units sold over the last [24 h, 7 d, 30 d]; items without sales are absent. */
   items: Map<number, [number, number, number]>;
+  /** itemId → sale prices over the same windows (null: no sale with a known price there). */
+  prices: Map<number, (SalePrices | null)[]>;
+}
+
+/**
+ * Units one sell order sold between two tracker runs, at its price. Several buyers may hide in
+ * one deal: the game shows no single trades. `at` = the run that saw it (the sale happened in
+ * the ~6 h before).
+ */
+export interface SaleDeal {
+  at: number;
+  units: number;
+  price: number;
+}
+
+/** Prices tracked units sold at (each sell order fills at its own price). */
+export interface SalePrices {
+  avg: number;
+  min: number;
+  max: number;
 }
 
 const DAY = 86_400_000;
@@ -23,6 +43,12 @@ export function historyDays(sales: SalesData): number {
 export function soldUnits(sales: SalesData | null | undefined, itemId: number): [number, number, number] | null {
   if (!sales || historyDays(sales) <= 0) return null;
   return sales.items.get(itemId) ?? [0, 0, 0];
+}
+
+/** Sale prices over the three windows; null without any tracked priced sale. */
+export function soldPrices(sales: SalesData | null | undefined, itemId: number): (SalePrices | null)[] | null {
+  if (!sales || historyDays(sales) <= 0) return null;
+  return sales.prices.get(itemId) ?? null;
 }
 
 /** Observed sales per day: last 7 days (or the shorter history); null below a day of history. */

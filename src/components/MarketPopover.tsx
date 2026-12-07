@@ -10,7 +10,9 @@ import {
 } from "../api/orderbook";
 import { fillFromOrders, salesPerDay, soldFromOrder, type SellOrder } from "../domain/orderbook";
 import { loadSales } from "../api/sales";
-import { soldUnits, type SalesData } from "../domain/sales";
+import { soldPrices, soldUnits, type SalesData } from "../domain/sales";
+import { SoldPrices } from "./SoldPrices";
+import { SaleDealsModal, type SaleDealsTarget } from "./SaleDealsModal";
 import { formatISK, formatISKExact, formatQuantity, formatSalesPerDay } from "../domain/format";
 
 const { Text } = Typography;
@@ -31,7 +33,10 @@ interface Props {
 export function MarketPopover({ itemId, name, needed, calcPrice, calcPriceOverridden }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [deals, setDeals] = useState<SaleDealsTarget | null>(null);
   return (
+    <>
+    <SaleDealsModal target={deals} onClose={() => setDeals(null)} />
     <Popover
       open={open}
       onOpenChange={setOpen}
@@ -42,7 +47,21 @@ export function MarketPopover({ itemId, name, needed, calcPrice, calcPriceOverri
           {name} · <Text type="secondary">{t("market.title")}</Text>
         </span>
       }
-      content={open ? <MarketContent itemId={itemId} needed={needed} calcPrice={calcPrice} calcPriceOverridden={calcPriceOverridden} /> : null}
+      content={
+        open ? (
+          <MarketContent
+            itemId={itemId}
+            needed={needed}
+            calcPrice={calcPrice}
+            calcPriceOverridden={calcPriceOverridden}
+            onShowDeals={(currentSell) => {
+              // The modal lives outside the popover: a click in it would close (and destroy) the popover.
+              setOpen(false);
+              setDeals({ itemId, name, currentSell });
+            }}
+          />
+        ) : null
+      }
     >
       <Tooltip title={t("market.open")}>
         <Button
@@ -54,6 +73,7 @@ export function MarketPopover({ itemId, name, needed, calcPrice, calcPriceOverri
         />
       </Tooltip>
     </Popover>
+    </>
   );
 }
 
@@ -62,7 +82,13 @@ type State =
   | { status: "error"; rateLimited: boolean }
   | { status: "ok"; book: OrderBookSnapshot; stations: Record<string, string> };
 
-function MarketContent({ itemId, needed, calcPrice, calcPriceOverridden }: Omit<Props, "name">) {
+function MarketContent({
+  itemId,
+  needed,
+  calcPrice,
+  calcPriceOverridden,
+  onShowDeals,
+}: Omit<Props, "name"> & { onShowDeals: (currentSell: number) => void }) {
   const { t } = useTranslation();
   const [state, setState] = useState<State>({ status: "loading" });
   const [salesData, setSalesData] = useState<SalesData | null>(null);
@@ -109,6 +135,7 @@ function MarketContent({ itemId, needed, calcPrice, calcPriceOverridden }: Omit<
   const top = book.orders.slice(0, TOP_N);
   const sales = salesPerDay(book, Date.now());
   const sold = soldUnits(salesData, itemId);
+  const soldAt = soldPrices(salesData, itemId);
   const qty = (n: number) => (Number.isFinite(n) ? formatQuantity(n) : "∞");
 
   return (
@@ -161,6 +188,18 @@ function MarketContent({ itemId, needed, calcPrice, calcPriceOverridden }: Omit<
             {t("market.sold30", { day: formatQuantity(sold[0]), week: formatQuantity(sold[1]), month: formatQuantity(sold[2]) })}
           </Text>
         </Tooltip>
+      )}
+      {soldAt && (
+        <Tooltip title={t("market.soldPricesHint")}>
+          <div>
+            <SoldPrices prices={soldAt} currentSell={top[0].price} />
+          </div>
+        </Tooltip>
+      )}
+      {soldAt && (
+        <Button type="link" size="small" style={{ alignSelf: "flex-start", padding: 0 }} onClick={() => onShowDeals(top[0].price)}>
+          {t("deals.open")}
+        </Button>
       )}
       {sales != null && (
         <Tooltip title={t("rating.salesPerDayHint")}>

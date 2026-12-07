@@ -7,7 +7,7 @@ import { computeCalculation, type CalcParams } from "./tree";
 
 export { buyCost } from "./runCost";
 import { netSale } from "./fees";
-import { observedPerDay, soldUnits, type SalesData } from "./sales";
+import { observedPerDay, soldPrices, soldUnits, type SalePrices, type SalesData } from "./sales";
 
 export interface CraftProfit {
   itemId: number;
@@ -38,6 +38,8 @@ export interface CraftProfit {
   salesPerDay: number | null;
   /** Tracked units sold over the last [24 h, 7 d, 30 d]; null without tracked history. */
   sold: [number, number, number] | null;
+  /** Prices those units sold at, per window; null when none is known. */
+  soldPrices: (SalePrices | null)[] | null;
   /**
    * Profit the market can absorb per day: profit × min(sales/day, units one production
    * line makes per day). null when sales are unknown.
@@ -241,6 +243,7 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
       profitPerHour: craftTime > 0 ? profit / (craftTime / 3600) : 0,
       salesPerDay: perDay,
       sold: soldUnits(sales, itemId),
+      soldPrices: soldPrices(sales, itemId),
       profitPerDay: perDay == null ? null : profit * Math.min(perDay, perDayCapacity),
     });
   }

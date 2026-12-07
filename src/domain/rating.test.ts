@@ -137,10 +137,10 @@ describe("rankCraftProfits", () => {
     const run = (sales: Parameters<typeof rankCraftProfits>[0]["sales"]) =>
       rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now, sales })[0];
     // 10 days of history, 35 sold in 7 days → 5/day beats the 1/day estimate
-    const tracked = { updatedAt: now, startedAt: now - 10 * DAY, items: new Map([[1, [4, 35, 60] as [number, number, number]]]) };
+    const tracked = { updatedAt: now, startedAt: now - 10 * DAY, items: new Map([[1, [4, 35, 60] as [number, number, number]]]), prices: new Map() };
     expect(run(tracked)).toMatchObject({ salesPerDay: 5, sold: [4, 35, 60], profitPerDay: 500 });
     // 2 days of history, nothing sold → estimate stays, sold = zeros
-    expect(run({ updatedAt: now, startedAt: now - 2 * DAY, items: new Map() })).toMatchObject({ salesPerDay: 1, sold: [0, 0, 0] });
+    expect(run({ updatedAt: now, startedAt: now - 2 * DAY, items: new Map(), prices: new Map() })).toMatchObject({ salesPerDay: 1, sold: [0, 0, 0] });
     // no tracked data
     expect(run(null)).toMatchObject({ salesPerDay: 1, sold: null });
   });

@@ -7,12 +7,13 @@
 // never a reset. The site only gets the summary (public/data/sales.json).
 //
 // Usage:
-//   node scripts/track-sales.mjs --orders <orders.json> --out public/data/sales.json [--state <state.json>]
+//   node scripts/track-sales.mjs --orders <orders.json> --out public/data/sales.json \
+//     [--deals-out public/data/sales-deals.json] [--state <state.json>]
 //   <orders.json> comes from `fetch-orderbook.mjs --orders-out`.
 //   Locally with Supabase: node --env-file=.env.local scripts/track-sales.mjs ...
 
 import { readFile, writeFile } from "node:fs/promises";
-import { advance, summarize } from "./sales-tracker.mjs";
+import { advance, dealsFile, summarize } from "./sales-tracker.mjs";
 
 function arg(name, required = true) {
   const i = process.argv.indexOf(name);
@@ -75,6 +76,8 @@ async function main() {
   const summary = summarize(state);
   await store.save(state);
   await writeFile(arg("--out"), JSON.stringify(summary));
+  const dealsOut = arg("--deals-out", false);
+  if (dealsOut) await writeFile(dealsOut, JSON.stringify(dealsFile(state)));
   const days = (Date.parse(state.last_run) - Date.parse(state.started_at)) / 86_400_000;
   console.log(
     `track-sales: ${Object.keys(state.orders).length} orders tracked, ` +

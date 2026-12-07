@@ -19,6 +19,8 @@ import { loadDisabledCategories, saveDisabledCategories } from "../store/useCalc
 import { usePrices } from "../store/usePrices";
 import { ItemIcon } from "../components/ItemIcon";
 import { RatingPriceDrawer } from "../components/RatingPriceDrawer";
+import { SoldPrices } from "../components/SoldPrices";
+import { SaleDealsModal, type SaleDealsTarget } from "../components/SaleDealsModal";
 import { profitableRuns, type RunLimit } from "../domain/ratingLimit";
 import { formatDuration, formatISK, formatQuantity, formatSalesPerDay } from "../domain/format";
 
@@ -38,6 +40,7 @@ function buildColumns(
   locale: string,
   feeFraction: number,
   limitOf: (r: CraftProfit) => RunLimit,
+  onShowDeals: (target: SaleDealsTarget) => void,
 ): ColumnsType<CraftProfit> {
   const feePct = +(feeFraction * 100).toFixed(1);
   return [
@@ -185,7 +188,33 @@ function buildColumns(
       align: "right",
       sorter: (a, b, order) => nullsLast(a.sold?.[1] ?? null, b.sold?.[1] ?? null, order),
       render: (_: unknown, r: CraftProfit) =>
-        r.sold == null ? "—" : <span style={{ whiteSpace: "nowrap" }}>{r.sold.map(formatQuantity).join(" / ")}</span>,
+        r.sold == null ? (
+          "—"
+        ) : r.soldPrices ? (
+          <Tooltip
+            styles={{ root: { maxWidth: 460 } }}
+            title={
+              <>
+                <SoldPrices prices={r.soldPrices} currentSell={r.sellPriceMarket} inTooltip />
+                <div style={{ fontSize: 12, marginTop: 4, opacity: 0.75 }}>{t("deals.clickHint")}</div>
+              </>
+            }
+          >
+            <span
+              role="button"
+              tabIndex={0}
+              style={{ whiteSpace: "nowrap", borderBottom: "1px dotted currentColor", cursor: "pointer" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onShowDeals({ itemId: r.itemId, name: r.name, currentSell: r.sellPriceMarket });
+              }}
+            >
+              {r.sold.map(formatQuantity).join(" / ")}
+            </span>
+          </Tooltip>
+        ) : (
+          <span style={{ whiteSpace: "nowrap" }}>{r.sold.map(formatQuantity).join(" / ")}</span>
+        ),
     },
     {
       title: <Tooltip title={t("rating.profitPerDayHint")}>{t("rating.profitPerDay")}</Tooltip>,
@@ -228,6 +257,7 @@ export function RatingPage() {
   const overridesKey = JSON.stringify([...priceOverrides].sort((a, b) => a[0] - b[0]));
   const [disabledCategories, setDisabledCategories] = useState<Set<string>>(loadDisabledCategories);
   const [drawerItemId, setDrawerItemId] = useState<number | null>(null);
+  const [dealsTarget, setDealsTarget] = useState<SaleDealsTarget | null>(null);
   const { levels: skillLevels, levelsKey: skillsKey } = useSkillProfile();
 
   // Profitable-volume limits, computed on demand per rendered row and cached until inputs change.
@@ -259,7 +289,7 @@ export function RatingPage() {
     [limitCache, data, snapshot, overridesKey, skillLevels],
   );
   const columns = useMemo(
-    () => buildColumns(t, sales, i18n.language, feeFraction, limitOf),
+    () => buildColumns(t, sales, i18n.language, feeFraction, limitOf, setDealsTarget),
     [t, sales, i18n.language, feeFraction, limitOf],
   );
 
@@ -433,6 +463,7 @@ export function RatingPage() {
           onClick: () => setDrawerItemId(r.itemId),
         })}
       />
+      <SaleDealsModal target={dealsTarget} onClose={() => setDealsTarget(null)} />
       {data && snapshot && (
         <RatingPriceDrawer
           open={drawerItemId != null}

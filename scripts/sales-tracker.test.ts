@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { advance, summarize } from "./sales-tracker.mjs";
+import { advance, dealsFile, summarize } from "./sales-tracker.mjs";
 
 const H = 3_600_000;
 const T0 = Date.UTC(2026, 11, 1, 0);
 const at = (hours: number) => new Date(T0 + hours * H).toISOString();
 const sec = (hours: number) => Math.round((T0 + hours * H) / 1000);
 
-type Orders = Record<string, [number, number, number]>;
+type Orders = Record<string, [number, number, number] | [number, number, number, number]>;
 const obs = (hours: number, orders: Orders, failed: number[] = []) => ({ fetched_at: at(hours), failed, orders });
 
 describe("sales tracker", () => {
@@ -46,5 +46,41 @@ describe("sales tracker", () => {
     expect(s.orders[1]).toEqual([7, 1, sec(-1)]);
     s = advance(s, obs(12, { 1: [7, 4, sec(-1)], 2: [8, 0, sec(-1)] }));
     expect(summarize(s).items).toEqual({ 7: [3, 3, 3] });
+  });
+
+  it("records sale prices: average, lowest and highest per window", () => {
+    let s = advance(null, obs(0, { 1: [7, 0, sec(-1), 100], 2: [7, 0, sec(-1), 120] }));
+    s = advance(s, obs(6, { 1: [7, 3, sec(-1), 100], 2: [7, 1, sec(-1), 120] })); // 3×100 + 1×120
+    s = advance(s, obs(6 + 24 * 3, { 1: [7, 5, sec(-1), 90], 2: [7, 1, sec(-1), 120] })); // 2×90, days later
+    const sum = summarize(s);
+    expect(sum.items).toEqual({ 7: [2, 6, 6] });
+    expect(sum.prices[7][0]).toEqual([90, 90, 90]);
+    expect(sum.prices[7][1]).toEqual([(300 + 120 + 180) / 6, 90, 120]);
+    expect(JSON.parse(JSON.stringify(s))).toEqual(s); // state stays plain JSON
+  });
+
+  it("reads states and observations from before prices were tracked", () => {
+    // Old state: 3-element orders, numeric bucket.
+    let s = advance(null, obs(0, { 1: [7, 0, sec(-1)] }));
+    s = advance(s, obs(6, { 1: [7, 2, sec(-1)] }));
+    expect(s.buckets[at(6)]).toEqual({ 7: 2 });
+    expect(summarize(s).prices).toEqual({});
+    // Next run has prices: units add up, the price covers only the priced units.
+    s = advance(s, obs(12, { 1: [7, 3, sec(-1), 50] }));
+    const sum = summarize(s);
+    expect(sum.items).toEqual({ 7: [3, 3, 3] });
+    expect(sum.prices[7]).toEqual([[50, 50, 50], [50, 50, 50], [50, 50, 50]]);
+  });
+
+  it("keeps every priced deal, newest first, dropping old ones", () => {
+    let s = advance(null, obs(0, { 1: [7, 0, sec(-1), 100], 2: [8, 0, sec(-1)] }));
+    s = advance(s, obs(6, { 1: [7, 3, sec(-1), 100], 2: [8, 2, sec(-1)] })); // item 8 has no price → no deal
+    s = advance(s, obs(12, { 1: [7, 4, sec(-1), 95], 5: [7, 2, sec(8), 90] }));
+    expect(dealsFile(s).items).toEqual({
+      7: [[sec(12), 1, 95], [sec(12), 2, 90], [sec(6), 3, 100]],
+    });
+    s = advance(s, obs(12 + 24 * 32, {}));
+    expect(s.deals).toEqual({});
+    expect(dealsFile(s).items).toEqual({});
   });
 });

@@ -32,14 +32,14 @@ jobs:
       # Знімок живих sell-ордерів (перша сторінка кожного предмета) для рейтингу (~1 хв).
       - run: node scripts/fetch-orderbook.mjs --orders-out "$RUNNER_TEMP/orders.json"
       # Продажі між цим і попереднім знімком: стан — у Supabase (sales_state), на сайт — лише
-      # public/data/sales.json (24 год / 7 дн / 30 дн). Запис раз на 6 год заодно не дає безкоштовному
+      # public/data/sales.json (24 год / 7 дн / 30 дн) і sales-deals.json (кожна угода, вантажиться на вимогу). Запис раз на 6 год заодно не дає безкоштовному
       # проєкту Supabase заснути. Supabase недоступний → сайт деплоїться без цифр продажів.
       - name: Track sales
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/track-sales.mjs --orders "$RUNNER_TEMP/orders.json" --out public/data/sales.json
+        run: node scripts/track-sales.mjs --orders "$RUNNER_TEMP/orders.json" --out public/data/sales.json --deals-out public/data/sales-deals.json
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
