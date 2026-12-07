@@ -4,3 +4,6 @@ public/data/
 .DS_Store
 *.local
 *.tsbuildinfo
+
+# browser-check screenshots and page dumps
+.playwright-mcp/
