@@ -8,12 +8,13 @@
 //
 // Usage:
 //   node scripts/track-sales.mjs --orders <orders.json> --out public/data/sales.json \
-//     [--deals-out public/data/sales-deals.json] [--state <state.json>]
+//     [--market-dir public/data/market] [--state <state.json>]
 //   <orders.json> comes from `fetch-orderbook.mjs --orders-out`.
 //   Locally with Supabase: node --env-file=.env.local scripts/track-sales.mjs ...
 
-import { readFile, writeFile } from "node:fs/promises";
-import { advance, dealsFile, summarize } from "./sales-tracker.mjs";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { advance, marketFiles, summarize } from "./sales-tracker.mjs";
 
 function arg(name, required = true) {
   const i = process.argv.indexOf(name);
@@ -65,6 +66,13 @@ async function readJson(path) {
   }
 }
 
+/** One file per item ({type_id}.json); files of items that no longer have data are removed. */
+async function writeMarketFiles(dir, files) {
+  await mkdir(dir, { recursive: true });
+  for (const name of await readdir(dir)) if (name.endsWith(".json")) await rm(join(dir, name));
+  for (const [type, file] of Object.entries(files)) await writeFile(join(dir, `${type}.json`), JSON.stringify(file));
+}
+
 async function main() {
   const store = stateStore();
   const now = await readJson(arg("--orders"));
@@ -76,8 +84,8 @@ async function main() {
   const summary = summarize(state);
   await store.save(state);
   await writeFile(arg("--out"), JSON.stringify(summary));
-  const dealsOut = arg("--deals-out", false);
-  if (dealsOut) await writeFile(dealsOut, JSON.stringify(dealsFile(state)));
+  const marketDir = arg("--market-dir", false);
+  if (marketDir) await writeMarketFiles(marketDir, marketFiles(state));
   const days = (Date.parse(state.last_run) - Date.parse(state.started_at)) / 86_400_000;
   console.log(
     `track-sales: ${Object.keys(state.orders).length} orders tracked, ` +

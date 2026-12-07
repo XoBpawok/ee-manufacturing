@@ -41,7 +41,11 @@ const REAL_WINDOW_MS = 7 * DAY;
  *   buckets: Record<string, Record<string, Sold>>, // run hour (ISO) → type_id → sold
  *   probable?: Record<string, Record<string, Sold>>, // the same for probable sales (vanished orders)
  *   deals?: Record<string, Deal[]>,           // type_id → every priced sale (absent in older states)
+ *   asks?: Record<string, AskPoint[]>,        // type_id → cheapest ask over time (absent in older states)
  * }} State
+ * @typedef {[number, number, number]} AskPoint
+ *   [run time unix_s, cheapest price (0 = no sell orders), player units remaining on page 1] —
+ *   written when either number changes, or a day after the last point
  * @typedef {[number, number, number, number?]} Deal
  *   [run time unix_s, units, price, probable 0|1 (absent = 0)]: units one order sold between the
  *   previous run and this one, at the order's price — several buyers may hide in one deal, the
@@ -130,6 +134,26 @@ export function advance(prev, now) {
   }
   for (const [type, list] of Object.entries(newDeals)) deals[type] = [...(deals[type] ?? []), ...list];
 
+  const asks = {};
+  for (const [type, list] of Object.entries(prev?.asks ?? {})) {
+    const kept = list.filter((p) => p[0] >= keepAfter);
+    if (kept.length > 0) asks[type] = kept;
+  }
+  if (now.books) {
+    const failed = new Set(now.failed.map(String));
+    const types = new Set([...Object.keys(asks), ...Object.keys(now.books)]);
+    for (const type of types) {
+      if (failed.has(type)) continue;
+      const book = now.books[type];
+      const point = book ? [nowSec, book[2], book[3]] : [nowSec, 0, 0];
+      const list = asks[type] ?? [];
+      const last = list[list.length - 1];
+      const same = last && last[1] === point[1] && last[2] === point[2];
+      if (same && (point[1] === 0 || nowSec - last[0] < 86_400)) continue;
+      asks[type] = [...list, point];
+    }
+  }
+
   return {
     version: 1,
     started_at: prev?.started_at ?? now.fetched_at,
@@ -138,6 +162,7 @@ export function advance(prev, now) {
     buckets,
     probable: probableBuckets,
     deals,
+    asks,
   };
 }
 
@@ -213,17 +238,24 @@ export function summarize(state) {
 }
 
 /**
- * The site's public/data/sales-deals.json, loaded only when someone opens the list of deals:
- * every priced deal of the last 30 days, newest first.
+ * The site's public/data/market/{type_id}.json, loaded when someone opens the item's market
+ * card: deals (newest first) and cheapest-ask points (oldest first) of the last 30 days.
+ * Items with neither are absent.
  * @param {State} state
- * @returns {{ updated_at: string, items: Record<string, Deal[]> }}
+ * @returns {Record<string, { updated_at: string, started_at: string, deals: Deal[], asks: AskPoint[] }>}
  */
-export function dealsFile(state) {
+export function marketFiles(state) {
   const after = (Date.parse(state.last_run) - WINDOWS_MS[2]) / 1000;
-  const items = {};
+  const files = {};
+  const file = (type) =>
+    (files[type] ??= { updated_at: state.last_run, started_at: state.started_at, deals: [], asks: [] });
   for (const [type, list] of Object.entries(state.deals ?? {})) {
     const recent = list.filter((d) => d[0] > after).sort((a, b) => b[0] - a[0] || b[2] - a[2]);
-    if (recent.length > 0) items[type] = recent;
+    if (recent.length > 0) file(type).deals = recent;
   }
-  return { updated_at: state.last_run, items };
+  for (const [type, list] of Object.entries(state.asks ?? {})) {
+    const recent = list.filter((p) => p[0] > after);
+    if (recent.length > 0) file(type).asks = recent;
+  }
+  return files;
 }

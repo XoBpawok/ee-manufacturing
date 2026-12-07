@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advance, dealsFile, summarize } from "./sales-tracker.mjs";
+import { advance, marketFiles, summarize } from "./sales-tracker.mjs";
 
 const H = 3_600_000;
 const T0 = Date.UTC(2026, 11, 1, 0);
@@ -78,16 +78,15 @@ describe("sales tracker", () => {
     expect(sum.prices[7]).toEqual([[50, 50, 50], [50, 50, 50], [50, 50, 50]]);
   });
 
-  it("keeps every priced deal, newest first, dropping old ones", () => {
+  it("keeps every priced deal in the item's market file, newest first, dropping old ones", () => {
     let s = advance(null, obs(0, { 1: [7, 0, sec(-1), 100], 2: [8, 0, sec(-1)] }));
     s = advance(s, obs(6, { 1: [7, 3, sec(-1), 100], 2: [8, 2, sec(-1)] })); // item 8 has no price → no deal
     s = advance(s, obs(12, { 1: [7, 4, sec(-1), 95], 5: [7, 2, sec(8), 90] }));
-    expect(dealsFile(s).items).toEqual({
-      7: [[sec(12), 1, 95], [sec(12), 2, 90], [sec(6), 3, 100]],
-    });
+    expect(marketFiles(s)[7].deals).toEqual([[sec(12), 1, 95], [sec(12), 2, 90], [sec(6), 3, 100]]);
+    expect(marketFiles(s)[8]).toBeUndefined();
     s = advance(s, obs(12 + 24 * 32, {}));
     expect(s.deals).toEqual({});
-    expect(dealsFile(s).items).toEqual({});
+    expect(marketFiles(s)).toEqual({});
   });
 });
 
@@ -133,5 +132,46 @@ describe("vanished orders", () => {
     );
     s = advance(s, obs(6, { 1: [7, 2, sec(-1), 100, 7] }, [], { 7: [0, 100, 100, 7] }));
     expect(summarize(s).real).toEqual({ 7: [90, 4] });
+  });
+});
+
+describe("cheapest ask history", () => {
+  it("records the cheapest ask only when it changes, plus once a day", () => {
+    let s = advance(null, obs(0, {}, [], { 7: [0, 100, 100, 5] }));
+    s = advance(s, obs(6, {}, [], { 7: [0, 100, 100, 5] })); // same → no point
+    s = advance(s, obs(12, {}, [], { 7: [0, 100, 90, 8] })); // changed
+    s = advance(s, obs(36, {}, [], { 7: [0, 100, 90, 8] })); // same, but ≥ 24 h since the last point
+    expect(s.asks[7]).toEqual([[sec(0), 100, 5], [sec(12), 90, 8], [sec(36), 90, 8]]);
+  });
+
+  it("marks an item that left the market with a zero point, once", () => {
+    let s = advance(null, obs(0, {}, [], { 7: [0, 100, 100, 5] }));
+    s = advance(s, obs(6, {}, [], {}));
+    s = advance(s, obs(12, {}, [], {}));
+    expect(s.asks[7]).toEqual([[sec(0), 100, 5], [sec(6), 0, 0]]);
+  });
+
+  it("writes no ask point for an item whose request failed", () => {
+    let s = advance(null, obs(0, {}, [], { 7: [0, 100, 100, 5] }));
+    s = advance(s, obs(6, {}, [7], {}));
+    expect(s.asks[7]).toEqual([[sec(0), 100, 5]]);
+  });
+
+  it("keeps asks from observations without books untouched", () => {
+    let s = advance(null, obs(0, {}, [], { 7: [0, 100, 100, 5] }));
+    s = advance(s, obs(6, {}));
+    expect(s.asks[7]).toEqual([[sec(0), 100, 5]]);
+  });
+
+  it("market files hold 30 days of asks, oldest first, and drop items without data", () => {
+    let s = advance(null, obs(0, {}, [], { 7: [0, 100, 100, 5], 8: [0, 50, 50, 1] }));
+    s = advance(s, obs(24 * 25, {}, [], { 7: [0, 100, 90, 5], 8: [0, 50, 50, 1] }));
+    s = advance(s, obs(24 * 31, {}, [], { 7: [0, 100, 80, 5], 8: [0, 50, 50, 1] }));
+    const files = marketFiles(s);
+    expect(files[7].asks).toEqual([[sec(24 * 25), 90, 5], [sec(24 * 31), 80, 5]]);
+    expect(files[7].deals).toEqual([]);
+    expect(files[7].updated_at).toBe(at(24 * 31));
+    expect(files[7].started_at).toBe(at(0));
+    expect(files[8].asks).toEqual([[sec(24 * 25), 50, 1], [sec(24 * 31), 50, 1]]); // daily points keep the line going
   });
 });
