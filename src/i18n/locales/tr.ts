@@ -191,7 +191,7 @@ const tr: Resource = {
     profitPerDay: "Kâr/gün",
     profitPerDayHint: "Kâr × günde gerçekten satılan adet (en fazla bir üretim hattının ürettiği kadar).",
     total: "Toplam: {{count}}",
-    description: "Üretim maliyeti becerilerinizle ham maddeye kadar: ham maddeler ve planlar bir çalıştırma için emirlerden alınır (yetmezse hesaplayıcının planına göre bazı ara ürünler hazır alınır, «kısmen satın alınır» işaretiyle; yine olmazsa öğe çıkar); satış fiyatı = en ucuz emir. Ayrıntı için satıra tıklayın.",
+    description: "Üretim maliyeti becerilerinizle ham maddeye kadar: ham maddeler ve planlar bir çalıştırma için emirlerden alınır (yetmezse hesaplayıcının planına göre bazı ara ürünler hazır alınır, «kısmen satın alınır» işaretiyle; yine olmazsa öğe çıkar); satış fiyatı = gerçek fiyat (en ucuz emir ile 7 günlük ortalama işlem fiyatından düşük olanı; işlem yoksa en ucuz emir) ya da en ucuz emir, seçiciye göre. Ayrıntı için satıra tıklayın.",
     categories: "Kategoriler:",
     worthUntil: "Şuna kadar kârlı, adet",
     worthUntilHint: "Hammadde fiyatlarının artışı (piyasa emirlerine göre) kârı yemeden önce kaç adet üretmenin hâlâ kârlı olduğu: her ek üretim, satışta getirdiğinden fazlaya mal olmadığı sürece. Satış fiyatı sabit kabul edilir. Yalnızca geçerli sayfadaki satırlar için hesaplanır, bu yüzden bu sütun sıralanamaz. «—» ilk üretimde bile zarar demektir; «≥» sınırın hesaplama tavanının üzerinde olduğu anlamına gelir.",

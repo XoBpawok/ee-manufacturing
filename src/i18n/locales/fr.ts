@@ -191,7 +191,7 @@ const fr: Resource = {
     profitPerDay: "Profit/jour",
     profitPerDayHint: "Profit × unités réellement vendues par jour (au plus ce que produit une ligne).",
     total: "Total : {{count}}",
-    description: "Coût de fabrication jusqu'aux matières premières avec vos compétences : matières et plans achetés sur les ordres pour un cycle (pas assez → certains intermédiaires sont achetés tout faits selon le plan du calculateur, marqué « en partie acheté » ; sinon l'objet est exclu) ; prix de vente = ordre le moins cher. Cliquez une ligne pour les détails.",
+    description: "Coût de fabrication jusqu'aux matières premières avec vos compétences : matières et plans achetés sur les ordres pour un cycle (pas assez → certains intermédiaires sont achetés tout faits selon le plan du calculateur, marqué « en partie acheté » ; sinon l'objet est exclu) ; prix de vente = le prix réel (le plus bas entre l'ordre le moins cher et le prix moyen des ventes sur 7 jours ; sans ventes, l'ordre le moins cher) ou l'ordre le moins cher, selon le sélecteur. Cliquez une ligne pour les détails.",
     categories: "Catégories :",
     worthUntil: "Rentable jusqu'à, pcs",
     worthUntilHint: "Combien d'unités restent rentables avant que la hausse du prix des matériaux (d'après les ordres du marché) n'absorbe le bénéfice : tant que chaque production supplémentaire coûte moins qu'elle ne rapporte. Le prix de vente est supposé fixe. Calculé uniquement pour les lignes de la page affichée, donc cette colonne n'est pas triable. « — » signifie perte dès la première production ; « ≥ » signifie que la limite dépasse le plafond de calcul.",

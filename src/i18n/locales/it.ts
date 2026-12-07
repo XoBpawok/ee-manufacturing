@@ -191,7 +191,7 @@ const it: Resource = {
     profitPerDay: "Profitto/giorno",
     profitPerDayHint: "Profitto × unità effettivamente vendute al giorno (al massimo quanto produce una linea).",
     total: "Totale: {{count}}",
-    description: "Costo di produzione fino alle materie prime con le tue abilità: materie e progetti comprati dagli ordini per un ciclo (non abbastanza → alcuni intermedi comprati già pronti secondo il piano del calcolatore, segnati «in parte acquistato»; altrimenti escluso); prezzo di vendita = ordine più economico. Clic su una riga per i dettagli.",
+    description: "Costo di produzione fino alle materie prime con le tue abilità: materie e progetti comprati dagli ordini per un ciclo (non abbastanza → alcuni intermedi comprati già pronti secondo il piano del calcolatore, segnati «in parte acquistato»; altrimenti escluso); prezzo di vendita = quello reale (il minore tra l'ordine più economico e il prezzo medio degli scambi a 7 giorni; senza scambi, l'ordine più economico) o l'ordine più economico, secondo il selettore. Clic su una riga per i dettagli.",
     categories: "Categorie:",
     worthUntil: "Conviene fino a, pz.",
     worthUntilHint: "Quante unità conviene ancora produrre prima che l'aumento del prezzo dei materiali (dagli ordini di mercato) si mangi il profitto: finché ogni produzione in più costa non più di quanto rende. Il prezzo di vendita è considerato fisso. Calcolato solo per le righe della pagina corrente, quindi la colonna non è ordinabile. «—» significa perdita già alla prima produzione; «≥» significa che il limite supera il tetto di calcolo.",

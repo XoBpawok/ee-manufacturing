@@ -191,7 +191,7 @@ const de: Resource = {
     profitPerDay: "Gewinn/Tag",
     profitPerDayHint: "Gewinn × tatsächlich pro Tag verkaufte Einheiten (höchstens so viel wie eine Produktionslinie herstellt).",
     total: "Gesamt: {{count}}",
-    description: "Herstellkosten bis zu Rohstoffen mit deinen Skills: Rohstoffe und Blaupausen werden für einen Durchlauf aus Marktaufträgen gekauft (zu wenig → einige Zwischenprodukte werden nach dem Plan des Rechners fertig gekauft, Markierung „teils gekauft“; sonst fällt das Item raus); Verkaufspreis = günstigster Auftrag. Zeile anklicken für Details.",
+    description: "Herstellkosten bis zu Rohstoffen mit deinen Skills: Rohstoffe und Blaupausen werden für einen Durchlauf aus Marktaufträgen gekauft (zu wenig → einige Zwischenprodukte werden nach dem Plan des Rechners fertig gekauft, Markierung „teils gekauft“; sonst fällt das Item raus); Verkaufspreis = real (der niedrigere aus günstigstem Auftrag und Durchschnittspreis der Deals der letzten 7 Tage; ohne Deals — günstigster Auftrag) oder günstigster Auftrag, je nach Schalter. Zeile anklicken für Details.",
     categories: "Kategorien:",
     worthUntil: "Lohnt sich bis, Stk.",
     worthUntilHint: "Wie viele Stück sich noch lohnen, bevor steigende Rohstoffpreise (aus den Marktaufträgen) den Gewinn auffressen: solange jeder weitere Durchlauf nicht mehr kostet, als er einbringt. Der Verkaufspreis gilt als unveränderlich. Nur für die Zeilen der aktuellen Seite berechnet, daher nicht sortierbar. „—“ heißt Verlust schon beim ersten Durchlauf; „≥“ heißt, die Grenze liegt über der Berechnungsobergrenze.",

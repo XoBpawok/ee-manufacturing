@@ -191,7 +191,7 @@ const pt: Resource = {
     profitPerDay: "Lucro/dia",
     profitPerDayHint: "Lucro × unidades realmente vendidas por dia (no máximo o que uma linha produz).",
     total: "Total: {{count}}",
-    description: "Custo de fabricação até matérias-primas com suas habilidades: matérias e plantas compradas das ordens para uma execução (insuficiente → alguns intermediários são comprados prontos pelo plano da calculadora, marcados «parte comprada»; ainda impossível → item sai); preço de venda = ordem mais barata. Clique numa linha para detalhes.",
+    description: "Custo de fabricação até matérias-primas com suas habilidades: matérias e plantas compradas das ordens para uma execução (insuficiente → alguns intermediários são comprados prontos pelo plano da calculadora, marcados «parte comprada»; ainda impossível → item sai); preço de venda = o real (o menor entre a ordem mais barata e o preço médio dos negócios de 7 dias; sem negócios, a ordem mais barata) ou a ordem mais barata, conforme o seletor. Clique numa linha para detalhes.",
     categories: "Categorias:",
     worthUntil: "Compensa até, un.",
     worthUntilHint: "Quantas unidades ainda compensa produzir antes que a alta do preço dos materiais (pelas ordens do mercado) coma o lucro: enquanto cada produção adicional custar não mais do que rende. O preço de venda é considerado fixo. Calculado apenas para as linhas da página atual, por isso a coluna não pode ser ordenada. «—» significa prejuízo já na primeira produção; «≥» significa que o limite está acima do teto de cálculo.",

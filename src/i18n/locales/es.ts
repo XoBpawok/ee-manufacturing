@@ -191,7 +191,7 @@ const es: Resource = {
     profitPerDay: "Beneficio/día",
     profitPerDayHint: "Beneficio × unidades que realmente se venden por día (máximo lo que produce una línea).",
     total: "Total: {{count}}",
-    description: "Coste de fabricación hasta materias primas con tus habilidades: materias y planos comprados de órdenes para una tanda (si no hay suficiente, algunos intermedios se compran hechos según el plan de la calculadora, marcados «parte comprada»; si aun así no se puede, se excluye); precio de venta = orden más barata. Haz clic en una fila para detalles.",
+    description: "Coste de fabricación hasta materias primas con tus habilidades: materias y planos comprados de órdenes para una tanda (si no hay suficiente, algunos intermedios se compran hechos según el plan de la calculadora, marcados «parte comprada»; si aun así no se puede, se excluye); precio de venta = el real (el menor entre la orden más barata y el precio medio de los tratos de 7 días; sin tratos, la orden más barata) o la orden más barata, según el selector. Haz clic en una fila para detalles.",
     categories: "Categorías:",
     worthUntil: "Rentable hasta, uds.",
     worthUntilHint: "Cuántas unidades siguen siendo rentables antes de que la subida del precio de los materiales (según las órdenes del mercado) se coma el beneficio: mientras cada ejecución adicional cueste no más de lo que se obtiene al vender. Se supone que el precio de venta no cambia. Solo se calcula para las filas de la página actual, por eso esta columna no se puede ordenar. «—» significa pérdida ya en la primera ejecución; «≥» significa que el límite supera el tope de cálculo.",

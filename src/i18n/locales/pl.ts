@@ -191,7 +191,7 @@ const pl: Resource = {
     profitPerDay: "Zysk/dzień",
     profitPerDayHint: "Zysk × sztuki faktycznie sprzedawane dziennie (najwyżej tyle, ile zrobi jedna linia).",
     total: "Razem: {{count}}",
-    description: "Koszt produkcji do surowców z Twoimi umiejętnościami: surowce i blueprinty kupowane ze zleceń na jeden przebieg (za mało → część półproduktów kupujemy gotowych wg planu kalkulatora, oznaczenie „częściowo kupowane”; nadal się nie da → przedmiot odpada); cena sprzedaży = najtańsze zlecenie. Kliknij wiersz, by zobaczyć szczegóły.",
+    description: "Koszt produkcji do surowców z Twoimi umiejętnościami: surowce i blueprinty kupowane ze zleceń na jeden przebieg (za mało → część półproduktów kupujemy gotowych wg planu kalkulatora, oznaczenie „częściowo kupowane”; nadal się nie da → przedmiot odpada); cena sprzedaży = realna (niższa z najtańszego zlecenia i średniej ceny transakcji z 7 dni; bez transakcji — najtańsze zlecenie) lub najtańsze zlecenie, zależnie od przełącznika. Kliknij wiersz, by zobaczyć szczegóły.",
     categories: "Kategorie:",
     worthUntil: "Opłaca się do, szt.",
     worthUntilHint: "Ile sztuk nadal opłaca się wytwarzać, zanim rosnące ceny surowców (ze zleceń rynkowych) zjedzą zysk: dopóki każde kolejne wytworzenie kosztuje nie więcej, niż daje sprzedaż. Cena sprzedaży jest uznawana za stałą. Liczone tylko dla wierszy bieżącej strony, więc tej kolumny nie można sortować. „—” oznacza stratę już przy pierwszym wytworzeniu; „≥” oznacza, że granica jest powyżej limitu obliczeń.",
