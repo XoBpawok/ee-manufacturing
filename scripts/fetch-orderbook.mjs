@@ -15,7 +15,8 @@
 //   node scripts/fetch-orderbook.mjs              — always download fresh
 //   node scripts/fetch-orderbook.mjs --if-missing — skip if the snapshot exists
 //   --orders-out <file> — also write every player order with its id for track-sales.mjs:
-//     { fetched_at, failed: [type_id], orders: { [order_id]: [type_id, sold, issued_unix_s, price] } }
+//     { fetched_at, failed: [type_id], orders: { [order_id]: [type_id, sold, issued_unix_s, price, remaining] },
+//       books: { [type_id]: [has_more 0|1, highest price, lowest price, player units remaining] } }
 
 import { readFile, writeFile, access } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -43,6 +44,8 @@ function issuedSeconds(v) {
 
 /** order_id → [type_id, sold, issued, price] of every player sell order seen (for --orders-out). */
 const rawOrders = {};
+/** type_id → [has_more 0|1, highest price, lowest price, player units remaining] of page 1 (for --orders-out). */
+const rawBooks = {};
 
 async function exists(path) {
   try {
@@ -86,7 +89,14 @@ async function fetchBook(id) {
       if (o.vol_remaining_unlimited || o.npc || o.vol_entered_unlimited) continue;
       const sold = Math.max(0, (o.vol_entered ?? 0) - (o.vol_remaining ?? 0));
       const issued = issuedSeconds(o.issue_date);
-      rawOrders[o.order_id] = [id, sold, issued, o.price];
+      rawOrders[o.order_id] = [id, sold, issued, o.price, o.vol_remaining ?? 0];
+    }
+    if (sells.length > 0) {
+      const prices = sells.map((o) => o.price);
+      const volume = sells
+        .filter((o) => !(o.vol_remaining_unlimited || o.npc || o.vol_entered_unlimited))
+        .reduce((s, o) => s + (o.vol_remaining ?? 0), 0);
+      rawBooks[id] = [j.has_more ? 1 : 0, Math.max(...prices), Math.min(...prices), volume];
     }
     const orders = sells
       .sort((a, b) => a.price - b.price)
@@ -138,7 +148,7 @@ async function main() {
   await writeFile(OUT, JSON.stringify(out));
   const ordersOut = process.argv[process.argv.indexOf("--orders-out") + 1];
   if (process.argv.includes("--orders-out") && ordersOut) {
-    await writeFile(ordersOut, JSON.stringify({ fetched_at: out.fetched_at, failed: failedIds, orders: rawOrders }));
+    await writeFile(ordersOut, JSON.stringify({ fetched_at: out.fetched_at, failed: failedIds, orders: rawOrders, books: rawBooks }));
     console.log(`fetch-orderbook: ${Object.keys(rawOrders).length} player orders → ${ordersOut}`);
   }
 }

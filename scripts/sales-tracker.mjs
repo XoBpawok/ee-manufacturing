@@ -12,11 +12,24 @@ const DAY = 24 * HOUR;
 export const KEEP_MS = 31 * DAY;
 /** Reported windows: last 24 h, 7 days, 30 days. */
 export const WINDOWS_MS = [DAY, 7 * DAY, 30 * DAY];
+/**
+ * A sell order lives 7 days. One that vanished at this age or older may have expired between
+ * runs (they are 6 h apart), so its disappearance is not taken as a sale.
+ */
+export const EXPIRY_GUARD_S = 6.5 * 86_400;
+/** Window of the real sale price (VWAP of every deal). */
+const REAL_WINDOW_MS = 7 * DAY;
 
 /**
- * @typedef {[number, number, number, number?]} RawOrder
- *   [type_id, sold, issued_unix_s (−1 unknown), price (absent in states/observations before prices were tracked)]
- * @typedef {{ fetched_at: string, failed: number[], orders: Record<string, RawOrder> }} Observation
+ * @typedef {[number, number, number, number?, number?]} RawOrder
+ *   [type_id, sold, issued_unix_s (−1 unknown), price, remaining] — price and remaining are
+ *   absent in states/observations written before they were tracked
+ * @typedef {[number, number, number, number]} RawBook
+ *   [has_more 0|1, highest price on page 1, lowest price, units remaining on player orders of page 1]
+ * @typedef {{
+ *   fetched_at: string, failed: number[], orders: Record<string, RawOrder>,
+ *   books?: Record<string, RawBook>,          // every item with sell orders (absent in older observations)
+ * }} Observation
  * @typedef {number | [number, number, number, number, number]} Sold
  *   units sold — a bare number in buckets written before prices were tracked, else
  *   [units, priced units, ISK of the priced units, lowest price, highest price]
@@ -26,11 +39,14 @@ export const WINDOWS_MS = [DAY, 7 * DAY, 30 * DAY];
  *   last_run: string,
  *   orders: Record<string, RawOrder>,         // orders seen on the last run
  *   buckets: Record<string, Record<string, Sold>>, // run hour (ISO) → type_id → sold
+ *   probable?: Record<string, Record<string, Sold>>, // the same for probable sales (vanished orders)
  *   deals?: Record<string, Deal[]>,           // type_id → every priced sale (absent in older states)
  * }} State
- * @typedef {[number, number, number]} Deal
- *   [run time unix_s, units, price]: units one order sold between the previous run and this one,
- *   at the order's price — several buyers may hide in one deal, the game shows no single trades.
+ * @typedef {[number, number, number, number?]} Deal
+ *   [run time unix_s, units, price, probable 0|1 (absent = 0)]: units one order sold between the
+ *   previous run and this one, at the order's price — several buyers may hide in one deal, the
+ *   game shows no single trades. Probable: the order vanished before it could expire, with
+ *   `remaining` units — bought out, or cancelled (not distinguishable).
  */
 
 /** @param {Sold | undefined} v @returns {[number, number, number, number, number]} */
@@ -57,6 +73,7 @@ export function advance(prev, now) {
   const nowMs = Date.parse(now.fetched_at);
   const prevMs = prev ? Date.parse(prev.last_run) : NaN;
   const sold = {};
+  const probable = {};
   const nowSec = Math.round(nowMs / 1000);
   /** @type {Record<string, Deal[]>} */
   const newDeals = {};
@@ -78,6 +95,22 @@ export function advance(prev, now) {
     // of its past sales is unknown — not counted.
   }
 
+  // Orders that vanished: bought out, cancelled, expired or pushed past page 1 by cheaper ones.
+  // Taken as probable sales of their remaining units unless they may have expired or moved off
+  // page 1; nothing is known without remaining (older state) or the book (older observation).
+  if (prev) {
+    const failed = new Set(now.failed);
+    for (const [id, [type, , issued, price, remaining]] of Object.entries(prev.orders)) {
+      if (id in now.orders || failed.has(type) || !now.books) continue;
+      if (remaining == null || remaining <= 0 || price == null || price <= 0 || issued < 0) continue;
+      if (nowSec - issued >= EXPIRY_GUARD_S) continue;
+      const book = now.books[type];
+      if (book && book[0] === 1 && price > book[1]) continue;
+      probable[type] = addSold(probable[type], [remaining, remaining, remaining * price, price, price]);
+      (newDeals[type] ??= []).push([nowSec, remaining, price, 1]);
+    }
+  }
+
   // Items whose request failed this run keep their previous orders, so their sales are
   // counted on the next successful run instead of being lost.
   const orders = { ...now.orders };
@@ -86,16 +119,8 @@ export function advance(prev, now) {
     for (const [id, o] of Object.entries(prev.orders)) if (failed.has(o[0]) && !(id in orders)) orders[id] = o;
   }
 
-  const buckets = {};
-  for (const [key, b] of Object.entries(prev?.buckets ?? {})) {
-    if (nowMs - Date.parse(key) <= KEEP_MS) buckets[key] = b;
-  }
-  if (Object.keys(sold).length > 0) {
-    const key = new Date(Math.floor(nowMs / HOUR) * HOUR).toISOString();
-    const b = { ...(buckets[key] ?? {}) };
-    for (const [type, v] of Object.entries(sold)) b[type] = addSold(b[type], v);
-    buckets[key] = b;
-  }
+  const buckets = addBucket(prev?.buckets, sold, nowMs);
+  const probableBuckets = addBucket(prev?.probable, probable, nowMs);
 
   const deals = {};
   const keepAfter = (nowMs - KEEP_MS) / 1000;
@@ -111,8 +136,39 @@ export function advance(prev, now) {
     last_run: now.fetched_at,
     orders,
     buckets,
+    probable: probableBuckets,
     deals,
   };
+}
+
+/** Buckets younger than KEEP_MS plus this run's sales under its hour. */
+function addBucket(prevBuckets, sold, nowMs) {
+  const buckets = {};
+  for (const [key, b] of Object.entries(prevBuckets ?? {})) {
+    if (nowMs - Date.parse(key) <= KEEP_MS) buckets[key] = b;
+  }
+  if (Object.keys(sold).length > 0) {
+    const key = new Date(Math.floor(nowMs / HOUR) * HOUR).toISOString();
+    const b = { ...(buckets[key] ?? {}) };
+    for (const [type, v] of Object.entries(sold)) b[type] = addSold(b[type], v);
+    buckets[key] = b;
+  }
+  return buckets;
+}
+
+/** Units per item over the windows from a set of buckets. @returns {Record<string, [number, number, number, number, number][]>} */
+function windowSums(buckets, nowMs) {
+  const acc = {};
+  for (const [key, b] of Object.entries(buckets ?? {})) {
+    const age = nowMs - Date.parse(key);
+    for (const [type, v] of Object.entries(b)) {
+      const row = (acc[type] ??= WINDOWS_MS.map(() => 0));
+      WINDOWS_MS.forEach((w, i) => {
+        if (age < w) row[i] = addSold(row[i], v);
+      });
+    }
+  }
+  return Object.fromEntries(Object.entries(acc).map(([type, sums]) => [type, sums.map(soldTuple)]));
 }
 
 /**
@@ -124,29 +180,36 @@ export function advance(prev, now) {
  *   updated_at: string, started_at: string,
  *   items: Record<string, [number, number, number]>,
  *   prices: Record<string, ([number, number, number] | null)[]>,
+ *   probable: Record<string, [number, number, number]>,  // probable sales (vanished orders), not in items
+ *   real: Record<string, [number, number]>,               // [VWAP, units] of every deal over 7 days
  * }}
  */
 export function summarize(state) {
   const nowMs = Date.parse(state.last_run);
-  const acc = {}; // type → per window Sold tuple
-  for (const [key, b] of Object.entries(state.buckets)) {
-    const age = nowMs - Date.parse(key);
-    for (const [type, v] of Object.entries(b)) {
-      const row = (acc[type] ??= WINDOWS_MS.map(() => 0));
-      WINDOWS_MS.forEach((w, i) => {
-        if (age < w) row[i] = addSold(row[i], v);
-      });
-    }
-  }
   const items = {};
   const prices = {};
-  for (const [type, sums] of Object.entries(acc)) {
-    const row = sums.map(soldTuple);
+  for (const [type, row] of Object.entries(windowSums(state.buckets, nowMs))) {
     if (row[2][0] === 0) continue;
     items[type] = row.map((t) => t[0]);
     if (row[2][1] > 0) prices[type] = row.map((t) => (t[1] > 0 ? [t[2] / t[1], t[3], t[4]] : null));
   }
-  return { updated_at: state.last_run, started_at: state.started_at, items, prices };
+  const probable = {};
+  for (const [type, row] of Object.entries(windowSums(state.probable, nowMs))) {
+    if (row[2][0] > 0) probable[type] = row.map((t) => t[0]);
+  }
+  const real = {};
+  const after = (nowMs - REAL_WINDOW_MS) / 1000;
+  for (const [type, list] of Object.entries(state.deals ?? {})) {
+    let units = 0;
+    let isk = 0;
+    for (const [t, n, p] of list) {
+      if (t <= after) continue;
+      units += n;
+      isk += n * p;
+    }
+    if (units > 0) real[type] = [isk / units, units];
+  }
+  return { updated_at: state.last_run, started_at: state.started_at, items, prices, probable, real };
 }
 
 /**
