@@ -80,6 +80,7 @@ export function FeedbackButton() {
         type="primary"
         tooltip={t("feedback.button")}
         onClick={() => setOpen(true)}
+        style={{ insetBlockEnd: "calc(env(safe-area-inset-bottom) + 72px)" }}
       />
       <Modal
         title={t("feedback.title")}

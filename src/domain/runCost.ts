@@ -1,5 +1,5 @@
 import type { GameData } from "../api/types";
-import { effectiveQuantity, type SkillLevels } from "./skills";
+import { effectiveJobCost, effectiveQuantity, type SkillLevels } from "./skills";
 import { fillFromOrders, quote, type Books } from "./orderbook";
 
 /**
@@ -62,7 +62,7 @@ export function flattenRun(
     const recipe = data.recipeByItemId.get(itemId)!;
     const attempts = units / (recipe.outputNumber * recipe.passRate);
     inProgress.add(itemId);
-    flat.jobs += recipe.manufactureCost * attempts;
+    flat.jobs += effectiveJobCost(recipe, levels, data.skillByName) * attempts;
     for (const m of recipe.materials) {
       const perRun =
         recipe.kind === "manufacture"

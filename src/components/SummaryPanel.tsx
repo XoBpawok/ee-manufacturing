@@ -406,6 +406,7 @@ export function SummaryPanel({
                 rowKey="itemId"
                 pagination={false}
                 size="small"
+                scroll={{ x: "max-content" }}
                 summary={() => (
                   <Table.Summary.Row>
                     <Table.Summary.Cell index={0} colSpan={4}>
@@ -429,6 +430,7 @@ export function SummaryPanel({
                 rowKey="type"
                 pagination={false}
                 size="small"
+                scroll={{ x: "max-content" }}
               />
             ),
           },
@@ -442,6 +444,7 @@ export function SummaryPanel({
                 rowKey="itemId"
                 pagination={false}
                 size="small"
+                scroll={{ x: "max-content" }}
               />
             ),
           },

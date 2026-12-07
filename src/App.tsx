@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { ConfigProvider, Layout, Menu, Switch, Tooltip, Typography, theme } from "antd";
+import { useEffect, useState } from "react";
+import { Button, ConfigProvider, Drawer, Grid, Layout, Menu, Space, Switch, Tooltip, Typography, theme } from "antd";
+import { CalculatorOutlined, CloseOutlined, ExperimentOutlined, MenuOutlined, TrophyOutlined } from "@ant-design/icons";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { antdLocaleFor } from "./i18n/languages";
@@ -12,11 +13,36 @@ import { useManualPrices } from "./store/manualPrices";
 const { Header, Content } = Layout;
 const { Title } = Typography;
 
+const NAV_HEIGHT = 56;
+
+function navKey(pathname: string): string {
+  return pathname === "/rating" || pathname === "/skills" ? pathname : "/";
+}
+
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const { manual, setManual } = useManualPrices();
+  const screens = Grid.useBreakpoint();
+  // Before the first measurement every breakpoint is undefined: assume desktop.
+  const mobile = screens.md === false;
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const selected = navKey(location.pathname);
+  useEffect(() => setSettingsOpen(false), [location.pathname]);
+  const navItems = [
+    { key: "/", icon: <CalculatorOutlined />, label: t("nav.calculator") },
+    { key: "/rating", icon: <TrophyOutlined />, label: t("nav.rating") },
+    { key: "/skills", icon: <ExperimentOutlined />, label: t("nav.skills") },
+  ];
+  const manualSwitch = (
+    <Tooltip title={t("nav.manualPricesHint")}>
+      <label style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "rgba(255,255,255,0.85)", whiteSpace: "nowrap", cursor: "pointer" }}>
+        <Switch size="small" checked={manual} onChange={setManual} />
+        {t("nav.manualPrices")}
+      </label>
+    </Tooltip>
+  );
 
   useEffect(() => {
     document.title = `EVE Echoes — ${t("nav.calculator")}`;
@@ -41,33 +67,111 @@ export default function App() {
     >
       <LanguagePrompt />
       <Layout style={{ minHeight: "100vh" }}>
-        <Header style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <Title level={4} style={{ color: "#fff", margin: 0, whiteSpace: "nowrap" }}>
+        <Header
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: mobile ? 12 : 24,
+            paddingInline: mobile ? 16 : 50,
+            position: mobile ? "sticky" : undefined,
+            top: 0,
+            zIndex: 10,
+          }}
+        >
+          <Title level={4} style={{ color: "#fff", margin: 0, whiteSpace: "nowrap", flex: mobile ? 1 : undefined }}>
             EVE Echoes
           </Title>
-          <Menu
-            theme="dark"
-            mode="horizontal"
-            selectedKeys={[location.pathname === "/rating" ? "/rating" : "/"]}
-            onClick={(e) => navigate(e.key)}
-            items={[
-              { key: "/", label: t("nav.calculator") },
-              { key: "/rating", label: t("nav.rating") },
-            ]}
-            style={{ flex: 1, minWidth: 0 }}
-          />
-          <Tooltip title={t("nav.manualPricesHint")}>
-            <label style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "rgba(255,255,255,0.85)", whiteSpace: "nowrap", cursor: "pointer" }}>
-              <Switch size="small" checked={manual} onChange={setManual} />
-              {t("nav.manualPrices")}
-            </label>
-          </Tooltip>
-          <SaleFeesControl />
-          <LanguageSwitcher />
+          {mobile ? (
+            <Button
+              type="text"
+              aria-label={t("nav.settings")}
+              icon={<MenuOutlined style={{ color: "#fff", fontSize: 18 }} />}
+              onClick={() => setSettingsOpen(true)}
+            />
+          ) : (
+            <>
+              <Menu
+                theme="dark"
+                mode="horizontal"
+                selectedKeys={[selected]}
+                onClick={(e) => navigate(e.key)}
+                items={navItems}
+                style={{ flex: 1, minWidth: 0 }}
+              />
+              {manualSwitch}
+              <SaleFeesControl />
+              <LanguageSwitcher />
+            </>
+          )}
         </Header>
-        <Content style={{ padding: 16, width: "100%" }}>
+        <Content style={{ padding: mobile ? 8 : 16, paddingBottom: mobile ? NAV_HEIGHT + 16 : 16, width: "100%" }}>
           <Outlet />
         </Content>
+        {mobile && (
+          <>
+            <nav
+              style={{
+                position: "fixed",
+                insetInline: 0,
+                bottom: 0,
+                height: NAV_HEIGHT,
+                paddingBottom: "env(safe-area-inset-bottom)",
+                boxSizing: "content-box",
+                display: "flex",
+                background: "#001529",
+                zIndex: 100,
+                boxShadow: "0 -2px 8px rgba(0,0,0,0.15)",
+              }}
+            >
+              {navItems.map((it) => {
+                const active = it.key === selected;
+                return (
+                  <button
+                    key={it.key}
+                    type="button"
+                    onClick={() => navigate(it.key)}
+                    style={{
+                      flex: 1,
+                      border: 0,
+                      background: "transparent",
+                      color: active ? "#1677ff" : "rgba(255,255,255,0.75)",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 2,
+                      fontSize: 12,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span style={{ fontSize: 20, lineHeight: 1 }}>{it.icon}</span>
+                    <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+                      {it.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+            <Drawer
+              open={settingsOpen}
+              onClose={() => setSettingsOpen(false)}
+              title={<span style={{ color: "#fff" }}>{t("nav.settings")}</span>}
+              closeIcon={<CloseOutlined style={{ color: "#fff" }} />}
+              placement="right"
+              width="min(320px, 85vw)"
+              styles={{
+                header: { background: "#001529", borderBottom: "1px solid rgba(255,255,255,0.12)" },
+                body: { background: "#001529" },
+              }}
+            >
+              <Space direction="vertical" size="large">
+                {manualSwitch}
+                <SaleFeesControl />
+                <LanguageSwitcher />
+              </Space>
+            </Drawer>
+          </>
+        )}
         <FeedbackButton />
       </Layout>
     </ConfigProvider>

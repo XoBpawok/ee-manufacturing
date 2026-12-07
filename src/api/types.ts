@@ -29,12 +29,17 @@ export interface Recipe {
   materialBase: number; // material amend % with no skills (150)
   materialFloor: number; // lowest possible material amend % (75)
   materials: Material[]; // quantity = UNTRAINED base per run (amend 100%)
+  /** Skills that cut the job's ISK cost (Capital Ship Components: "… Production Optimization"). */
+  moneySkills?: string[];
+  moneyBase?: number; // job-cost factor with no skills (1)
+  moneyFloor?: number; // lowest job-cost factor (0.5)
 }
 
 export interface Skill {
   name: string;
   efficiency: number[]; // % quantity reduction, index 0..4 = level 1..5
   time: number[]; // time-reduction multiplier, index 0..4 = level 1..5
+  money?: number[]; // job ISK cost reduction (fraction), index 0..4 = level 1..5
 }
 
 /** Item for the selector — a craftable item (derived from recipes). */

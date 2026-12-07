@@ -12,7 +12,7 @@ import {
   Tooltip,
   Typography,
 } from "antd";
-import { ReloadOutlined, ThunderboltOutlined } from "@ant-design/icons";
+import { CloseOutlined, ExperimentOutlined, ReloadOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import { ItemSelector } from "../components/ItemSelector";
 import { SkillsPanel } from "../components/SkillsPanel";
 import { CraftTree } from "../components/CraftTree";
@@ -20,18 +20,42 @@ import { SummaryPanel } from "../components/SummaryPanel";
 import { ProfitLimitCard } from "../components/ProfitLimitCard";
 import { useCalculator } from "../store/useCalculator";
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
 import { saleProfit } from "../domain/fees";
 import { effectiveSkillLevel } from "../domain/skills";
 import { useSaleFees } from "../store/saleFees";
 
 const { Text } = Typography;
 
+// Calculator's skills side panel: hidden by default (skills rarely change), choice remembered.
+const SKILLS_PANEL_KEY = "ec-manufacturing:calcSkillsPanel:v1";
+
+function useSkillsPanelOpen(): [boolean, (open: boolean) => void] {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(SKILLS_PANEL_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const set = useCallback((v: boolean) => {
+    setOpen(v);
+    try {
+      localStorage.setItem(SKILLS_PANEL_KEY, v ? "1" : "0");
+    } catch {
+      // ignore
+    }
+  }, []);
+  return [open, set];
+}
+
 export function CalculatorPage() {
   const calc = useCalculator();
   const { t } = useTranslation();
   const { feeFraction } = useSaleFees();
   const [skillsWarnDismissed, setSkillsWarnDismissed] = useState(false);
+  const [skillsOpen, setSkillsOpen] = useSkillsPanelOpen();
   const skillsUnset =
     !!calc.summary &&
     calc.materialEfficiency == null &&
@@ -127,6 +151,18 @@ export function CalculatorPage() {
                   />
                 </Tooltip>
               </Space>
+              <Space direction="vertical" size={2}>
+                <Text type="secondary">{t("calc.skillsTitle")}</Text>
+                <Button
+                  icon={<ExperimentOutlined />}
+                  type={skillsOpen ? "primary" : "default"}
+                  danger={calc.customSkills}
+                  onClick={() => setSkillsOpen(!skillsOpen)}
+                >
+                  {skillsOpen ? t("calc.skillsHide") : t("calc.skillsShow")}
+                  {calc.customSkills && ` · ${t("calc.skillsCustomTag")}`}
+                </Button>
+              </Space>
             </Space>
           </Card>
 
@@ -149,9 +185,11 @@ export function CalculatorPage() {
               onClose={() => setSkillsWarnDismissed(true)}
               message={t("limit.skillsUnset")}
               action={
-                <Button size="small" type="primary" onClick={calc.resetSkills}>
-                  {t("skills.allMax")}
-                </Button>
+                <Link to="/skills">
+                  <Button size="small" type="primary">
+                    {t("skills.editProfile")}
+                  </Button>
+                </Link>
               }
             />
           )}
@@ -171,22 +209,36 @@ export function CalculatorPage() {
             </div>
           ) : (
             <Row gutter={[16, 16]}>
-              <Col xs={24} xl={5}>
-                <Card title={t("calc.skillsTitle")} size="small">
+              {skillsOpen && (
+              <Col xs={{ span: 24, order: 2 }} xl={{ span: 5, order: 1 }}>
+                <Card
+                  title={t("calc.skillsTitle")}
+                  size="small"
+                  extra={
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<CloseOutlined />}
+                      aria-label={t("calc.skillsHide")}
+                      onClick={() => setSkillsOpen(false)}
+                    />
+                  }
+                >
                   <SkillsPanel
                     data={calc.data}
                     relevantSkills={calc.summary.relevantSkills}
                     skillLevels={calc.skillLevels}
                     onChange={calc.setSkillLevel}
-                    onReset={calc.resetSkills}
+                    customSkills={calc.customSkills}
+                    onMax={calc.maxSkills}
+                    onUseProfile={calc.useProfileSkills}
                     materialEfficiency={calc.materialEfficiency}
                     onMaterialEfficiencyChange={calc.setMaterialEfficiency}
-                    capComponentCostReduction={calc.capComponentCostReduction}
-                    onCapComponentCostReductionChange={calc.setCapComponentCostReduction}
                   />
                 </Card>
               </Col>
-              <Col xs={24} xl={19}>
+              )}
+              <Col xs={{ span: 24, order: 1 }} xl={{ span: skillsOpen ? 19 : 24, order: 2 }}>
                 <Space direction="vertical" size="large" style={{ width: "100%" }}>
                   <SummaryPanel
                     summary={calc.summary}

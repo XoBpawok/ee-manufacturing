@@ -35,9 +35,9 @@
 
 | Файл | Що беремо |
 |---|---|
-| `blueprints.json` | `blueprints[]`: `blueprint_type_id`, `product_type_id`, `category_id`, `group_id`, `output_num`, `base_money`, `base_time`, `material_amend_att`, `groups[{key, materials[{type_id, icon_id, base_qty}]}]` (1909) |
+| `blueprints.json` | `blueprints[]`: `blueprint_type_id`, `product_type_id`, `category_id`, `group_id`, `output_num`, `base_money`, `base_time`, `material_amend_att`, `money_amend_att`, `groups[{key, materials[{type_id, icon_id, base_qty}]}]` (1909) |
 | `re-recipes.json` | `recipes[]`: `product_type_id`, `relic_type_id`×`relic_num`, `modules`/`components`/`datacores` (`{type_id,num}`), `pass_rate`, `output_num`, `base_money`, `base_time` (1443) |
-| `skills.json` | `material_floor` (75), `by_material_attr{attr: {material_base (150), skills[{skill_id, tier, material_reduction_per_level, time_fraction_per_level}]}}` |
+| `skills.json` | `material_floor` (75), `by_material_attr{attr: {material_base (150), skills[{skill_id, tier, material_reduction_per_level, time_fraction_per_level}]}}`; `money_floor` (0.5), `by_money_attr{attr: {money_base (1), skills[{…, money_reduction_per_level}]}}` |
 | `names.en.json` | `items` (назви предметів **і скілів**), `categories`, `groups`, `species` (назви груп матеріалів: Components, Mineral…) |
 | `items.json` | `{id: {icon_id}}` |
 
@@ -238,7 +238,7 @@ Manufacture-job споживає блюпрінт (один на спробу, �
 `blueprintId === itemId`, що хибно нараховувало ринкову ціну блюпрінта на його ж крафт).
 
 `grandTotal = totalBuyCost + totalJobCost + totalBlueprintCost` (бакети неперетинні). Знижка
-`capComponentCostReduction` на блюпрінт **не** діє (це окремий buy/job-вузол). Override ціни блюпрінта
+вартості job від скілів на блюпрінт **не** діє (це окремий buy/job-вузол). Override ціни блюпрінта
 працює через ту саму мапу `priceOverrides` за id блюпрінта (лише з «Ручними цінами») (редагується на його рядку
 в дереві або в списку покупок). **Рейтинг**: блюпрінт купується (1 на прогін) з ордерів (override → стакан); якщо ордерів немає — за вартістю його крафту (реверс); якщо немає ні ордерів, ні рецепта — предмет випадає з рейтингу.
 
@@ -251,6 +251,20 @@ Manufacture-job споживає блюпрінт (один на спробу, �
 набір **вимкнених** категорій під ключем `ec-manufacturing:ratingDisabledCategories:v1` (порожньо = усі
 ввімкнені; нові категорії з оновлених даних з'являються ввімкненими).
 
+## Профіль скілів і мобільна навігація (рішення користувача 2026-12-07)
+
+- Сторінка **«Скіли»** (`#/skills`, `pages/SkillsPage.tsx`): рівні всіх 69 скілів (23 сімейства × base/Advanced/Expert),
+  `SkillProfileProvider` (`store/skillProfile.tsx`, `localStorage` `ec-manufacturing:skillLevels:v1` — той самий ключ,
+  що раніше мав калькулятор; немає скіла = рівень 5). **Рейтинг**, «Вигідно до» і шухляда цін рахуються з профілем
+  (раніше — завжди макс., тож рейтинг і калькулятор розходилися).
+- Калькулятор бере профіль; рух повзунка → **свої скіли лише для цього розрахунку** (у пам'яті, профіль не змінюється),
+  кнопка «Повернути мої скіли».
+- Панель скілів калькулятора **схована за замовчуванням** (кнопка «Скіли: Показати/Сховати» у рядку керування,
+  `localStorage` `ec-manufacturing:calcSkillsPanel:v1`); схована → результати на всю ширину. Зі своїми скілами
+  кнопка червона з позначкою «свої».
+- Мобільний (< md): шапка = назва + кнопка-меню (шухляда: ручні ціни, комісії, мова), навігація — нижня панель вкладок.
+  Таблиці — `scroll={{ x: "max-content" }}`, щоб сторінка не була ширшою за екран.
+
 ## Скіли індустрії (формула гри, звірено з echoes.mobi `/api/v1/blueprints/{id}/estimate`)
 
 Кількості, час і вартість job у даних — **база без скілів**.
@@ -260,13 +274,16 @@ Manufacture-job споживає блюпрінт (один на спробу, �
 - **Кількість на один прогін** = `ceil(base_qty × amend/100)`; job з N прогонів = N × це (**округлення на прогін**,
   як у грі — рішення користувача 2026-12-05). `ceilClean` ігнорує float-шум (100×1.09).
 - **Час** = `ceil(base_time × Π(1 + time_fraction(level)))` — множення, не сума. Naglfar на макс: 2 400 000 → 895 796 с.
-- Вартість job = `base_money` (жоден рецепт не має money-скілів).
+- **Вартість job** = `base_money × max(money_floor 0.5, money_base 1 − Σ money_reduction(level))` (`effectiveJobCost`,
+  `Recipe.moneySkills` з `by_money_attr[money_amend_att]`). Скіли є лише в 19 Capital Ship Components
+  («Maintenance/Power/Weapon/Defense/Control/Propulsion System Production Optimization», 3 тири по −2%/рівень → −30%;
+  150M → 105M). Звірено з `/estimate` (`cost.per_run_isk`) для всіх 19. Діє в дереві, оптимізаторі, рейтингу й «Вигідно до».
+  Ручне поле «Знижка вартості job для Capital Components» прибрано 2026-12-07 (його замінили ці скіли).
 - Округлення на прогін діє **скрізь**: дерево, оптимізатор авто-режиму (`optimize.ts`), рейтинг і «Вигідно до»
   (`runCost.ts`) — усі через `effectiveQuantity` (до 2026-12-06 оптимізатор і рейтинг брали 15.2 замість 16, і рейтинг
   був дешевший за гру до ~9%). Спроби реверсу лишаються очікуваними (÷ pass_rate, дробові).
 - Ручне поле «Ефективність матеріалів» = amend % гри (75–150), перекриває скіли лише для кількості.
 - Передумови тирів (Advanced ≥4 базового, Expert = 5 Advanced) — за англійськими назвами; рівні зберігаються за назвами.
-- Знижка `capComponentCostReduction` діє на рецепти з `groupId === 1200050` (Capital Ship Components).
 
 Приклад (Naglfar, `material_reduction` / `time_fraction`):
 ```

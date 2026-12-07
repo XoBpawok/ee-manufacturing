@@ -231,6 +231,7 @@ export function ProfitLimitCard({
               rowKey="itemId"
               pagination={false}
               size="small"
+              scroll={{ x: "max-content" }}
             />
           </>
         )}

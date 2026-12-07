@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // English
 const en: Resource = {
   nav: {
+    skills: "Skills",
+    settings: "Settings",
     manualPricesHint: "On — you can enter your own prices (shared by everyone); they replace market prices. Off — every price comes from live market orders.",
     manualPrices: "Manual prices",
     calculator: "Calculator",
@@ -64,21 +66,33 @@ const en: Resource = {
       "Automatically pick the cheaper option: buy or craft (including reverse engineering) for each component",
     auto: "auto",
     manual: "manual",
+    skillsShow: "Show",
+    skillsHide: "Hide",
+    skillsCustomTag: "custom",
     skillsTitle: "Industry skills",
     craftTree: "Craft tree",
   },
   selector: {
     placeholder: "Select an item",
   },
+  skillsPage: {
+    effectMoney: "job cost −{{pct}}% (capital ship components)",
+    title: "My industry skills",
+    hint: "Levels are saved in this browser. The rating and the calculator use them (the calculator can set other levels temporarily, to check something). Advanced unlocks at base level 4, Expert at Advanced level 5.",
+    search: "Search skills",
+    allZero: "All to 0",
+    familyMax: "all to 5",
+    effect: "materials −{{eff}} pts · time −{{time}}%",
+  },
   skills: {
+    levelInfoMoney: "lvl {{level}} · −{{pct}}% job cost",
+    useProfile: "Back to my skills",
+    editProfile: "Edit my skills",
     materialEfficiency: "Material efficiency",
     materialEfficiencyTooltip:
       "In-game material efficiency: 150% = untrained, minimum 75%. A value here overrides skills for material QUANTITY; job time still follows skills.",
     bySkillsReset: "By skills ✕",
     bySkillsPlaceholder: "By skills (disabled)",
-    capDiscount: "Job cost discount for Capital Components",
-    capDiscountTooltip:
-      "Reduction of the ISK production cost of capital components (Capital Ship Components) — e.g. from Production Optimization skills. 0% = no discount.",
     noSkills: "No skills for this item",
     allMax: "All to max (5)",
     levelInfo: "lvl {{level}} · −{{eff}}% materials",
@@ -174,7 +188,7 @@ const en: Resource = {
     profitPerDay: "Profit/day",
     profitPerDayHint: "Profit × units that actually sell per day (capped at what one production line makes). How much the market can pay you per day.",
     total: "Total: {{count}}",
-    description: "Craft cost is computed down to raw materials at max skills: raw materials and blueprints are bought off market orders for one run (not enough → some intermediates are bought ready-made per the calculator’s plan, marked “partly bought”; still impossible → the item drops out); sell price is the cheapest order. Click a row for details.",
+    description: "Craft cost is computed down to raw materials with your skills: raw materials and blueprints are bought off market orders for one run (not enough → some intermediates are bought ready-made per the calculator’s plan, marked “partly bought”; still impossible → the item drops out); sell price is the cheapest order. Click a row for details.",
     categories: "Categories:",
     worthUntil: "Worth making up to, pcs",
     worthUntilHint: "How many units are still worth making before rising ingredient prices (from market orders) eat the profit: as long as each further run costs no more than it sells for. The sell price is assumed fixed. Calculated only for the rows on the current page, so this column cannot be sorted. “—” means a loss even on the first run; “≥” means the limit is above the calculation cap.",

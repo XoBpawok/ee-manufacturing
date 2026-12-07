@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Korean
 const ko: Resource = {
   nav: {
+    skills: "스킬",
+    settings: "설정",
     manualPricesHint: "켜짐 — 직접 가격을 입력할 수 있으며(모두와 공유) 시장 가격을 대체합니다. 꺼짐 — 모든 가격은 실시간 시장 주문에서.",
     manualPrices: "수동 가격",
     calculator: "계산기",
@@ -64,21 +66,33 @@ const ko: Resource = {
       "각 구성품에 대해 더 저렴한 옵션(구매 또는 제작, 리버스 엔지니어링 포함)을 자동으로 선택합니다",
     auto: "자동",
     manual: "수동",
+    skillsShow: "보기",
+    skillsHide: "숨기기",
+    skillsCustomTag: "사용자",
     skillsTitle: "산업 스킬",
     craftTree: "제작 트리",
   },
   selector: {
     placeholder: "아이템 선택",
   },
+  skillsPage: {
+    effectMoney: "작업 비용 −{{pct}}% (캐피탈 함선 부품)",
+    title: "내 산업 스킬",
+    hint: "레벨은 이 브라우저에 저장됩니다. 랭킹과 계산기가 사용합니다(계산기에서는 확인용으로 다른 레벨을 임시 설정 가능). Advanced는 기본 4레벨, Expert는 Advanced 5레벨에서 해제.",
+    search: "스킬 검색",
+    allZero: "모두 0",
+    familyMax: "모두 5",
+    effect: "재료 −{{eff}}p · 시간 −{{time}}%",
+  },
   skills: {
+    levelInfoMoney: "{{level}}레벨 · 작업 비용 −{{pct}}%",
+    useProfile: "내 스킬로 되돌리기",
+    editProfile: "내 스킬 편집",
     materialEfficiency: "재료 효율",
     materialEfficiencyTooltip:
       "게임 내 재료 효율: 150% = 스킬 없음, 최소 75%. 여기에 입력한 값은 재료 '수량'에 대해 스킬을 대체합니다. 작업 시간은 계속 스킬에 따라 계산됩니다.",
     bySkillsReset: "스킬 기준 ✕",
     bySkillsPlaceholder: "스킬 기준 (비활성화)",
-    capDiscount: "Capital Components 작업 비용 할인",
-    capDiscountTooltip:
-      "캐피탈 구성품(Capital Ship Components)의 ISK 제작 비용 감소 — 예: Production Optimization 스킬. 0% = 할인 없음.",
     noSkills: "이 아이템에는 스킬이 없습니다",
     allMax: "모두 최대 (5)",
     levelInfo: "Lv {{level}} · −{{eff}}% 재료",
@@ -174,7 +188,7 @@ const ko: Resource = {
     profitPerDay: "수익/일",
     profitPerDayHint: "수익 × 하루 실제 판매 수량 (생산 라인 하나가 만드는 양이 상한).",
     total: "전체: {{count}}",
-    description: "제작 비용은 최대 스킬 기준 원자재까지 계산: 원자재와 블루프린트는 1회 분량을 시장 주문에서 구매(부족하면 계산기 플랜대로 일부 중간재를 구매하고 「일부 구매」로 표시, 그래도 불가하면 제외), 판매가 = 최저 주문. 행을 클릭하면 상세.",
+    description: "제작 비용은 내 스킬 기준 원자재까지 계산: 원자재와 블루프린트는 1회 분량을 시장 주문에서 구매(부족하면 계산기 플랜대로 일부 중간재를 구매하고 「일부 구매」로 표시, 그래도 불가하면 제외), 판매가 = 최저 주문. 행을 클릭하면 상세.",
     categories: "카테고리:",
     worthUntil: "수익 가능 수량",
     worthUntilHint: "재료 가격 상승(시장 주문 기준)으로 이익이 사라지기 전까지 몇 개나 만들 가치가 있는지: 추가 제작 1회의 비용이 판매 수입 이하인 동안입니다. 판매 가격은 변하지 않는다고 가정합니다. 현재 페이지의 행만 계산하므로 이 열은 정렬할 수 없습니다. '—'는 첫 제작부터 손해, '≥'는 한계가 계산 상한보다 높다는 뜻입니다.",

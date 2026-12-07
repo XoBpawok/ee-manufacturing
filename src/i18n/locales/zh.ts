@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Chinese (Simplified)
 const zh: Resource = {
   nav: {
+    skills: "技能",
+    settings: "设置",
     manualPricesHint: "开启 — 可输入自己的价格（所有人共享），替代市场价。关闭 — 所有价格来自实时市场订单。",
     manualPrices: "手动价格",
     calculator: "计算器",
@@ -63,21 +65,33 @@ const zh: Resource = {
     autoTooltip: "自动为每个部件选择更便宜的方案：购买或制造（含逆向工程）",
     auto: "自动",
     manual: "手动",
+    skillsShow: "显示",
+    skillsHide: "隐藏",
+    skillsCustomTag: "自定义",
     skillsTitle: "工业技能",
     craftTree: "制造树",
   },
   selector: {
     placeholder: "选择物品",
   },
+  skillsPage: {
+    effectMoney: "任务费用 −{{pct}}%（旗舰组件）",
+    title: "我的工业技能",
+    hint: "等级保存在此浏览器中。排行和计算器都会使用（计算器中可临时设置其他等级用于验证）。Advanced 需基础 4 级，Expert 需 Advanced 5 级。",
+    search: "搜索技能",
+    allZero: "全部为 0",
+    familyMax: "全部 5 级",
+    effect: "材料 −{{eff}} 点 · 时间 −{{time}}%",
+  },
   skills: {
+    levelInfoMoney: "{{level}} 级 · 任务费用 −{{pct}}%",
+    useProfile: "恢复我的技能",
+    editProfile: "修改我的技能",
     materialEfficiency: "材料效率",
     materialEfficiencyTooltip:
       "游戏内材料效率：150% = 无技能，最低 75%。此处输入的值将替代技能来决定材料“数量”；作业时间仍按技能计算。",
     bySkillsReset: "按技能 ✕",
     bySkillsPlaceholder: "按技能（已关闭）",
-    capDiscount: "旗舰部件作业成本折扣",
-    capDiscountTooltip:
-      "降低旗舰部件（Capital Ship Components）生产的 ISK 成本——例如来自 Production Optimization 技能。0% = 无折扣。",
     noSkills: "此物品没有相关技能",
     allMax: "全部设为最大（5）",
     levelInfo: "等级 {{level}} · 材料 −{{eff}}%",
@@ -173,7 +187,7 @@ const zh: Resource = {
     profitPerDay: "日利润",
     profitPerDayHint: "利润 × 每日实际售出数量（上限为一条生产线的产量）。",
     total: "共 {{count}} 项",
-    description: "制造成本按满技能算到原材料：原材料和蓝图按一次生产的数量从市场订单购买（不足时按计算器方案直接购买部分中间品，标记「部分购买」；仍不可行则排除）；售价 = 最低卖单。点击行查看详情。",
+    description: "制造成本按你的技能算到原材料：原材料和蓝图按一次生产的数量从市场订单购买（不足时按计算器方案直接购买部分中间品，标记「部分购买」；仍不可行则排除）；售价 = 最低卖单。点击行查看详情。",
     categories: "类别：",
     worthUntil: "划算数量上限",
     worthUntilHint: "在原料价格上涨（按市场订单）吃掉利润之前，还值得制造多少件：只要每多制造一次的成本不超过卖出所得就划算。假定售价不变。仅对当前页的行计算，因此该列不能排序。“—”表示第一次制造就亏损；“≥”表示上限超过了计算封顶值。",

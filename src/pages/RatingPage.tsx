@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { ColumnsType } from "antd/es/table";
 import { loadGameData } from "../api/client";
+import { useSkillProfile } from "../store/skillProfile";
 import { fetchAllBooks, loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
 import { loadSales } from "../api/sales";
 import { historyDays, type SalesData } from "../domain/sales";
@@ -232,12 +233,13 @@ export function RatingPage() {
   const overridesKey = JSON.stringify([...priceOverrides].sort((a, b) => a[0] - b[0]));
   const [disabledCategories, setDisabledCategories] = useState<Set<string>>(loadDisabledCategories);
   const [drawerItemId, setDrawerItemId] = useState<number | null>(null);
+  const { levels: skillLevels, levelsKey: skillsKey } = useSkillProfile();
 
   // Profitable-volume limits, computed on demand per rendered row and cached until inputs change.
   const limitCache = useMemo(
     () => new Map<number, RunLimit>(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, snapshot, overridesKey, feeFraction],
+    [data, snapshot, overridesKey, feeFraction, skillsKey],
   );
   const limitOf = useCallback(
     (r: CraftProfit): RunLimit => {
@@ -249,7 +251,7 @@ export function RatingPage() {
                 data,
                 books: snapshot.books,
                 priceOverrides,
-                levels: new Map(),
+                levels: skillLevels,
                 itemId: r.itemId,
                 netSellPrice: r.netSellPrice,
               })
@@ -259,7 +261,7 @@ export function RatingPage() {
       return l;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [limitCache, data, snapshot, overridesKey],
+    [limitCache, data, snapshot, overridesKey, skillLevels],
   );
   const columns = useMemo(
     () => buildColumns(t, sales, i18n.language, feeFraction, limitOf),
@@ -343,14 +345,14 @@ export function RatingPage() {
       data,
       books: snapshot.books,
       priceOverrides,
-      levels: new Map(),
+      levels: skillLevels,
       enabledCategories,
       asOf: Date.parse(snapshot.fetchedAt) || Date.now(),
       sales,
       saleFee: feeFraction,
     });
     // priceOverrides is tracked by content (overridesKey): usePrices returns a new Map each render
-  }, [data, snapshot, overridesKey, enabledCategories, sales, feeFraction]);
+  }, [data, snapshot, overridesKey, enabledCategories, sales, feeFraction, skillLevels]);
 
   if (loading) {
     return (
@@ -386,7 +388,8 @@ export function RatingPage() {
           : t("rating.titleSelected", { enabled: enabledCategories.size, total: categories.length })
       }
     >
-      <Text type="secondary">{t("rating.description")}</Text>
+      <Text type="secondary">{t("rating.description")}</Text>{" "}
+      <Link to="/skills">{t("skills.editProfile")}</Link>
       <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         {snapshot && (
           <Text type="secondary" style={{ fontSize: 12 }}>

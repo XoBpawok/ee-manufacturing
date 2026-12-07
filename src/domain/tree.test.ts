@@ -6,7 +6,6 @@ import {
   summarizeTree,
   fullBuildSet,
   computeCalculation,
-  CAPITAL_COMPONENTS_GROUP_ID,
   MAX_PASSES,
   type TreeParams,
 } from "./tree";
@@ -49,7 +48,7 @@ function baseParams(data: TestData, buildSet: Set<number>): TreeParams {
     materialEfficiency: null,
     buildSet,
     priceOverrides: new Map(),
-    capComponentCostReduction: 0,
+   
   };
 }
 
@@ -147,7 +146,7 @@ describe("округлення кількості матеріалів по пр
       materialEfficiency: 131,
       buildSet: new Set(),
       priceOverrides: new Map(),
-      capComponentCostReduction: 0,
+     
     };
     const tree = buildTree(params);
     expect(tree.runs).toBe(3);
@@ -155,11 +154,16 @@ describe("округлення кількості матеріалів по пр
   });
 });
 
-describe("capComponentCostReduction", () => {
-  // Ship(1) ← 2× CapComp(2, recipe groupId = Capital Ship Components) ← 10× Mineral(3)
-  function makeCapData(compGroupId = CAPITAL_COMPONENTS_GROUP_ID): TestData {
+describe("job-cost skills (Capital Ship Components)", () => {
+  // Ship(1) ← 2× CapComp(2, job cost cut by "Opt" skills) ← 10× Mineral(3)
+  // Opt tiers: −2% per level each, as in the game data; factor = max(0.5, 1 − Σ).
+  const optLevels = [0.02, 0.04, 0.06, 0.08, 0.1];
+  function makeCapData(): TestData {
     const skillByName = new Map<string, Skill>([
       ["S", { name: "S", efficiency: [0, 0, 0, 0, 0], time: [0, 0, 0, 0, 0] }],
+      ["Opt", { name: "Opt", efficiency: [], time: [], money: optLevels }],
+      ["Advanced Opt", { name: "Advanced Opt", efficiency: [], time: [], money: optLevels }],
+      ["Expert Opt", { name: "Expert Opt", efficiency: [], time: [], money: optLevels }],
     ]);
     const shipBp: Recipe = {
       itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
@@ -167,9 +171,10 @@ describe("capComponentCostReduction", () => {
       materials: [{ id: 2, name: "CapComp", type: "Components", quantity: 2 }],
     };
     const compBp: Recipe = {
-      itemId: 2, blueprintId: 9002, name: "CapComp", categoryName: "Material", groupName: "Components", groupId: compGroupId, materialBase: 100, materialFloor: 75, kind: "manufacture",
+      itemId: 2, blueprintId: 9002, name: "CapComp", categoryName: "Material", groupName: "Components", groupId: 1200050, materialBase: 100, materialFloor: 75, kind: "manufacture",
       outputNumber: 1, manufactureCost: 50, manufactureTime: 10, passRate: 1, skills: ["S"],
       materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
+      moneySkills: ["Opt", "Advanced Opt", "Expert Opt"], moneyBase: 1, moneyFloor: 0.5,
     };
     return {
       craftables: [],
@@ -180,58 +185,51 @@ describe("capComponentCostReduction", () => {
     };
   }
 
-  function capParams(reduction: number, compGroupId = CAPITAL_COMPONENTS_GROUP_ID): TreeParams {
+  function capParams(levels: Map<string, number>): TreeParams {
+    const data = makeCapData();
     return {
-      data: makeCapData(compGroupId),
-      books: makeCapData(compGroupId).books,
+      data,
+      books: data.books,
       rootItemId: 1,
       desiredQty: 1,
-      levels: new Map(),
+      levels,
       materialEfficiency: null,
       buildSet: new Set([2]), // build the capital component
       priceOverrides: new Map(),
-      capComponentCostReduction: reduction,
     };
   }
 
-  it("знижка 20% зменшує jobCost capital-компонента, не чіпаючи root", () => {
-    const tree = buildTree(capParams(20));
+  it("макс. скіли: −30% вартості job компонента, root без змін", () => {
+    const tree = buildTree(capParams(new Map()));
     const comp = tree.children[0];
-    expect(comp.jobCost).toBe(50 * 2 * 0.8); // 80 (was 100)
-    expect(tree.jobCost).toBe(1000); // root (type=Ship) without discount
-
-    const sum = summarizeTree(tree, capParams(20));
-    expect(sum.totalJobCost).toBe(1000 + 80);
+    expect(comp.jobCost).toBeCloseTo(50 * 2 * 0.7);
+    expect(tree.jobCost).toBe(1000); // the ship recipe has no job-cost skills
+    expect(summarizeTree(tree, capParams(new Map())).totalJobCost).toBeCloseTo(1000 + 70);
   });
 
-  it("capital component discount applies by recipe groupId", () => {
-    expect(buildTree(capParams(10)).children[0].jobCost).toBe(50 * 2 * 0.9);
-    expect(buildTree(capParams(10, 1)).children[0].jobCost).toBe(50 * 2);
+  it("рівні 0 → повна вартість; тири складаються", () => {
+    const zero = new Map([["Opt", 0], ["Advanced Opt", 0], ["Expert Opt", 0]]);
+    expect(buildTree(capParams(zero)).children[0].jobCost).toBe(50 * 2);
+    const some = new Map([["Opt", 5], ["Advanced Opt", 2], ["Expert Opt", 0]]);
+    expect(buildTree(capParams(some)).children[0].jobCost).toBeCloseTo(50 * 2 * (1 - 0.1 - 0.04));
   });
 
-  it("знижка 0% лишає jobCost без змін", () => {
-    const tree = buildTree(capParams(0));
-    expect(tree.children[0].jobCost).toBe(50 * 2);
+  it("Advanced без базового на 4 не діє (передумова тиру)", () => {
+    const levels = new Map([["Opt", 3], ["Advanced Opt", 5], ["Expert Opt", 5]]);
+    expect(buildTree(capParams(levels)).children[0].jobCost).toBeCloseTo(50 * 2 * (1 - 0.06));
   });
 
-  it("знижка 100% обнуляє jobCost capital-компонента", () => {
-    const tree = buildTree(capParams(100));
-    const comp = tree.children[0];
-    expect(comp.jobCost).toBe(0);
-    expect(comp.nodeTotal).toBe(comp.children[0].buyCost); // only the minerals cost remains
-  });
-
-  it("клампить значення поза діапазоном 0–100", () => {
-    expect(buildTree(capParams(-10)).children[0].jobCost).toBe(50 * 2); // <0 → 0% discount
-    expect(buildTree(capParams(150)).children[0].jobCost).toBe(0); // >100 → 100% discount
-  });
-
-  it("знижка capComponent не зачіпає вартість блюпрінта", () => {
-    const params = { ...capParams(50), priceOverrides: new Map<number, number>([[9002, 100]]) };
+  it("знижка не зачіпає вартість блюпрінта", () => {
+    const params = { ...capParams(new Map()), priceOverrides: new Map<number, number>([[9002, 100]]) };
     const comp = buildTree(params).children[0];
-    expect(comp.jobCost).toBe(50 * 2 * 0.5); // 50 — discounted job
     const compBp = comp.children.find((c) => c.isBlueprint)!;
-    expect(compBp.buyCost).toBe(100 * 2); // 200 — blueprint without discount (separate buy node)
+    expect(compBp.buyCost).toBe(100 * 2);
+  });
+
+  it("job-cost скіли потрапляють у relevantSkills", () => {
+    const params = capParams(new Map());
+    const sum = summarizeTree(buildTree(params), params);
+    expect(sum.relevantSkills).toEqual(expect.arrayContaining(["Opt", "Advanced Opt", "Expert Opt"]));
   });
 });
 
@@ -428,7 +426,7 @@ describe("computeCalculation: market depth", () => {
     for (const [id, b] of extra) books.set(id, b);
     return computeCalculation({
       data, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      books, priceOverrides: new Map(),
       auto: false, manualBuildSet: new Set([2, 3]),
     });
   };
@@ -456,7 +454,7 @@ describe("computeCalculation: market depth", () => {
     books.set(3, { orders: [order(5, 1)], hasMore: false });
     const { tree } = computeCalculation({
       data, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      books, priceOverrides: new Map(),
       auto: false, manualBuildSet: new Set(),
     });
     const a = tree.children.find((c) => c.itemId === 2)!;
@@ -489,7 +487,7 @@ describe("computeCalculation: market depth", () => {
     books.set(3, { orders: [order(1, 5)], hasMore: false });
     const { buildSet, summary } = computeCalculation({
       data, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      books, priceOverrides: new Map(),
       auto: true, manualBuildSet: new Set(),
     });
     expect(buildSet.has(2)).toBe(true);
@@ -515,7 +513,7 @@ describe("market short: buy what it has, craft the rest", () => {
   const run = (books: Map<number, Book>, desiredQty: number, auto = false, build: number[] = []) =>
     computeCalculation({
       data, rootItemId: 1, desiredQty, levels: new Map(), materialEfficiency: null,
-      books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      books, priceOverrides: new Map(),
       auto, manualBuildSet: new Set(build),
     });
   const base = () => unlimitedBooks([[91, 1], [92, 1], [4, 3], [5, 7]]);
@@ -585,7 +583,7 @@ describe("market short: buy what it has, craft the rest", () => {
     books.set(6, { orders: [order(10, 2), order(20, 1)], hasMore: false });
     const { tree, summary } = computeCalculation({
       data: { ...data, recipeByItemId: r }, rootItemId: 1, desiredQty: 1, levels: new Map(),
-      materialEfficiency: null, books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      materialEfficiency: null, books, priceOverrides: new Map(),
       auto: false, manualBuildSet: new Set([2, 3]),
     });
     const xs = tree.children.map((c) => c.children.find((x) => x.itemId === 6)!);
@@ -631,7 +629,7 @@ describe("computeCalculation: an item short only for an earlier plan", () => {
     const d = data();
     const r = computeCalculation({
       data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      books: d.books, priceOverrides: new Map(),
       auto: true, manualBuildSet: new Set(),
     });
     expect(r.summary.feasible).toBe(true);
@@ -669,7 +667,7 @@ describe("computeCalculation: auto mode oscillating between two plans", () => {
     const d = data();
     const r = computeCalculation({
       data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      books: d.books, priceOverrides: new Map(),
       auto: true, manualBuildSet: new Set(),
     });
     expect(r.buildSet.has(2)).toBe(true);
@@ -680,7 +678,7 @@ describe("computeCalculation: auto mode oscillating between two plans", () => {
     const d = data();
     const params = {
       data: d, rootItemId: 1, desiredQty: 2, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      books: d.books, priceOverrides: new Map(),
     };
     const r = computeCalculation({ ...params, auto: true, manualBuildSet: new Set() });
     expect(r.passes).toBeLessThan(MAX_PASSES);
@@ -721,7 +719,7 @@ describe("computeCalculation: a raw material without a recipe is short", () => {
     const d = data();
     const r = computeCalculation({
       data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      books: d.books, priceOverrides: new Map(),
       auto: true, manualBuildSet: new Set(),
     });
     expect(r.summary.feasible).toBe(true);
@@ -736,7 +734,7 @@ describe("computeCalculation: a raw material without a recipe is short", () => {
     const d = data();
     const r = computeCalculation({
       data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(), capComponentCostReduction: 0,
+      books: d.books, priceOverrides: new Map(),
       auto: false, manualBuildSet: new Set([2, 3]),
     });
     expect(r.summary.feasible).toBe(false);

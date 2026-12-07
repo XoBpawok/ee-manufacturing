@@ -58,7 +58,6 @@ const calc = (itemId: number, desiredQty: number) => {
     materialEfficiency: null,
     books,
     priceOverrides: overrides,
-    capComponentCostReduction: 0,
     auto: true,
     manualBuildSet: new Set(),
   });

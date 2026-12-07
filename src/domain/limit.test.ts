@@ -28,7 +28,7 @@ function params(books: Books, netSellPrice: number, d = data()) {
     materialEfficiency: null,
     books,
     priceOverrides: new Map<number, number>(),
-    capComponentCostReduction: 0,
+   
     auto: false,
     manualBuildSet: new Set<number>(),
     netSellPrice,

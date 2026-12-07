@@ -1,11 +1,8 @@
 import type { GameData, Recipe, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
-import { effectiveQuantity, effectiveTime, sortSkillsByTier, type SkillLevels } from "./skills";
+import { effectiveJobCost, effectiveQuantity, effectiveTime, sortSkillsByTier, type SkillLevels } from "./skills";
 import { lowestAsk, quote, type Books } from "./orderbook";
 import { computeOptimalBuildSet } from "./optimize";
-
-/** echoes.mobi group_id of "Capital Ship Components" (the cap-component job discount applies to them). */
-export const CAPITAL_COMPONENTS_GROUP_ID = 1200050;
 
 export type NodeMode = "build" | "buy";
 
@@ -33,7 +30,7 @@ export interface BuildNode {
    */
   partialBuyQty: number;
   buyCost: number; // quantity × unitPrice (buy), partialBuyQty × unitPrice (build)
-  jobCost: number; // manufactureCost × attempts × costFactor (Capital Components discounted) (build only)
+  jobCost: number; // effectiveJobCost (job-cost skills) × attempts (build only)
   jobTime: number; // seconds, effectiveTime × attempts (build only)
   isBlueprint: boolean; // whether this node is a blueprint consumed by the parent manufacture job
   nodeTotal: number; // full subtree cost
@@ -49,7 +46,6 @@ export interface TreeParams {
   buildSet: Set<number>; // itemId of items in build mode (root is always build)
   books: Books; // live sell orders per item
   priceOverrides: Map<number, number>; // manual prices (empty when manual pricing is off)
-  capComponentCostReduction: number; // % reduction of ISK job cost for Capital Components (0–100)
   /**
    * Craftable items in build mode of which this many units (in total across the tree) are
    * bought off the market instead of crafted — set by auto mode when a raw material is
@@ -127,7 +123,7 @@ function buildNode(
   ctx: PriceCtx,
   isBlueprint = false,
 ): BuildNode {
-  const { data, levels, materialEfficiency, buildSet, capComponentCostReduction } = params;
+  const { data, levels, materialEfficiency, buildSet } = params;
   const recipe = data.recipeByItemId.get(itemId);
   const craftable = recipe != null;
   const icon = iconUrl(data.iconByItemId.get(itemId));
@@ -200,9 +196,7 @@ function buildNode(
       );
     }
 
-    const pct = Math.min(100, Math.max(0, capComponentCostReduction));
-    const costFactor = r.groupId === CAPITAL_COMPONENTS_GROUP_ID ? 1 - pct / 100 : 1;
-    const jobCost = r.manufactureCost * attempts * costFactor;
+    const jobCost = effectiveJobCost(r, levels, data.skillByName) * attempts;
     const jobTime = effectiveTime(r, levels, data.skillByName) * attempts;
     const childrenTotal = children.reduce((sum, c) => sum + c.nodeTotal, 0);
     const partialCost = partial.take * partial.price;
@@ -398,7 +392,11 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
       totalJobCost += node.jobCost;
       totalTime += node.jobTime;
       const recipe = params.data.recipeByItemId.get(node.itemId);
-      if (recipe) recipe.skills.forEach((s) => { if (params.data.skillByName.has(s)) skills.add(s); });
+      if (recipe) {
+        for (const s of [...recipe.skills, ...(recipe.moneySkills ?? [])]) {
+          if (params.data.skillByName.has(s)) skills.add(s);
+        }
+      }
       const acc = jobMap.get(node.itemId);
       if (acc) {
         acc.runs += node.runs;

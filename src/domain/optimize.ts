@@ -1,5 +1,5 @@
 import type { GameData } from "../api/types";
-import { effectiveQuantity, type SkillLevels } from "./skills";
+import { effectiveJobCost, effectiveQuantity, type SkillLevels } from "./skills";
 import { quote, type Books } from "./orderbook";
 
 export interface OptimizeParams {
@@ -92,7 +92,7 @@ export function computeOptimalBuildSet(params: OptimizeParams): Set<number> {
       // Cost per produced unit. For reverse, divide by pass_rate
       // (expected attempts per success) and by output_number.
       craft =
-        (recipe.manufactureCost + blueprintCost + materials) / (recipe.outputNumber * recipe.passRate);
+        (effectiveJobCost(recipe, levels, data.skillByName) + blueprintCost + materials) / (recipe.outputNumber * recipe.passRate);
     }
 
     // The market is short but has some: "buy" then means buying what it has and crafting

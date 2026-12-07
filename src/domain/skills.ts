@@ -152,6 +152,29 @@ export function effectiveQuantity(
   return ceilClean(baseQuantity * materialFactor(recipe, levels, skillByName, meOverride));
 }
 
+/**
+ * Job ISK cost for one run (attempt), as the game / echoes.mobi /estimate compute it:
+ *   base_money × max(money_floor, money_base − Σ reduction)
+ * Only Capital Ship Components have job-cost skills ("… System Production Optimization",
+ * −2% per level, three tiers → −30% at max); other recipes cost base_money.
+ */
+export function effectiveJobCost(
+  recipe: Recipe,
+  levels: SkillLevels,
+  skillByName: Map<string, Skill>,
+): number {
+  const names = recipe.moneySkills;
+  if (!names || names.length === 0) return recipe.manufactureCost;
+  let reduction = 0;
+  for (const name of names) {
+    const level = effectiveSkillLevel(name, levels);
+    const value = level > 0 ? skillByName.get(name)?.money?.[level - 1] : undefined;
+    if (typeof value === "number") reduction += value;
+  }
+  const factor = Math.max(recipe.moneyFloor ?? 0.5, (recipe.moneyBase ?? 1) - reduction);
+  return recipe.manufactureCost * factor;
+}
+
 /** Job time (seconds) for one run: ceil(untrained base time × Π(1 + time factor)). */
 export function effectiveTime(
   recipe: Recipe,

@@ -10,24 +10,29 @@ interface Props {
   relevantSkills: string[];
   skillLevels: Map<string, number>;
   onChange: (name: string, level: number) => void;
-  onReset: () => void;
+  /** Calculator uses its own levels (not the skills-page profile). */
+  customSkills: boolean;
+  onMax: () => void;
+  onUseProfile: () => void;
   materialEfficiency: number | null;
   onMaterialEfficiencyChange: (value: number | null) => void;
-  capComponentCostReduction: number;
-  onCapComponentCostReductionChange: (pct: number) => void;
 }
 
-/** Level sliders (0..5) for skills + manual material-efficiency override. */
+/**
+ * Level sliders (0..5) for the recipe's skills + manual material-efficiency override.
+ * Shows the skills-page profile; moving a slider switches to custom levels for this check only
+ * ("Back to my skills" returns to the profile).
+ */
 export function SkillsPanel({
   data,
   relevantSkills,
   skillLevels,
   onChange,
-  onReset,
+  customSkills,
+  onMax,
+  onUseProfile,
   materialEfficiency,
   onMaterialEfficiencyChange,
-  capComponentCostReduction,
-  onCapComponentCostReductionChange,
 }: Props) {
   const { t } = useTranslation();
   const meActive = materialEfficiency != null;
@@ -62,46 +67,35 @@ export function SkillsPanel({
         />
       </div>
 
-      <div>
-        <Text>
-          {t("skills.capDiscount")}{" "}
-          <Tooltip title={t("skills.capDiscountTooltip")}>
-            <Text type="secondary" style={{ cursor: "help" }}>
-              ⓘ
-            </Text>
-          </Tooltip>
-        </Text>
-        <InputNumber
-          style={{ width: "100%", marginTop: 4 }}
-          min={0}
-          max={100}
-          step={1}
-          value={capComponentCostReduction}
-          addonAfter="%"
-          onChange={(v) => onCapComponentCostReductionChange(v ?? 0)}
-        />
-      </div>
-
       {relevantSkills.length === 0 ? (
         <Empty description={t("skills.noSkills")} />
       ) : (
         <>
-          <div style={{ textAlign: "right" }}>
-            <Button size="small" onClick={onReset}>
+          <Space wrap style={{ justifyContent: "flex-end", width: "100%" }}>
+            {customSkills && (
+              <Button size="small" type="primary" onClick={onUseProfile}>
+                {t("skills.useProfile")}
+              </Button>
+            )}
+            <Button size="small" onClick={onMax}>
               {t("skills.allMax")}
             </Button>
-          </div>
+          </Space>
           {relevantSkills.map((name) => {
             const skill = data.skillByName.get(name);
             const unlocked = isSkillUnlocked(name, skillLevels);
             const level = effectiveSkillLevel(name, skillLevels);
-            const eff = skill && level > 0 ? skill.efficiency[level - 1] : 0;
+            const isMoney = !!skill?.money?.length && !skill.efficiency.length;
+            const eff = skill && level > 0 ? (skill.efficiency[level - 1] ?? 0) : 0;
+            const moneyPct = skill?.money && level > 0 ? Math.round(skill.money[level - 1] * 100) : 0;
             const prereq = skillPrerequisite(name);
             const slider = (
               <div key={name} style={{ opacity: meActive ? 0.5 : unlocked ? 1 : 0.5 }}>
                 <Space style={{ justifyContent: "space-between", width: "100%" }}>
                   <Text>{name}</Text>
-                  <Text type="secondary">{t("skills.levelInfo", { level, eff })}</Text>
+                  <Text type="secondary">{isMoney
+                      ? t("skills.levelInfoMoney", { level, pct: moneyPct })
+                      : t("skills.levelInfo", { level, eff })}</Text>
                 </Space>
                 <Slider
                   min={0}

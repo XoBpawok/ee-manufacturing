@@ -19,6 +19,7 @@ interface RawBlueprint {
   base_money: number;
   base_time: number;
   material_amend_att: number;
+  money_amend_att?: number;
   groups: Array<{ key: string; materials: RawBlueprintMaterial[] }>;
 }
 
@@ -48,6 +49,7 @@ interface RawSkillDef {
   skill_id: number;
   material_reduction_per_level: number[];
   time_fraction_per_level: number[];
+  money_reduction_per_level?: number[];
 }
 
 export interface RawBundle {
@@ -56,6 +58,8 @@ export interface RawBundle {
   skills: {
     material_floor?: number;
     by_material_attr: Record<string, { material_base?: number; skills: RawSkillDef[] }>;
+    money_floor?: number;
+    by_money_attr?: Record<string, { money_base?: number; skills: RawSkillDef[] }>;
   };
   names: {
     items: Record<string, string>;
@@ -69,6 +73,7 @@ export interface RawBundle {
 /** Material amend % without skills, for recipes whose amend attribute has no skill data. */
 const DEFAULT_MATERIAL_BASE = 150;
 const DEFAULT_MATERIAL_FLOOR = 75;
+const DEFAULT_MONEY_FLOOR = 0.5;
 
 /** Converts the echoes.mobi static dataset into the calculator's domain model. */
 export function normalizeGameData(raw: RawBundle): GameData {
@@ -105,6 +110,22 @@ export function normalizeGameData(raw: RawBundle): GameData {
     }
     skillNamesByAttr.set(attr, list);
   }
+  // Job-cost skills (Capital Ship Components only): cost × max(money_floor, money_base − Σ reduction).
+  const moneyFloor = raw.skills.money_floor ?? DEFAULT_MONEY_FLOOR;
+  const moneySkillsByAttr = new Map<string, string[]>();
+  for (const [attr, def] of Object.entries(raw.skills.by_money_attr ?? {})) {
+    const list: string[] = [];
+    for (const s of def.skills) {
+      const name = names.items[String(s.skill_id)];
+      const money = s.money_reduction_per_level ?? [];
+      if (!name || money.length === 0) continue;
+      list.push(name);
+      const known = skillByName.get(name);
+      if (!known) skillByName.set(name, { name, efficiency: [], time: [], money });
+      else if (!known.money) known.money = money;
+    }
+    moneySkillsByAttr.set(attr, list);
+  }
 
   const recipeByItemId = new Map<number, Recipe>();
   const craftables: CraftableItem[] = [];
@@ -122,6 +143,8 @@ export function normalizeGameData(raw: RawBundle): GameData {
 
   for (const b of raw.blueprints.blueprints) {
     const attr = raw.skills.by_material_attr[String(b.material_amend_att)];
+    const moneyAttr = b.money_amend_att != null ? String(b.money_amend_att) : null;
+    const moneySkills = moneyAttr ? (moneySkillsByAttr.get(moneyAttr) ?? []) : [];
     const materials: Material[] = b.groups.flatMap((g) =>
       g.materials.map((m) => {
         noteIcon(m.type_id, m.icon_id);
@@ -150,6 +173,11 @@ export function normalizeGameData(raw: RawBundle): GameData {
         materialBase: attr?.material_base ?? DEFAULT_MATERIAL_BASE,
         materialFloor,
         materials,
+        ...(moneySkills.length > 0 && {
+          moneySkills,
+          moneyBase: raw.skills.by_money_attr?.[moneyAttr!]?.money_base ?? 1,
+          moneyFloor,
+        }),
       },
       b.icon_id,
     );

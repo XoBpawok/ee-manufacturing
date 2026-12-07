@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Drawer, Card, Col, InputNumber, Row, Space, Statistic, Typography } from "antd";
 import { useTranslation } from "react-i18next";
+import { useSkillProfile } from "../store/skillProfile";
 import type { GameData } from "../api/types";
 import { computeCalculation, fullBuildSet } from "../domain/tree";
 import { lowestAsk, lowestAsks, type Books } from "../domain/orderbook";
@@ -40,6 +41,7 @@ export function RatingPriceDrawer({
 }: Props) {
   const { t } = useTranslation();
   const recipe = itemId != null ? data.recipeByItemId.get(itemId) : undefined;
+  const { levels: skillLevels } = useSkillProfile();
 
   const { summary } = useMemo(() => {
     if (itemId == null || !data.recipeByItemId.has(itemId)) {
@@ -49,16 +51,15 @@ export function RatingPriceDrawer({
       data,
       rootItemId: itemId,
       desiredQty: 1,
-      levels: new Map<string, number>(),
+      levels: skillLevels,
       materialEfficiency: null,
       books,
       priceOverrides,
-      capComponentCostReduction: 0,
       auto: false,
       manualBuildSet: fullBuildSet(data, itemId),
     });
     return { summary: r.summary };
-  }, [data, books, itemId, priceOverrides]);
+  }, [data, books, itemId, priceOverrides, skillLevels]);
   const marketPrices = useMemo(() => lowestAsks(books), [books]);
 
   const market = itemId != null ? lowestAsk(books, itemId) : undefined;
@@ -71,7 +72,7 @@ export function RatingPriceDrawer({
 
   return (
     <Drawer
-      width={760}
+      width="min(760px, 100vw)"
       open={open}
       onClose={onClose}
       title={recipe ? t("drawer.pricesTitle", { name: recipe.name }) : t("drawer.prices")}

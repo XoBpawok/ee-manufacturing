@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Polish
 const pl: Resource = {
   nav: {
+    skills: "Umiejętności",
+    settings: "Ustawienia",
     manualPricesHint: "Włączone — możesz wpisać własne ceny (wspólne dla wszystkich), zastępują rynkowe. Wyłączone — wszystkie ceny z aktywnych zleceń.",
     manualPrices: "Ceny ręczne",
     calculator: "Kalkulator",
@@ -64,21 +66,33 @@ const pl: Resource = {
       "Automatyczny wybór tańszej opcji: kupić czy wytworzyć (w tym inżynieria wsteczna) dla każdego komponentu",
     auto: "auto",
     manual: "ręcznie",
+    skillsShow: "Pokaż",
+    skillsHide: "Ukryj",
+    skillsCustomTag: "własne",
     skillsTitle: "Umiejętności przemysłowe",
     craftTree: "Drzewo wytwarzania",
   },
   selector: {
     placeholder: "Wybierz przedmiot",
   },
+  skillsPage: {
+    effectMoney: "koszt zlecenia −{{pct}}% (komponenty okrętów kapitałowych)",
+    title: "Moje umiejętności przemysłowe",
+    hint: "Poziomy są zapisywane w tej przeglądarce. Ranking i kalkulator z nich korzystają (w kalkulatorze możesz tymczasowo ustawić inne). Advanced od poziomu 4 bazowej, Expert od Advanced 5.",
+    search: "Szukaj umiejętności",
+    allZero: "Wszystkie na 0",
+    familyMax: "wszystkie na 5",
+    effect: "materiały −{{eff}} pkt · czas −{{time}}%",
+  },
   skills: {
+    levelInfoMoney: "poz. {{level}} · −{{pct}}% kosztu zlecenia",
+    useProfile: "Wróć do moich umiejętności",
+    editProfile: "Zmień moje umiejętności",
     materialEfficiency: "Efektywność materiałów",
     materialEfficiencyTooltip:
       "Wydajność materiałów jak w grze: 150% = bez umiejętności, minimum 75%. Wpisana wartość zastępuje umiejętności dla ILOŚCI materiałów; czas zlecenia nadal zależy od umiejętności.",
     bySkillsReset: "Wg umiejętności ✕",
     bySkillsPlaceholder: "Wg umiejętności (wyłączone)",
-    capDiscount: "Zniżka kosztu zadania dla komponentów kapitalnych",
-    capDiscountTooltip:
-      "Obniżenie kosztu w ISK produkcji komponentów kapitalnych (Capital Ship Components) — np. dzięki umiejętnościom Production Optimization. 0% = brak zniżki.",
     noSkills: "Brak umiejętności dla tego przedmiotu",
     allMax: "Wszystkie na maks (5)",
     levelInfo: "poz. {{level}} · −{{eff}}% materiałów",
@@ -174,7 +188,7 @@ const pl: Resource = {
     profitPerDay: "Zysk/dzień",
     profitPerDayHint: "Zysk × sztuki faktycznie sprzedawane dziennie (najwyżej tyle, ile zrobi jedna linia).",
     total: "Razem: {{count}}",
-    description: "Koszt produkcji do surowców przy max umiejętnościach: surowce i blueprinty kupowane ze zleceń na jeden przebieg (za mało → część półproduktów kupujemy gotowych wg planu kalkulatora, oznaczenie „częściowo kupowane”; nadal się nie da → przedmiot odpada); cena sprzedaży = najtańsze zlecenie. Kliknij wiersz, by zobaczyć szczegóły.",
+    description: "Koszt produkcji do surowców z Twoimi umiejętnościami: surowce i blueprinty kupowane ze zleceń na jeden przebieg (za mało → część półproduktów kupujemy gotowych wg planu kalkulatora, oznaczenie „częściowo kupowane”; nadal się nie da → przedmiot odpada); cena sprzedaży = najtańsze zlecenie. Kliknij wiersz, by zobaczyć szczegóły.",
     categories: "Kategorie:",
     worthUntil: "Opłaca się do, szt.",
     worthUntilHint: "Ile sztuk nadal opłaca się wytwarzać, zanim rosnące ceny surowców (ze zleceń rynkowych) zjedzą zysk: dopóki każde kolejne wytworzenie kosztuje nie więcej, niż daje sprzedaż. Cena sprzedaży jest uznawana za stałą. Liczone tylko dla wierszy bieżącej strony, więc tej kolumny nie można sortować. „—” oznacza stratę już przy pierwszym wytworzeniu; „≥” oznacza, że granica jest powyżej limitu obliczeń.",

@@ -19,13 +19,12 @@ import { usePrices } from "./usePrices";
 import { useMarketBooks } from "./useMarketBooks";
 import { NO_OVERRIDES, useManualPrices } from "./manualPrices";
 import type { PriceEntry } from "../api/prices";
+import { useSkillProfile } from "./skillProfile";
 
 export const NAGLFAR_ITEM_ID = 10701000201;
 
-const CAP_COST_KEY = "ec-manufacturing:capCostReduction:v1";
 const RATING_DISABLED_CATEGORIES_KEY = "ec-manufacturing:ratingDisabledCategories:v1";
 const ROOT_ITEM_ID_KEY = "ec-manufacturing:rootItemId:v1";
-const SKILL_LEVELS_KEY = "ec-manufacturing:skillLevels:v1";
 
 function loadRootItemId(): number | null {
   try {
@@ -40,25 +39,6 @@ function loadRootItemId(): number | null {
 function saveRootItemId(id: number): void {
   try {
     localStorage.setItem(ROOT_ITEM_ID_KEY, String(id));
-  } catch {
-    // ignore
-  }
-}
-
-function loadSkillLevels(): Map<string, number> {
-  try {
-    const raw = localStorage.getItem(SKILL_LEVELS_KEY);
-    if (!raw) return new Map();
-    const obj = JSON.parse(raw) as Record<string, number>;
-    return new Map(Object.entries(obj).filter(([, v]) => Number.isFinite(v)));
-  } catch {
-    return new Map();
-  }
-}
-
-function saveSkillLevels(levels: Map<string, number>): void {
-  try {
-    localStorage.setItem(SKILL_LEVELS_KEY, JSON.stringify(Object.fromEntries(levels)));
   } catch {
     // ignore
   }
@@ -84,24 +64,6 @@ export function saveDisabledCategories(s: Set<string>): void {
   }
 }
 
-function loadCapCostReduction(): number {
-  try {
-    const raw = localStorage.getItem(CAP_COST_KEY);
-    const n = raw == null ? 0 : Number(raw);
-    return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveCapCostReduction(n: number): void {
-  try {
-    localStorage.setItem(CAP_COST_KEY, String(n));
-  } catch {
-    // ignore
-  }
-}
-
 interface LoadState {
   data: GameData | null;
   loading: boolean;
@@ -119,9 +81,16 @@ export interface Calculator {
   desiredQty: number;
   setDesiredQty: (q: number) => void;
 
+  /** Levels in effect: custom ones for this check, else the skills-page profile. */
   skillLevels: Map<string, number>;
+  /** True while the calculator uses its own levels instead of the profile. */
+  customSkills: boolean;
+  /** Edits a level; the first edit copies the profile into custom levels. */
   setSkillLevel: (name: string, level: number) => void;
-  resetSkills: () => void;
+  /** Custom levels: every skill at 5. */
+  maxSkills: () => void;
+  /** Back to the skills-page profile. */
+  useProfileSkills: () => void;
 
   materialEfficiency: number | null;
   setMaterialEfficiency: (value: number | null) => void;
@@ -147,8 +116,6 @@ export interface Calculator {
   pricesLoading: boolean;
   setPriceOverride: (itemId: number, price: number) => void;
 
-  capComponentCostReduction: number;
-  setCapComponentCostReduction: (pct: number) => void;
 
   tree: BuildNode | null;
   summary: TreeSummary | null;
@@ -177,15 +144,15 @@ export function useCalculator(): Calculator {
     return loadRootItemId() ?? NAGLFAR_ITEM_ID;
   });
   const [desiredQty, setDesiredQty] = useState(1);
-  const [skillLevels, setSkillLevels] = useState<Map<string, number>>(loadSkillLevels);
+  const profile = useSkillProfile();
+  const [customLevels, setCustomLevels] = useState<Map<string, number> | null>(null);
+  const skillLevels = customLevels ?? profile.levels;
   const [materialEfficiency, setMaterialEfficiency] = useState<number | null>(null);
   const [manualBuildSet, setManualBuildSet] = useState<Set<number>>(new Set());
   const [auto, setAuto] = useState(true); // auto-optimize by default
   const { priceOverrides: storedOverrides, priceMeta, pricesLoading, setPriceOverride } = usePrices();
   const { manual: manualPrices } = useManualPrices();
   const priceOverrides = manualPrices ? storedOverrides : NO_OVERRIDES;
-  const [capComponentCostReduction, setCapCostReductionState] =
-    useState<number>(loadCapCostReduction);
 
   const doLoad = useCallback((force: boolean) => {
     setLoad({ data: null, loading: true, error: null });
@@ -206,27 +173,15 @@ export function useCalculator(): Calculator {
 
   const refresh = useCallback(() => doLoad(true), [doLoad]);
 
-  useEffect(() => {
-    saveCapCostReduction(capComponentCostReduction);
-  }, [capComponentCostReduction]);
-
-  useEffect(() => {
-    saveSkillLevels(skillLevels);
-  }, [skillLevels]);
-
-  const setCapComponentCostReduction = useCallback((pct: number) => {
-    setCapCostReductionState(Math.min(100, Math.max(0, Number.isFinite(pct) ? pct : 0)));
-  }, []);
-
-  const setSkillLevel = useCallback((name: string, level: number) => {
-    setSkillLevels((prev) => {
-      const next = new Map(prev);
-      next.set(name, level);
-      return next;
-    });
-  }, []);
-
-  const resetSkills = useCallback(() => setSkillLevels(new Map()), []);
+  const profileLevels = profile.levels;
+  const setSkillLevel = useCallback(
+    (name: string, level: number) => {
+      setCustomLevels((prev) => new Map(prev ?? profileLevels).set(name, level));
+    },
+    [profileLevels],
+  );
+  const maxSkills = useCallback(() => setCustomLevels(new Map()), []);
+  const useProfileSkills = useCallback(() => setCustomLevels(null), []);
 
   const toggleBuild = useCallback((itemId: number) => {
     setManualBuildSet((prev) => {
@@ -267,11 +222,10 @@ export function useCalculator(): Calculator {
       materialEfficiency,
       books: market.books,
       priceOverrides,
-      capComponentCostReduction,
       auto,
       manualBuildSet,
     });
-  }, [data, booksReady, rootItemId, desiredQty, skillLevels, materialEfficiency, market.books, overridesKey, capComponentCostReduction, auto, manualBuildSet]);
+  }, [data, booksReady, rootItemId, desiredQty, skillLevels, materialEfficiency, market.books, overridesKey, auto, manualBuildSet]);
 
   const { feeFraction } = useSaleFees();
   const sellPrice = calcResult?.summary.sellPrice ?? null;
@@ -284,7 +238,6 @@ export function useCalculator(): Calculator {
       materialEfficiency,
       books: market.books,
       priceOverrides,
-      capComponentCostReduction,
       auto,
       manualBuildSet,
       netSellPrice: netSale(sellPrice, feeFraction),
@@ -326,8 +279,10 @@ export function useCalculator(): Calculator {
     desiredQty,
     setDesiredQty,
     skillLevels,
+    customSkills: customLevels != null,
     setSkillLevel,
-    resetSkills,
+    maxSkills,
+    useProfileSkills,
     materialEfficiency,
     setMaterialEfficiency,
     buildSet,
@@ -344,8 +299,6 @@ export function useCalculator(): Calculator {
     ordersFailed: market.failed.length,
     pricesLoading,
     setPriceOverride,
-    capComponentCostReduction,
-    setCapComponentCostReduction,
     tree,
     summary,
     profitLimit,

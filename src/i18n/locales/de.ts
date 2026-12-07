@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // German
 const de: Resource = {
   nav: {
+    skills: "Skills",
+    settings: "Einstellungen",
     manualPricesHint: "An — eigene Preise eingeben (für alle geteilt); sie ersetzen Marktpreise. Aus — alle Preise aus Live-Marktaufträgen.",
     manualPrices: "Manuelle Preise",
     calculator: "Rechner",
@@ -64,21 +66,33 @@ const de: Resource = {
       "Automatisch die günstigere Option wählen: kaufen oder herstellen (inkl. Reverse Engineering) für jede Komponente",
     auto: "auto",
     manual: "manuell",
+    skillsShow: "Anzeigen",
+    skillsHide: "Ausblenden",
+    skillsCustomTag: "eigene",
     skillsTitle: "Industrie-Skills",
     craftTree: "Herstellungsbaum",
   },
   selector: {
     placeholder: "Gegenstand auswählen",
   },
+  skillsPage: {
+    effectMoney: "Auftragskosten −{{pct}}% (Capital-Schiffskomponenten)",
+    title: "Meine Industrie-Skills",
+    hint: "Die Stufen werden in diesem Browser gespeichert. Rangliste und Rechner nutzen sie (im Rechner kannst du vorübergehend andere setzen). Advanced ab Basisstufe 4, Expert ab Advanced 5.",
+    search: "Skill suchen",
+    allZero: "Alle auf 0",
+    familyMax: "alle auf 5",
+    effect: "Material −{{eff}} P. · Zeit −{{time}}%",
+  },
   skills: {
+    levelInfoMoney: "St. {{level}} · −{{pct}}% Auftragskosten",
+    useProfile: "Zurück zu meinen Skills",
+    editProfile: "Meine Skills ändern",
     materialEfficiency: "Materialeffizienz",
     materialEfficiencyTooltip:
       "Materialeffizienz wie im Spiel: 150 % = ohne Skills, Minimum 75 %. Ein Wert hier überschreibt die Skills für die Material-MENGE; die Jobzeit richtet sich weiter nach den Skills.",
     bySkillsReset: "Nach Skills ✕",
     bySkillsPlaceholder: "Nach Skills (deaktiviert)",
-    capDiscount: "Job-Kosten-Rabatt für Capital Components",
-    capDiscountTooltip:
-      "Reduzierung der ISK-Produktionskosten von Kapitalkomponenten (Capital Ship Components) — z. B. durch Production-Optimization-Skills. 0% = kein Rabatt.",
     noSkills: "Keine Skills für diesen Gegenstand",
     allMax: "Alle auf Max (5)",
     levelInfo: "Stufe {{level}} · −{{eff}}% Material",
@@ -174,7 +188,7 @@ const de: Resource = {
     profitPerDay: "Gewinn/Tag",
     profitPerDayHint: "Gewinn × tatsächlich pro Tag verkaufte Einheiten (höchstens so viel wie eine Produktionslinie herstellt).",
     total: "Gesamt: {{count}}",
-    description: "Herstellkosten bis zu Rohstoffen bei max. Skills: Rohstoffe und Blaupausen werden für einen Durchlauf aus Marktaufträgen gekauft (zu wenig → einige Zwischenprodukte werden nach dem Plan des Rechners fertig gekauft, Markierung „teils gekauft“; sonst fällt das Item raus); Verkaufspreis = günstigster Auftrag. Zeile anklicken für Details.",
+    description: "Herstellkosten bis zu Rohstoffen mit deinen Skills: Rohstoffe und Blaupausen werden für einen Durchlauf aus Marktaufträgen gekauft (zu wenig → einige Zwischenprodukte werden nach dem Plan des Rechners fertig gekauft, Markierung „teils gekauft“; sonst fällt das Item raus); Verkaufspreis = günstigster Auftrag. Zeile anklicken für Details.",
     categories: "Kategorien:",
     worthUntil: "Lohnt sich bis, Stk.",
     worthUntilHint: "Wie viele Stück sich noch lohnen, bevor steigende Rohstoffpreise (aus den Marktaufträgen) den Gewinn auffressen: solange jeder weitere Durchlauf nicht mehr kostet, als er einbringt. Der Verkaufspreis gilt als unveränderlich. Nur für die Zeilen der aktuellen Seite berechnet, daher nicht sortierbar. „—“ heißt Verlust schon beim ersten Durchlauf; „≥“ heißt, die Grenze liegt über der Berechnungsobergrenze.",

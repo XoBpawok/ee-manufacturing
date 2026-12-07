@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Turkish
 const tr: Resource = {
   nav: {
+    skills: "Beceriler",
+    settings: "Ayarlar",
     manualPricesHint: "Açık — kendi fiyatlarınızı girebilirsiniz (herkesle ortak); pazar fiyatlarının yerine geçer. Kapalı — tüm fiyatlar canlı emirlerden.",
     manualPrices: "Elle fiyatlar",
     calculator: "Hesaplayıcı",
@@ -64,21 +66,33 @@ const tr: Resource = {
       "Her bileşen için daha ucuz seçeneği (satın alma veya üretim, tersine mühendislik dahil) otomatik olarak seç",
     auto: "otomatik",
     manual: "manuel",
+    skillsShow: "Göster",
+    skillsHide: "Gizle",
+    skillsCustomTag: "özel",
     skillsTitle: "Endüstri yetenekleri",
     craftTree: "Üretim ağacı",
   },
   selector: {
     placeholder: "Bir öğe seçin",
   },
+  skillsPage: {
+    effectMoney: "iş maliyeti −%{{pct}} (kapital gemi bileşenleri)",
+    title: "Endüstri becerilerim",
+    hint: "Seviyeler bu tarayıcıda saklanır. Sıralama ve hesaplayıcı bunları kullanır (hesaplayıcıda geçici olarak başka seviyeler ayarlayabilirsiniz). Advanced temel 4'te, Expert Advanced 5'te açılır.",
+    search: "Beceri ara",
+    allZero: "Hepsi 0",
+    familyMax: "hepsi 5",
+    effect: "malzeme −{{eff}} p. · süre −%{{time}}",
+  },
   skills: {
+    levelInfoMoney: "sv. {{level}} · iş maliyeti −%{{pct}}",
+    useProfile: "Becerilerime dön",
+    editProfile: "Becerilerimi düzenle",
     materialEfficiency: "Malzeme verimliliği",
     materialEfficiencyTooltip:
       "Oyundaki malzeme verimliliği: 150% = yeteneksiz, en az 75%. Buraya girilen değer malzeme MİKTARI için yeteneklerin yerine geçer; iş süresi yine yeteneklere göre hesaplanır.",
     bySkillsReset: "Yeteneklere göre ✕",
     bySkillsPlaceholder: "Yeteneklere göre (devre dışı)",
-    capDiscount: "Capital Components için iş maliyeti indirimi",
-    capDiscountTooltip:
-      "Capital bileşenlerinin (Capital Ship Components) ISK üretim maliyetinin düşürülmesi — ör. Production Optimization yetenekleri. %0 = indirim yok.",
     noSkills: "Bu öğe için yetenek yok",
     allMax: "Hepsi maksimuma (5)",
     levelInfo: "sv. {{level}} · −%{{eff}} malzeme",
@@ -174,7 +188,7 @@ const tr: Resource = {
     profitPerDay: "Kâr/gün",
     profitPerDayHint: "Kâr × günde gerçekten satılan adet (en fazla bir üretim hattının ürettiği kadar).",
     total: "Toplam: {{count}}",
-    description: "Üretim maliyeti maks. becerilerle ham maddeye kadar: ham maddeler ve planlar bir çalıştırma için emirlerden alınır (yetmezse hesaplayıcının planına göre bazı ara ürünler hazır alınır, «kısmen satın alınır» işaretiyle; yine olmazsa öğe çıkar); satış fiyatı = en ucuz emir. Ayrıntı için satıra tıklayın.",
+    description: "Üretim maliyeti becerilerinizle ham maddeye kadar: ham maddeler ve planlar bir çalıştırma için emirlerden alınır (yetmezse hesaplayıcının planına göre bazı ara ürünler hazır alınır, «kısmen satın alınır» işaretiyle; yine olmazsa öğe çıkar); satış fiyatı = en ucuz emir. Ayrıntı için satıra tıklayın.",
     categories: "Kategoriler:",
     worthUntil: "Şuna kadar kârlı, adet",
     worthUntilHint: "Hammadde fiyatlarının artışı (piyasa emirlerine göre) kârı yemeden önce kaç adet üretmenin hâlâ kârlı olduğu: her ek üretim, satışta getirdiğinden fazlaya mal olmadığı sürece. Satış fiyatı sabit kabul edilir. Yalnızca geçerli sayfadaki satırlar için hesaplanır, bu yüzden bu sütun sıralanamaz. «—» ilk üretimde bile zarar demektir; «≥» sınırın hesaplama tavanının üzerinde olduğu anlamına gelir.",

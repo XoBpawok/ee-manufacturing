@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Portuguese
 const pt: Resource = {
   nav: {
+    skills: "Habilidades",
+    settings: "Configurações",
     manualPricesHint: "Ligado — você pode inserir seus preços (compartilhados); eles substituem os do mercado. Desligado — todos os preços vêm das ordens ao vivo.",
     manualPrices: "Preços manuais",
     calculator: "Calculadora",
@@ -64,21 +66,33 @@ const pt: Resource = {
       "Escolher automaticamente a opção mais barata: comprar ou fabricar (incluindo engenharia reversa) para cada componente",
     auto: "auto",
     manual: "manual",
+    skillsShow: "Mostrar",
+    skillsHide: "Ocultar",
+    skillsCustomTag: "próprias",
     skillsTitle: "Habilidades de indústria",
     craftTree: "Árvore de fabricação",
   },
   selector: {
     placeholder: "Selecione um item",
   },
+  skillsPage: {
+    effectMoney: "custo do trabalho −{{pct}}% (componentes de naves capitais)",
+    title: "Minhas habilidades de indústria",
+    hint: "Os níveis ficam salvos neste navegador. O ranking e a calculadora os usam (na calculadora dá para definir outros temporariamente). Advanced libera com a base no 4, Expert com Advanced no 5.",
+    search: "Buscar habilidade",
+    allZero: "Todas em 0",
+    familyMax: "todas em 5",
+    effect: "materiais −{{eff}} p. · tempo −{{time}}%",
+  },
   skills: {
+    levelInfoMoney: "nív. {{level}} · −{{pct}}% custo do trabalho",
+    useProfile: "Voltar às minhas habilidades",
+    editProfile: "Editar minhas habilidades",
     materialEfficiency: "Eficiência de materiais",
     materialEfficiencyTooltip:
       "Eficiência de materiais como no jogo: 150% = sem habilidades, mínimo 75%. Um valor aqui substitui as habilidades para a QUANTIDADE de materiais; o tempo do trabalho continua seguindo as habilidades.",
     bySkillsReset: "Por habilidades ✕",
     bySkillsPlaceholder: "Por habilidades (desativado)",
-    capDiscount: "Desconto no custo de job para componentes capitais",
-    capDiscountTooltip:
-      "Redução do custo em ISK de produção de componentes capitais (Capital Ship Components) — p. ex. pelas habilidades de Production Optimization. 0% = sem desconto.",
     noSkills: "Sem habilidades para este item",
     allMax: "Tudo no máximo (5)",
     levelInfo: "nív. {{level}} · −{{eff}}% materiais",
@@ -174,7 +188,7 @@ const pt: Resource = {
     profitPerDay: "Lucro/dia",
     profitPerDayHint: "Lucro × unidades realmente vendidas por dia (no máximo o que uma linha produz).",
     total: "Total: {{count}}",
-    description: "Custo de fabricação até matérias-primas com habilidades no máximo: matérias e plantas compradas das ordens para uma execução (insuficiente → alguns intermediários são comprados prontos pelo plano da calculadora, marcados «parte comprada»; ainda impossível → item sai); preço de venda = ordem mais barata. Clique numa linha para detalhes.",
+    description: "Custo de fabricação até matérias-primas com suas habilidades: matérias e plantas compradas das ordens para uma execução (insuficiente → alguns intermediários são comprados prontos pelo plano da calculadora, marcados «parte comprada»; ainda impossível → item sai); preço de venda = ordem mais barata. Clique numa linha para detalhes.",
     categories: "Categorias:",
     worthUntil: "Compensa até, un.",
     worthUntilHint: "Quantas unidades ainda compensa produzir antes que a alta do preço dos materiais (pelas ordens do mercado) coma o lucro: enquanto cada produção adicional custar não mais do que rende. O preço de venda é considerado fixo. Calculado apenas para as linhas da página atual, por isso a coluna não pode ser ordenada. «—» significa prejuízo já na primeira produção; «≥» significa que o limite está acima do teto de cálculo.",

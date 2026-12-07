@@ -3,6 +3,8 @@ import type { Resource } from "./uk";
 // Japanese
 const ja: Resource = {
   nav: {
+    skills: "スキル",
+    settings: "設定",
     manualPricesHint: "オン — 自分の価格を入力でき（全員で共有）、市場価格の代わりに使われます。オフ — すべての価格はライブ注文から。",
     manualPrices: "手動価格",
     calculator: "計算機",
@@ -64,21 +66,33 @@ const ja: Resource = {
       "各コンポーネントについて、購入か製造（リバースエンジニアリングを含む）のうち安い方を自動的に選択します",
     auto: "自動",
     manual: "手動",
+    skillsShow: "表示",
+    skillsHide: "隠す",
+    skillsCustomTag: "カスタム",
     skillsTitle: "産業スキル",
     craftTree: "製造ツリー",
   },
   selector: {
     placeholder: "アイテムを選択",
   },
+  skillsPage: {
+    effectMoney: "ジョブ費用 −{{pct}}%（キャピタル艦コンポーネント）",
+    title: "自分の製造スキル",
+    hint: "レベルはこのブラウザに保存されます。ランキングと計算機で使われます（計算機では一時的に別のレベルを設定できます）。Advancedは基本Lv4、ExpertはAdvanced Lv5で解放。",
+    search: "スキルを検索",
+    allZero: "すべて0",
+    familyMax: "すべて5",
+    effect: "材料 −{{eff}} pt · 時間 −{{time}}%",
+  },
   skills: {
+    levelInfoMoney: "Lv{{level}} · ジョブ費用 −{{pct}}%",
+    useProfile: "自分のスキルに戻す",
+    editProfile: "自分のスキルを編集",
     materialEfficiency: "材料効率",
     materialEfficiencyTooltip:
       "ゲーム内の材料効率：150% = スキルなし、最小 75%。ここに入力した値は材料の「数量」についてスキルより優先されます。ジョブ時間は引き続きスキルで計算されます。",
     bySkillsReset: "スキル別 ✕",
     bySkillsPlaceholder: "スキル別（無効）",
-    capDiscount: "Capital Components のジョブコスト割引",
-    capDiscountTooltip:
-      "キャピタルコンポーネント（Capital Ship Components）の ISK 製造コストの削減 — 例: Production Optimization スキルによるもの。0% = 割引なし。",
     noSkills: "このアイテムにはスキルがありません",
     allMax: "すべて最大 (5)",
     levelInfo: "Lv {{level}} · −{{eff}}% 材料",
@@ -174,7 +188,7 @@ const ja: Resource = {
     profitPerDay: "利益/日",
     profitPerDayHint: "利益 × 1日に実際に売れる数（1本の生産ラインで作れる数が上限）。",
     total: "合計：{{count}}",
-    description: "製造コストは最大スキルで原料まで計算：原料と設計図は1回分を市場注文から購入（不足なら計算機のプランで一部の中間品を購入し「一部購入」と表示、それでも無理なら除外）、売値 = 最安注文。行をクリックで詳細。",
+    description: "製造コストはあなたのスキルで原料まで計算：原料と設計図は1回分を市場注文から購入（不足なら計算機のプランで一部の中間品を購入し「一部購入」と表示、それでも無理なら除外）、売値 = 最安注文。行をクリックで詳細。",
     categories: "カテゴリ:",
     worthUntil: "採算が合う数量",
     worthUntilHint: "素材価格の上昇（市場の注文ベース）で利益が消えるまでに、あと何個作る価値があるか。追加の1回分のコストが売上以下である間は採算が合います。販売価格は変わらないものとします。現在のページの行だけを計算するため、この列は並べ替えできません。「—」は1回目から赤字、「≥」は上限が計算の上限を超えていることを示します。",
