@@ -26,7 +26,7 @@ import { usePrices } from "../store/usePrices";
 import { ItemIcon } from "../components/ItemIcon";
 import { RatingPriceDrawer } from "../components/RatingPriceDrawer";
 import { SoldPrices } from "../components/SoldPrices";
-import { SaleDealsModal, type SaleDealsTarget } from "../components/SaleDealsModal";
+import { MarketHistoryModal, type MarketHistoryTarget } from "../components/MarketHistoryModal";
 import { profitableRuns, type RunLimit } from "../domain/ratingLimit";
 import { formatDuration, formatISK, formatQuantity, formatSalesPerDay } from "../domain/format";
 
@@ -58,7 +58,7 @@ function buildColumns(
   locale: string,
   feeFraction: number,
   limitOf: (r: CraftProfit) => RunLimit,
-  onShowDeals: (target: SaleDealsTarget) => void,
+  onShowDeals: (target: MarketHistoryTarget) => void,
   sellBasis: SellBasis,
 ): ColumnsType<CraftProfit> {
   const feePct = +(feeFraction * 100).toFixed(1);
@@ -211,34 +211,30 @@ function buildColumns(
       key: "sold",
       align: "right",
       sorter: (a, b, order) => nullsLast(a.sold?.[1] ?? null, b.sold?.[1] ?? null, order),
-      render: (_: unknown, r: CraftProfit) =>
-        r.sold == null ? (
-          "—"
-        ) : r.soldPrices ? (
-          <Tooltip
-            styles={{ root: { maxWidth: 460 } }}
-            title={
-              <>
-                <SoldPrices prices={r.soldPrices} currentSell={r.sellPriceMarket} inTooltip />
-                <div style={{ fontSize: 12, marginTop: 4, opacity: 0.75 }}>{t("deals.clickHint")}</div>
-              </>
-            }
+      // Click: the item's market card (price history exists even without sales).
+      render: (_: unknown, r: CraftProfit) => (
+        <Tooltip
+          styles={{ root: { maxWidth: 460 } }}
+          title={
+            <>
+              {r.soldPrices && <SoldPrices prices={r.soldPrices} currentSell={r.sellPriceMarket} inTooltip />}
+              <div style={{ fontSize: 12, marginTop: r.soldPrices ? 4 : 0, opacity: 0.75 }}>{t("history.clickHint")}</div>
+            </>
+          }
+        >
+          <span
+            role="button"
+            tabIndex={0}
+            style={{ whiteSpace: "nowrap", borderBottom: "1px dotted currentColor", cursor: "pointer" }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onShowDeals({ itemId: r.itemId, name: r.name, currentSell: r.sellPriceMarket });
+            }}
           >
-            <span
-              role="button"
-              tabIndex={0}
-              style={{ whiteSpace: "nowrap", borderBottom: "1px dotted currentColor", cursor: "pointer" }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onShowDeals({ itemId: r.itemId, name: r.name, currentSell: r.sellPriceMarket });
-              }}
-            >
-              {r.sold.map(formatQuantity).join(" / ")}
-            </span>
-          </Tooltip>
-        ) : (
-          <span style={{ whiteSpace: "nowrap" }}>{r.sold.map(formatQuantity).join(" / ")}</span>
-        ),
+            {r.sold == null ? "—" : r.sold.map(formatQuantity).join(" / ")}
+          </span>
+        </Tooltip>
+      ),
     },
     {
       title: <Tooltip title={t("rating.profitPerDayHint")}>{t("rating.profitPerDay")}</Tooltip>,
@@ -283,7 +279,7 @@ export function RatingPage() {
   const [sellBasis, setSellBasis] = useState<SellBasis>(loadSellBasis);
   useEffect(() => saveSellBasis(sellBasis), [sellBasis]);
   const [drawerItemId, setDrawerItemId] = useState<number | null>(null);
-  const [dealsTarget, setDealsTarget] = useState<SaleDealsTarget | null>(null);
+  const [dealsTarget, setDealsTarget] = useState<MarketHistoryTarget | null>(null);
   const { levels: skillLevels, levelsKey: skillsKey } = useSkillProfile();
 
   // Profitable-volume limits, computed on demand per rendered row and cached until inputs change.
@@ -504,7 +500,7 @@ export function RatingPage() {
           onClick: () => setDrawerItemId(r.itemId),
         })}
       />
-      <SaleDealsModal target={dealsTarget} onClose={() => setDealsTarget(null)} />
+      <MarketHistoryModal target={dealsTarget} onClose={() => setDealsTarget(null)} />
       {data && snapshot && (
         <RatingPriceDrawer
           open={drawerItemId != null}

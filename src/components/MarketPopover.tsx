@@ -12,7 +12,7 @@ import { fillFromOrders, salesPerDay, soldFromOrder, type SellOrder } from "../d
 import { loadSales } from "../api/sales";
 import { soldPrices, soldUnits, type SalesData } from "../domain/sales";
 import { SoldPrices } from "./SoldPrices";
-import { SaleDealsModal, type SaleDealsTarget } from "./SaleDealsModal";
+import { MarketHistoryModal, type MarketHistoryTarget } from "./MarketHistoryModal";
 import { formatISK, formatISKExact, formatQuantity, formatSalesPerDay } from "../domain/format";
 
 const { Text } = Typography;
@@ -33,10 +33,10 @@ interface Props {
 export function MarketPopover({ itemId, name, needed, calcPrice, calcPriceOverridden }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [deals, setDeals] = useState<SaleDealsTarget | null>(null);
+  const [deals, setDeals] = useState<MarketHistoryTarget | null>(null);
   return (
     <>
-    <SaleDealsModal target={deals} onClose={() => setDeals(null)} />
+    <MarketHistoryModal target={deals} onClose={() => setDeals(null)} />
     <Popover
       open={open}
       onOpenChange={setOpen}
@@ -63,13 +63,13 @@ export function MarketPopover({ itemId, name, needed, calcPrice, calcPriceOverri
         ) : null
       }
     >
-      <Tooltip title={t("market.open")}>
+      <Tooltip title={t("history.open")}>
         <Button
           type="text"
           size="small"
           icon={<ShopOutlined />}
           onClick={(e) => e.stopPropagation()}
-          aria-label={t("market.open")}
+          aria-label={t("history.open")}
         />
       </Tooltip>
     </Popover>
@@ -196,11 +196,9 @@ function MarketContent({
           </div>
         </Tooltip>
       )}
-      {soldAt && (
-        <Button type="link" size="small" style={{ alignSelf: "flex-start", padding: 0 }} onClick={() => onShowDeals(top[0].price)}>
-          {t("deals.open")}
-        </Button>
-      )}
+      <Button type="link" size="small" style={{ alignSelf: "flex-start", padding: 0 }} onClick={() => onShowDeals(top[0].price)}>
+        {t("history.open")}
+      </Button>
       {sales != null && (
         <Tooltip title={t("rating.salesPerDayHint")}>
           <Text type="secondary" style={{ fontSize: 12 }}>
