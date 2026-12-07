@@ -11,6 +11,18 @@ export interface SalesData {
   items: Map<number, [number, number, number]>;
   /** itemId → sale prices over the same windows (null: no sale with a known price there). */
   prices: Map<number, (SalePrices | null)[]>;
+  /**
+   * itemId → probable sales over the same windows: orders that vanished before they could
+   * expire (bought out or cancelled). Not in `items`; items without any are absent.
+   */
+  probable: Map<number, [number, number, number]>;
+  /** itemId → VWAP and units of every deal (confirmed and probable) over the last 7 days. */
+  real: Map<number, RealPrice>;
+}
+
+export interface RealPrice {
+  vwap: number;
+  units: number;
 }
 
 /**
@@ -22,6 +34,8 @@ export interface SaleDeal {
   at: number;
   units: number;
   price: number;
+  /** The order vanished before it could expire: bought out — or cancelled. */
+  probable: boolean;
 }
 
 /** Prices tracked units sold at (each sell order fills at its own price). */
@@ -66,4 +80,22 @@ export function observedPerDay(sales: SalesData | null | undefined, itemId: numb
  */
 export function bestPerDay(estimated: number | null, observed: number | null): number | null {
   return estimated == null ? observed : observed == null ? estimated : Math.max(estimated, observed);
+}
+
+/** Probable sales (vanished orders) over the three windows; null without any. */
+export function probableUnits(sales: SalesData | null | undefined, itemId: number): [number, number, number] | null {
+  return sales?.probable.get(itemId) ?? null;
+}
+
+/**
+ * The real sale price: to sell one has to list no higher than the cheapest order, and the
+ * market paid the 7-day VWAP — so the lower of the two. Without deals: the cheapest order
+ * ("ask-fallback"); with neither: null.
+ */
+export function realSellPrice(
+  ask: number | null | undefined,
+  real: Pick<RealPrice, "vwap"> | undefined,
+): { price: number; basis: "real" | "ask-fallback" } | null {
+  if (!real) return ask == null ? null : { price: ask, basis: "ask-fallback" };
+  return { price: ask == null ? real.vwap : Math.min(ask, real.vwap), basis: "real" };
 }
