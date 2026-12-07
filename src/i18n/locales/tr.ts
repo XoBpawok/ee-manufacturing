@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Turkish
 const tr: Resource = {
   nav: {
+    cheap: "Ucuz emirler",
     skills: "Beceriler",
     settings: "Ayarlar",
     manualPricesHint: "Açık — kendi fiyatlarınızı girebilirsiniz (herkesle ortak); pazar fiyatlarının yerine geçer. Kapalı — tüm fiyatlar canlı emirlerden.",
@@ -193,6 +194,30 @@ const tr: Resource = {
     worthUntil: "Şuna kadar kârlı, adet",
     worthUntilHint: "Hammadde fiyatlarının artışı (piyasa emirlerine göre) kârı yemeden önce kaç adet üretmenin hâlâ kârlı olduğu: her ek üretim, satışta getirdiğinden fazlaya mal olmadığı sürece. Satış fiyatı sabit kabul edilir. Yalnızca geçerli sayfadaki satırlar için hesaplanır, bu yüzden bu sütun sıralanamaz. «—» ilk üretimde bile zarar demektir; «≥» sınırın hesaplama tavanının üzerinde olduğu anlamına gelir.",
     worthUntilApprox: "Yaklaşık: yüklenen ilk emir sayfasının ötesinde hammadde fiyatı bilinen son emre göre tahmin edilir.",
+  },
+  cheap: {
+    title: "Anormal derecede ucuz emirler",
+    loading: "Ucuz emirler aranıyor…",
+    description: "Olağan fiyatın çok altında verilmiş satış emirleri (yanlışlık ya da hızlı elden çıkarma). Satın alıp yeniden satabilirsiniz — ve durdukları sürece sıralamayı bozarlar. Olağan fiyat = ilk sayfadaki diğer emirlerin medyanı ile echoes.mobi haftalık ortalama işlem fiyatından düşük olanı. Almadan önce 🛒 içinde istasyonu kontrol edin.",
+    item: "Eşya",
+    price: "Ucuz fiyat",
+    orders: "{{count}} emir, {{from}} itibaren",
+    units: "Adet",
+    normal: "Olağan fiyat",
+    normalHint: "İki tahminden düşük olanı: ilk sayfadaki diğer emirlerin medyanı (\"defter\") ve aykırı değerler hariç haftalık ortalama (\"haftalık\"). İkisini görmek için etiketin üzerine gelin.",
+    bookRef: "Defter (diğer emirlerin medyanı): {{value}}",
+    weeklyRef: "Haftalık ortalama: {{value}}",
+    sourceBook: "defter",
+    sourceWeekly: "haftalık",
+    discount: "İndirim",
+    cost: "Hepsini al",
+    profit: "Yeniden satış kârı",
+    profitAfterFees: "Yeniden satış kârı (−%{{pct}})",
+    profitHint: "Tüm ucuz birimleri alıp olağan fiyattan satmak (açıksa ücretler düşülerek). Üst sınır — bu kadarının satılıp satılmayacağını \"Satış/gün\" gösterir.",
+    listed: "Verildi",
+    staleHint: "Bu bir piyasa anlık görüntüsü (6 saatte bir) — ucuz emirler gitmiş olabilir. \"Canlı yenile\"ye basın veya 🛒 açın.",
+    minDiscount: "İndirim en az",
+    search: "Ada göre ara",
   },
   drawer: {
     pricesTitle: "Fiyatlar: {{name}}",

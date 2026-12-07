@@ -217,5 +217,15 @@ export function normalizeGameData(raw: RawBundle): GameData {
   }
   craftables.sort((a, b) => a.name.localeCompare(b.name));
 
-  return { craftables, recipeByItemId, iconByItemId, skillByName };
+  const nameByItemId = new Map<number, string>();
+  const noteName = (id: number) => {
+    if (id > 0 && !nameByItemId.has(id)) nameByItemId.set(id, nameOf(id));
+  };
+  for (const r of recipeByItemId.values()) {
+    noteName(r.itemId);
+    noteName(r.blueprintId);
+    for (const m of r.materials) noteName(m.id);
+  }
+
+  return { craftables, recipeByItemId, iconByItemId, skillByName, nameByItemId };
 }

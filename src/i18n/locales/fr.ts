@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // French
 const fr: Resource = {
   nav: {
+    cheap: "Ordres bradés",
     skills: "Compétences",
     settings: "Réglages",
     manualPricesHint: "Activé — saisissez vos propres prix (partagés) ; ils remplacent ceux du marché. Désactivé — tous les prix viennent des ordres en direct.",
@@ -193,6 +194,30 @@ const fr: Resource = {
     worthUntil: "Rentable jusqu'à, pcs",
     worthUntilHint: "Combien d'unités restent rentables avant que la hausse du prix des matériaux (d'après les ordres du marché) n'absorbe le bénéfice : tant que chaque production supplémentaire coûte moins qu'elle ne rapporte. Le prix de vente est supposé fixe. Calculé uniquement pour les lignes de la page affichée, donc cette colonne n'est pas triable. « — » signifie perte dès la première production ; « ≥ » signifie que la limite dépasse le plafond de calcul.",
     worthUntilApprox: "Approximatif : au-delà de la première page d'ordres chargée, le prix du matériau est estimé d'après le dernier ordre connu.",
+  },
+  cheap: {
+    title: "Ordres anormalement bas",
+    loading: "Recherche d'ordres bradés…",
+    description: "Ordres de vente bien en dessous du prix habituel (erreur ou liquidation rapide). On peut les racheter et les revendre — et ils faussent le classement tant qu'ils existent. Prix habituel = le plus bas entre la médiane des autres ordres de la première page et le prix moyen hebdomadaire d'echoes.mobi. Vérifiez la station dans 🛒 avant d'acheter.",
+    item: "Objet",
+    price: "Prix bas",
+    orders: "{{count}} ordres, dès {{from}}",
+    units: "Unités",
+    normal: "Prix habituel",
+    normalHint: "Le plus bas de deux estimations : médiane des autres ordres de la première page (« carnet ») et prix moyen hebdomadaire sans valeurs aberrantes (« hebdo »). Survolez l'étiquette pour voir les deux.",
+    bookRef: "Carnet (médiane des autres ordres) : {{value}}",
+    weeklyRef: "Moyenne hebdomadaire : {{value}}",
+    sourceBook: "carnet",
+    sourceWeekly: "hebdo",
+    discount: "Remise",
+    cost: "Tout acheter",
+    profit: "Gain de revente",
+    profitAfterFees: "Gain de revente (−{{pct}} %)",
+    profitHint: "Acheter toutes les unités bradées et les revendre au prix habituel (après frais, si activés). Borne haute — voyez « Ventes/jour » pour savoir si autant se vendra.",
+    listed: "Mis en vente",
+    staleHint: "Ceci est un instantané du marché (toutes les 6 h) — les ordres bradés ont peut-être disparu. Cliquez sur « Actualiser en direct » ou ouvrez 🛒.",
+    minDiscount: "Remise dès",
+    search: "Rechercher par nom",
   },
   drawer: {
     pricesTitle: "Prix : {{name}}",

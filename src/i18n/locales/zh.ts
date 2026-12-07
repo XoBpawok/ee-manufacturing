@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Chinese (Simplified)
 const zh: Resource = {
   nav: {
+    cheap: "低价订单",
     skills: "技能",
     settings: "设置",
     manualPricesHint: "开启 — 可输入自己的价格（所有人共享），替代市场价。关闭 — 所有价格来自实时市场订单。",
@@ -192,6 +193,30 @@ const zh: Resource = {
     worthUntil: "划算数量上限",
     worthUntilHint: "在原料价格上涨（按市场订单）吃掉利润之前，还值得制造多少件：只要每多制造一次的成本不超过卖出所得就划算。假定售价不变。仅对当前页的行计算，因此该列不能排序。“—”表示第一次制造就亏损；“≥”表示上限超过了计算封顶值。",
     worthUntilApprox: "近似值：超出已加载的第一页订单后，原料价格按最后一个已知订单估算。",
+  },
+  cheap: {
+    title: "异常低价卖单",
+    loading: "正在查找低价订单…",
+    description: "远低于常规价格挂出的卖单（误操作或急售）。可以买下转卖——而且它们存在期间会扭曲排行榜。常规价格 = 第一页其余订单的中位数与 echoes.mobi 每周平均成交价中的较低者。购买前请在 🛒 中确认空间站。",
+    item: "物品",
+    price: "低价",
+    orders: "{{count}} 个订单，起价 {{from}}",
+    units: "数量",
+    normal: "常规价格",
+    normalHint: "两个估计中较低的一个：第一页其余订单的中位数（“盘口”）和剔除异常值的每周平均成交价（“周均”）。悬停标签可查看两者。",
+    bookRef: "盘口（其余订单中位数）：{{value}}",
+    weeklyRef: "每周平均：{{value}}",
+    sourceBook: "盘口",
+    sourceWeekly: "周均",
+    discount: "折扣",
+    cost: "全部买下",
+    profit: "转卖利润",
+    profitAfterFees: "转卖利润（−{{pct}}%）",
+    profitHint: "买下所有低价单位并按常规价格卖出（若开启手续费则扣除后）。这是上限——能否卖出这么多请看“日销量”。",
+    listed: "挂单时间",
+    staleHint: "这是市场快照（每 6 小时更新）——低价订单可能已被买走。点击“实时刷新”或打开 🛒。",
+    minDiscount: "折扣至少",
+    search: "按名称搜索",
   },
   drawer: {
     pricesTitle: "价格：{{name}}",

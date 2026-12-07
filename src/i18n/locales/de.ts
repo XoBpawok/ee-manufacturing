@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // German
 const de: Resource = {
   nav: {
+    cheap: "Günstige Orders",
     skills: "Skills",
     settings: "Einstellungen",
     manualPricesHint: "An — eigene Preise eingeben (für alle geteilt); sie ersetzen Marktpreise. Aus — alle Preise aus Live-Marktaufträgen.",
@@ -193,6 +194,30 @@ const de: Resource = {
     worthUntil: "Lohnt sich bis, Stk.",
     worthUntilHint: "Wie viele Stück sich noch lohnen, bevor steigende Rohstoffpreise (aus den Marktaufträgen) den Gewinn auffressen: solange jeder weitere Durchlauf nicht mehr kostet, als er einbringt. Der Verkaufspreis gilt als unveränderlich. Nur für die Zeilen der aktuellen Seite berechnet, daher nicht sortierbar. „—“ heißt Verlust schon beim ersten Durchlauf; „≥“ heißt, die Grenze liegt über der Berechnungsobergrenze.",
     worthUntilApprox: "Ungefähr: jenseits der geladenen ersten Auftragsseite wird der Rohstoffpreis am letzten bekannten Auftrag geschätzt.",
+  },
+  cheap: {
+    title: "Auffällig günstige Orders",
+    loading: "Suche günstige Orders…",
+    description: "Verkaufsorders weit unter dem üblichen Preis (Fehleingabe oder Schnellverkauf). Man kann sie aufkaufen und weiterverkaufen – und sie verzerren das Ranking, solange sie bestehen. Üblicher Preis = der niedrigere aus Median der übrigen Orders der ersten Seite und dem Wochendurchschnitt von echoes.mobi. Prüfe die Station in 🛒 vor dem Kauf.",
+    item: "Gegenstand",
+    price: "Günstiger Preis",
+    orders: "{{count}} Orders, ab {{from}}",
+    units: "Stk.",
+    normal: "Üblicher Preis",
+    normalHint: "Der niedrigere von zwei Werten: Median der übrigen Orders der ersten Seite („Orderbuch“) und Wochendurchschnitt ohne Ausreißer („Woche“). Fahre über das Label, um beide zu sehen.",
+    bookRef: "Orderbuch (Median der übrigen Orders): {{value}}",
+    weeklyRef: "Wochendurchschnitt: {{value}}",
+    sourceBook: "Orderbuch",
+    sourceWeekly: "Woche",
+    discount: "Rabatt",
+    cost: "Alles kaufen",
+    profit: "Wiederverkaufsgewinn",
+    profitAfterFees: "Wiederverkaufsgewinn (−{{pct}} %)",
+    profitHint: "Alle günstigen Einheiten kaufen und zum üblichen Preis verkaufen (nach Gebühren, falls aktiviert). Obergrenze – ob so viel verkauft wird, zeigt „Verkäufe/Tag“.",
+    listed: "Eingestellt",
+    staleHint: "Dies ist ein Markt-Snapshot (alle 6 Std. aktualisiert) – günstige Orders sind evtl. schon weg. „Live aktualisieren“ drücken oder 🛒 öffnen.",
+    minDiscount: "Rabatt ab",
+    search: "Nach Name suchen",
   },
   drawer: {
     pricesTitle: "Preise: {{name}}",

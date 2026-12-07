@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Polish
 const pl: Resource = {
   nav: {
+    cheap: "Tanie zlecenia",
     skills: "Umiejętności",
     settings: "Ustawienia",
     manualPricesHint: "Włączone — możesz wpisać własne ceny (wspólne dla wszystkich), zastępują rynkowe. Wyłączone — wszystkie ceny z aktywnych zleceń.",
@@ -193,6 +194,30 @@ const pl: Resource = {
     worthUntil: "Opłaca się do, szt.",
     worthUntilHint: "Ile sztuk nadal opłaca się wytwarzać, zanim rosnące ceny surowców (ze zleceń rynkowych) zjedzą zysk: dopóki każde kolejne wytworzenie kosztuje nie więcej, niż daje sprzedaż. Cena sprzedaży jest uznawana za stałą. Liczone tylko dla wierszy bieżącej strony, więc tej kolumny nie można sortować. „—” oznacza stratę już przy pierwszym wytworzeniu; „≥” oznacza, że granica jest powyżej limitu obliczeń.",
     worthUntilApprox: "Przybliżone: poza załadowaną pierwszą stroną zleceń cena surowca jest szacowana według ostatniego znanego zlecenia.",
+  },
+  cheap: {
+    title: "Anomalnie tanie zlecenia",
+    loading: "Szukam tanich zleceń…",
+    description: "Zlecenia sprzedaży wystawione dużo poniżej zwykłej ceny (pomyłka lub szybka wyprzedaż). Można je wykupić i odsprzedać — a dopóki wiszą, psują ranking. Zwykła cena = niższa z mediany pozostałych zleceń pierwszej strony i tygodniowej średniej ceny transakcji z echoes.mobi. Przed zakupem sprawdź stację w 🛒.",
+    item: "Przedmiot",
+    price: "Tania cena",
+    orders: "{{count}} zleceń, od {{from}}",
+    units: "Szt.",
+    normal: "Zwykła cena",
+    normalHint: "Niższa z dwóch ocen: mediana pozostałych zleceń pierwszej strony („arkusz”) i tygodniowa średnia bez wartości odstających („tydzień”). Najedź na etykietę, by zobaczyć obie.",
+    bookRef: "Arkusz (mediana pozostałych zleceń): {{value}}",
+    weeklyRef: "Średnia tygodniowa: {{value}}",
+    sourceBook: "arkusz",
+    sourceWeekly: "tydzień",
+    discount: "Rabat",
+    cost: "Wykup wszystko",
+    profit: "Zysk z odsprzedaży",
+    profitAfterFees: "Zysk z odsprzedaży (−{{pct}}%)",
+    profitHint: "Wykup wszystkie tanie sztuki i sprzedaj po zwykłej cenie (po opłatach, jeśli włączone). Górna granica — czy tyle się sprzeda, pokazuje „Sprzedaż/dzień”.",
+    listed: "Wystawiono",
+    staleHint: "To migawka rynku (co 6 godz.) — tanie zlecenia mogły już zniknąć. Kliknij „Odśwież na żywo” lub otwórz 🛒.",
+    minDiscount: "Rabat od",
+    search: "Szukaj po nazwie",
   },
   drawer: {
     pricesTitle: "Ceny: {{name}}",

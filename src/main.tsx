@@ -11,6 +11,7 @@ import { SkillProfileProvider } from "./store/skillProfile";
 import { SkillsPage } from "./pages/SkillsPage";
 import { CalculatorPage } from "./pages/CalculatorPage";
 import { RatingPage } from "./pages/RatingPage";
+import { CheapOrdersPage } from "./pages/CheapOrdersPage";
 
 // Best-effort geo-block; runs in the background and never blocks rendering.
 void blockRussianFederation();
@@ -25,6 +26,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <Route path="/" element={<App />}>
           <Route index element={<CalculatorPage />} />
           <Route path="rating" element={<RatingPage />} />
+          <Route path="cheap" element={<CheapOrdersPage />} />
           <Route path="skills" element={<SkillsPage />} />
         </Route>
       </Routes>

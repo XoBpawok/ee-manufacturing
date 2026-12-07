@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Korean
 const ko: Resource = {
   nav: {
+    cheap: "저가 주문",
     skills: "스킬",
     settings: "설정",
     manualPricesHint: "켜짐 — 직접 가격을 입력할 수 있으며(모두와 공유) 시장 가격을 대체합니다. 꺼짐 — 모든 가격은 실시간 시장 주문에서.",
@@ -193,6 +194,30 @@ const ko: Resource = {
     worthUntil: "수익 가능 수량",
     worthUntilHint: "재료 가격 상승(시장 주문 기준)으로 이익이 사라지기 전까지 몇 개나 만들 가치가 있는지: 추가 제작 1회의 비용이 판매 수입 이하인 동안입니다. 판매 가격은 변하지 않는다고 가정합니다. 현재 페이지의 행만 계산하므로 이 열은 정렬할 수 없습니다. '—'는 첫 제작부터 손해, '≥'는 한계가 계산 상한보다 높다는 뜻입니다.",
     worthUntilApprox: "대략적: 불러온 첫 페이지 주문을 넘어서는 부분은 마지막으로 알려진 주문 가격으로 재료 가격을 추정합니다.",
+  },
+  cheap: {
+    title: "비정상적으로 싼 판매 주문",
+    loading: "저가 주문 찾는 중…",
+    description: "평소 가격보다 훨씬 낮게 올라온 판매 주문(실수 또는 급매). 사서 되팔 수 있고, 남아 있는 동안 랭킹을 왜곡합니다. 평소 가격 = 첫 페이지 나머지 주문의 중앙값과 echoes.mobi 주간 평균 거래가 중 낮은 값. 구매 전에 🛒에서 정거장을 확인하세요.",
+    item: "아이템",
+    price: "저가",
+    orders: "주문 {{count}}개, {{from}}부터",
+    units: "수량",
+    normal: "평소 가격",
+    normalHint: "두 추정치 중 낮은 값: 첫 페이지 나머지 주문의 중앙값(\"호가\")과 이상치를 뺀 주간 평균 거래가(\"주간\"). 태그에 마우스를 올리면 둘 다 보입니다.",
+    bookRef: "호가(나머지 주문 중앙값): {{value}}",
+    weeklyRef: "주간 평균: {{value}}",
+    sourceBook: "호가",
+    sourceWeekly: "주간",
+    discount: "할인",
+    cost: "전부 구매",
+    profit: "재판매 이익",
+    profitAfterFees: "재판매 이익(−{{pct}}%)",
+    profitHint: "싼 물량을 모두 사서 평소 가격에 팔 때(수수료를 켰다면 차감 후). 상한값입니다 — 그만큼 팔릴지는 \"판매/일\"을 보세요.",
+    listed: "등록",
+    staleHint: "시장 스냅샷입니다(6시간마다 갱신) — 싼 주문은 이미 없을 수 있습니다. \"실시간 새로고침\"을 누르거나 🛒을 여세요.",
+    minDiscount: "할인율",
+    search: "이름으로 검색",
   },
   drawer: {
     pricesTitle: "가격: {{name}}",

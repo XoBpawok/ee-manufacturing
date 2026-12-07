@@ -55,6 +55,8 @@ export interface GameData {
   recipeByItemId: Map<number, Recipe>;
   iconByItemId: Map<number, number>; // itemId → iconId
   skillByName: Map<string, Skill>; // industry skills (efficiency/time)
+  /** Names of every item the recipes touch (products, materials, blueprints). */
+  nameByItemId?: Map<number, string>;
 }
 
 /** URL of the item's small icon on echoes.mobi. */

@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // English
 const en: Resource = {
   nav: {
+    cheap: "Cheap orders",
     skills: "Skills",
     settings: "Settings",
     manualPricesHint: "On — you can enter your own prices (shared by everyone); they replace market prices. Off — every price comes from live market orders.",
@@ -193,6 +194,30 @@ const en: Resource = {
     worthUntil: "Worth making up to, pcs",
     worthUntilHint: "How many units are still worth making before rising ingredient prices (from market orders) eat the profit: as long as each further run costs no more than it sells for. The sell price is assumed fixed. Calculated only for the rows on the current page, so this column cannot be sorted. “—” means a loss even on the first run; “≥” means the limit is above the calculation cap.",
     worthUntilApprox: "Approximate: beyond the loaded first page of orders the ingredient price is estimated from the last known order.",
+  },
+  cheap: {
+    title: "Anomalously cheap orders",
+    loading: "Looking for cheap orders…",
+    description: "Sell orders listed far below the usual price (a misclick or a quick dump). You can buy them out and resell — and they skew the rating while they last. Usual price = the lower of the median of the other first-page orders and the echoes.mobi weekly average trade price. Check the station in 🛒 before buying.",
+    item: "Item",
+    price: "Cheap price",
+    orders: "{{count}} orders, from {{from}}",
+    units: "Units",
+    normal: "Usual price",
+    normalHint: "The lower of two estimates: median of the other first-page orders (\"book\") and the weekly average trade price without outliers (\"weekly\"). Hover the tag to see both.",
+    bookRef: "Book (median of other orders): {{value}}",
+    weeklyRef: "Weekly average: {{value}}",
+    sourceBook: "book",
+    sourceWeekly: "weekly",
+    discount: "Discount",
+    cost: "Buy all",
+    profit: "Resale profit",
+    profitAfterFees: "Resale profit (−{{pct}}%)",
+    profitHint: "Buy every cheap unit and sell it at the usual price (after fees, if enabled). An upper bound — check Sales/day to see whether that many will sell.",
+    listed: "Listed",
+    staleHint: "This is a market snapshot (refreshed every 6 h) — cheap orders may already be gone. Press \"Refresh live\" or open 🛒.",
+    minDiscount: "Discount from",
+    search: "Search by name",
   },
   drawer: {
     pricesTitle: "Prices: {{name}}",

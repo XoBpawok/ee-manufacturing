@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, ConfigProvider, Drawer, Grid, Layout, Menu, Space, Switch, Tooltip, Typography, theme } from "antd";
-import { CalculatorOutlined, CloseOutlined, ExperimentOutlined, MenuOutlined, TrophyOutlined } from "@ant-design/icons";
+import { CalculatorOutlined, CloseOutlined, ExperimentOutlined, FallOutlined, MenuOutlined, TrophyOutlined } from "@ant-design/icons";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { antdLocaleFor } from "./i18n/languages";
@@ -16,7 +16,7 @@ const { Title } = Typography;
 const NAV_HEIGHT = 56;
 
 function navKey(pathname: string): string {
-  return pathname === "/rating" || pathname === "/skills" ? pathname : "/";
+  return pathname === "/rating" || pathname === "/cheap" || pathname === "/skills" ? pathname : "/";
 }
 
 export default function App() {
@@ -33,6 +33,7 @@ export default function App() {
   const navItems = [
     { key: "/", icon: <CalculatorOutlined />, label: t("nav.calculator") },
     { key: "/rating", icon: <TrophyOutlined />, label: t("nav.rating") },
+    { key: "/cheap", icon: <FallOutlined />, label: t("nav.cheap") },
     { key: "/skills", icon: <ExperimentOutlined />, label: t("nav.skills") },
   ];
   const manualSwitch = (

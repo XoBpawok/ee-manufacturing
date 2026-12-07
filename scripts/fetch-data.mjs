@@ -28,6 +28,8 @@ const FILES = {
   "skills.json": "by_material_attr",
   "names.en.json": "items",
   "items.json": null,
+  // Weekly average trade prices — only a reference for the cheap-orders page.
+  "prices.json": "prices",
 };
 
 async function exists(path) {

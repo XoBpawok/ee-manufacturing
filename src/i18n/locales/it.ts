@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Italian
 const it: Resource = {
   nav: {
+    cheap: "Ordini economici",
     skills: "Abilità",
     settings: "Impostazioni",
     manualPricesHint: "Attivo — puoi inserire prezzi tuoi (condivisi); sostituiscono quelli di mercato. Spento — tutti i prezzi dagli ordini live.",
@@ -193,6 +194,30 @@ const it: Resource = {
     worthUntil: "Conviene fino a, pz.",
     worthUntilHint: "Quante unità conviene ancora produrre prima che l'aumento del prezzo dei materiali (dagli ordini di mercato) si mangi il profitto: finché ogni produzione in più costa non più di quanto rende. Il prezzo di vendita è considerato fisso. Calcolato solo per le righe della pagina corrente, quindi la colonna non è ordinabile. «—» significa perdita già alla prima produzione; «≥» significa che il limite supera il tetto di calcolo.",
     worthUntilApprox: "Approssimato: oltre la prima pagina di ordini caricata, il prezzo del materiale è stimato dall'ultimo ordine noto.",
+  },
+  cheap: {
+    title: "Ordini anomalmente economici",
+    loading: "Cerco ordini economici…",
+    description: "Ordini di vendita molto sotto il prezzo abituale (errore o svendita rapida). Puoi comprarli e rivenderli, e falsano la classifica finché esistono. Prezzo abituale = il minore tra la mediana degli altri ordini della prima pagina e il prezzo medio settimanale di echoes.mobi. Controlla la stazione in 🛒 prima di comprare.",
+    item: "Oggetto",
+    price: "Prezzo basso",
+    orders: "{{count}} ordini, da {{from}}",
+    units: "Pz.",
+    normal: "Prezzo abituale",
+    normalHint: "Il minore di due stime: mediana degli altri ordini della prima pagina («book») e prezzo medio settimanale senza outlier («settimanale»). Passa sopra l'etichetta per vederle entrambe.",
+    bookRef: "Book (mediana degli altri ordini): {{value}}",
+    weeklyRef: "Media settimanale: {{value}}",
+    sourceBook: "book",
+    sourceWeekly: "settimanale",
+    discount: "Sconto",
+    cost: "Compra tutto",
+    profit: "Profitto rivendita",
+    profitAfterFees: "Profitto rivendita (−{{pct}}%)",
+    profitHint: "Compra tutte le unità economiche e rivendile al prezzo abituale (al netto delle commissioni, se attive). Limite superiore: guarda «Vendite/giorno» per capire se se ne venderanno tante.",
+    listed: "Inserito",
+    staleHint: "È un'istantanea del mercato (ogni 6 h): gli ordini economici potrebbero essere già spariti. Premi «Aggiorna live» o apri 🛒.",
+    minDiscount: "Sconto da",
+    search: "Cerca per nome",
   },
   drawer: {
     pricesTitle: "Prezzi: {{name}}",

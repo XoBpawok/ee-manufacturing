@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Portuguese
 const pt: Resource = {
   nav: {
+    cheap: "Ordens baratas",
     skills: "Habilidades",
     settings: "Configurações",
     manualPricesHint: "Ligado — você pode inserir seus preços (compartilhados); eles substituem os do mercado. Desligado — todos os preços vêm das ordens ao vivo.",
@@ -193,6 +194,30 @@ const pt: Resource = {
     worthUntil: "Compensa até, un.",
     worthUntilHint: "Quantas unidades ainda compensa produzir antes que a alta do preço dos materiais (pelas ordens do mercado) coma o lucro: enquanto cada produção adicional custar não mais do que rende. O preço de venda é considerado fixo. Calculado apenas para as linhas da página atual, por isso a coluna não pode ser ordenada. «—» significa prejuízo já na primeira produção; «≥» significa que o limite está acima do teto de cálculo.",
     worthUntilApprox: "Aproximado: além da primeira página de ordens carregada, o preço do material é estimado pela última ordem conhecida.",
+  },
+  cheap: {
+    title: "Ordens anormalmente baratas",
+    loading: "Procurando ordens baratas…",
+    description: "Ordens de venda bem abaixo do preço habitual (erro ou venda rápida). Dá para comprá-las e revender — e elas distorcem o ranking enquanto existem. Preço habitual = o menor entre a mediana das outras ordens da primeira página e o preço médio semanal do echoes.mobi. Confira a estação em 🛒 antes de comprar.",
+    item: "Item",
+    price: "Preço baixo",
+    orders: "{{count}} ordens, a partir de {{from}}",
+    units: "Un.",
+    normal: "Preço habitual",
+    normalHint: "O menor de dois valores: mediana das outras ordens da primeira página (\"livro\") e preço médio semanal sem outliers (\"semanal\"). Passe o mouse na etiqueta para ver ambos.",
+    bookRef: "Livro (mediana das outras ordens): {{value}}",
+    weeklyRef: "Média semanal: {{value}}",
+    sourceBook: "livro",
+    sourceWeekly: "semanal",
+    discount: "Desconto",
+    cost: "Comprar tudo",
+    profit: "Lucro de revenda",
+    profitAfterFees: "Lucro de revenda (−{{pct}}%)",
+    profitHint: "Comprar todas as unidades baratas e vender ao preço habitual (após taxas, se ativadas). Limite superior — veja \"Vendas/dia\" para saber se tanto vai vender.",
+    listed: "Listada",
+    staleHint: "Isto é um instantâneo do mercado (a cada 6 h) — as ordens baratas podem já ter sumido. Clique em \"Atualizar ao vivo\" ou abra 🛒.",
+    minDiscount: "Desconto a partir de",
+    search: "Buscar por nome",
   },
   drawer: {
     pricesTitle: "Preços: {{name}}",

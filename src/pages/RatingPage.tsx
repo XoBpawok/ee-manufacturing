@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Button, Card, Checkbox, Divider, Progress, Space, Spin, Table, Tag, Tooltip, Typography, message } from "antd";
 import { CloudDownloadOutlined, ReloadOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
@@ -7,7 +7,8 @@ import type { TFunction } from "i18next";
 import type { ColumnsType } from "antd/es/table";
 import { loadGameData } from "../api/client";
 import { useSkillProfile } from "../store/skillProfile";
-import { fetchAllBooks, loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
+import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
+import { refreshLiveBooks, useLiveBooks } from "../store/liveBooks";
 import { loadSales } from "../api/sales";
 import { historyDays, type SalesData } from "../domain/sales";
 import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
@@ -213,17 +214,11 @@ export function RatingPage() {
   const [sales, setSales] = useState<SalesData | null>(null);
   const { feeFraction } = useSaleFees();
   const [data, setData] = useState<GameData | null>(null);
-  const [snapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
-  // "live" = orders fetched right now by the button; otherwise the CI snapshot.
-  const [isLive, setIsLive] = useState(false);
-  const [refresh, setRefresh] = useState<{ done: number; total: number } | null>(null);
-  const cancelled = useRef(false);
-  useEffect(
-    () => () => {
-      cancelled.current = true;
-    },
-    [],
-  );
+  const [ciSnapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
+  // Live orders fetched by the button (on this page or the cheap-orders one); otherwise the CI snapshot.
+  const { live, progress: refresh } = useLiveBooks();
+  const isLive = live != null;
+  const snapshot = live ?? ciSnapshot;
   const { manual } = useManualPrices();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -307,28 +302,9 @@ export function RatingPage() {
 
   const refreshLive = useCallback(async () => {
     if (!data) return;
-    const ids = ratingItemIds(data);
-    cancelled.current = false;
-    setRefresh({ done: 0, total: ids.length });
-    let last = 0;
-    const { snapshot: live, failed } = await fetchAllBooks(
-      ids,
-      snapshot?.books ?? null,
-      (done, total) => {
-        // Throttle re-renders: ~100 progress updates for the whole run.
-        if (done === total || done - last >= total / 100) {
-          last = done;
-          setRefresh({ done, total });
-        }
-      },
-      () => cancelled.current,
-    );
-    if (cancelled.current) return;
-    setSnapshot(live);
-    setIsLive(true);
-    setRefresh(null);
+    const { failed } = await refreshLiveBooks(ratingItemIds(data), ciSnapshot?.books ?? null);
     if (failed > 0) void message.warning(t("rating.liveFailed", { count: failed }));
-  }, [data, snapshot, t]);
+  }, [data, ciSnapshot, t]);
 
   const categories = useMemo(() => (data ? recipeCategories(data) : []), [data]);
 
