@@ -28,6 +28,8 @@ const de: Resource = {
     saleProfit: "Verkaufsgewinn",
     saleProfitAfterFees: "Verkaufsgewinn (−{{pct}}%)",
     saleProfitHint: "Was du verdienst, wenn du die gewünschte Menge herstellst und zum günstigsten Marktauftrag verkaufst (nach Gebühren, falls im Kopfbereich aktiviert).",
+    realProfit: "zum realen Preis: {{value}}",
+    realProfitHint: "Beim Verkauf zum realen Preis {{price}} — dem niedrigeren aus günstigster Order und Deal-Durchschnitt der letzten 7 Tage.",
     undercut: "Günstiger verkaufen um",
     undercutHint: "Um wirklich zu verkaufen, stellst du unter dem günstigsten Auftrag ein. Dieser Abschlag wird vom Verkaufspreis abgezogen (gilt, wenn Gebühren aktiv sind).",
   },

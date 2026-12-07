@@ -28,6 +28,8 @@ const pl: Resource = {
     saleProfit: "Zysk ze sprzedaży",
     saleProfitAfterFees: "Zysk ze sprzedaży (−{{pct}}%)",
     saleProfitHint: "Ile zarobisz, produkując żądaną ilość i sprzedając ją po najtańszym zleceniu na rynku (po opłatach, jeśli są włączone w nagłówku).",
+    realProfit: "po cenie realnej: {{value}}",
+    realProfitHint: "Sprzedając po cenie realnej {{price}} — niższej z najtańszego zlecenia i średniej transakcji z 7 dni.",
     undercut: "Sprzedawaj taniej o",
     undercutHint: "Żeby naprawdę sprzedać, wystawiasz poniżej najtańszego zlecenia. Ta obniżka jest odejmowana od ceny sprzedaży (działa, gdy opłaty są włączone).",
   },

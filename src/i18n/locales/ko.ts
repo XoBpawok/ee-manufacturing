@@ -28,6 +28,8 @@ const ko: Resource = {
     saleProfit: "판매 이익",
     saleProfitAfterFees: "판매 이익 (−{{pct}}%)",
     saleProfitHint: "요청한 수량을 제작해 시장 최저가 주문 가격으로 판매할 때의 이익(헤더에서 켜져 있으면 수수료 차감 후).",
+    realProfit: "실거래가 기준: {{value}}",
+    realProfitHint: "실거래가 {{price}}(최저 주문과 7일 거래 평균 중 낮은 값)로 판매할 경우.",
     undercut: "할인 판매",
     undercutHint: "실제로 팔려면 최저가 주문보다 낮게 올려야 합니다. 이 할인이 판매가에서 빠집니다(수수료를 켰을 때 적용).",
   },

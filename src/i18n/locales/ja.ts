@@ -28,6 +28,8 @@ const ja: Resource = {
     saleProfit: "販売利益",
     saleProfitAfterFees: "販売利益（−{{pct}}%）",
     saleProfitHint: "指定数量を製造し、マーケット最安の注文価格で販売した場合の利益（ヘッダーで有効なら手数料控除後）。",
+    realProfit: "実勢価格で: {{value}}",
+    realProfitHint: "実勢価格 {{price}}（最安注文と7日間の取引平均の低い方）で売った場合。",
     undercut: "値下げ販売",
     undercutHint: "実際に売るには、最安の注文より安く出品します。この値下げ分が販売価格から引かれます（手数料オン時に適用）。",
   },

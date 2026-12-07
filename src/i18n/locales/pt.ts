@@ -28,6 +28,8 @@ const pt: Resource = {
     saleProfit: "Lucro da venda",
     saleProfitAfterFees: "Lucro da venda (−{{pct}}%)",
     saleProfitHint: "Quanto você ganha fabricando a quantidade pedida e vendendo pela ordem mais barata do mercado (após taxas, se ativadas no cabeçalho).",
+    realProfit: "ao preço real: {{value}}",
+    realProfitHint: "Vendendo ao preço real {{price}} — o menor entre a ordem mais barata e a média dos negócios de 7 dias.",
     undercut: "Vender mais barato em",
     undercutHint: "Para vender de verdade, você anuncia abaixo da ordem mais barata. Este desconto é tirado do preço de venda (vale quando as taxas estão ativas).",
   },

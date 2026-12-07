@@ -28,6 +28,8 @@ const it: Resource = {
     saleProfit: "Profitto dalla vendita",
     saleProfitAfterFees: "Profitto dalla vendita (−{{pct}}%)",
     saleProfitHint: "Quanto guadagni producendo la quantità richiesta e vendendola all'ordine più economico del mercato (al netto delle commissioni, se attivate nell'intestazione).",
+    realProfit: "al prezzo reale: {{value}}",
+    realProfitHint: "Vendendo al prezzo reale {{price}}: il minore tra l'ordine più economico e la media degli scambi a 7 giorni.",
     undercut: "Vendi più economico del",
     undercutHint: "Per vendere davvero, metti in vendita sotto l'ordine più economico. Questo sconto viene tolto dal prezzo di vendita (vale quando le commissioni sono attive).",
   },

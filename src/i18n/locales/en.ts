@@ -28,6 +28,8 @@ const en: Resource = {
     saleProfit: "Profit from selling",
     saleProfitAfterFees: "Profit from selling (−{{pct}}%)",
     saleProfitHint: "What you earn by crafting the requested quantity and selling it at the cheapest market order (after fees, if enabled in the header).",
+    realProfit: "at the real price: {{value}}",
+    realProfitHint: "Selling at the real price {{price}} — the lower of the cheapest order and the 7-day deal average.",
     undercut: "Sell cheaper by",
     undercutHint: "To actually sell, you list below the cheapest order. This discount is taken off the sale price (applies when fees are on).",
   },

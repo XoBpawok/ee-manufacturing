@@ -28,6 +28,8 @@ const zh: Resource = {
     saleProfit: "销售利润",
     saleProfitAfterFees: "销售利润（−{{pct}}%）",
     saleProfitHint: "制造所需数量并按市场最低卖单价格出售可获得的利润（若在页眉启用，则扣除费用）。",
+    realProfit: "按实际价格：{{value}}",
+    realProfitHint: "按实际价格 {{price}} 出售——最低卖单与 7 天成交均价中较低者。",
     undercut: "降价出售",
     undercutHint: "要真正卖出，需要挂得比最低卖单更低。该折扣会从售价中扣除（开启手续费时生效）。",
   },

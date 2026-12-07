@@ -28,6 +28,8 @@ const tr: Resource = {
     saleProfit: "Satış kârı",
     saleProfitAfterFees: "Satış kârı (−%{{pct}})",
     saleProfitHint: "İstenen miktarı üretip pazardaki en ucuz emirden sattığınızda kazancınız (başlıkta açıksa ücretler düşülerek).",
+    realProfit: "gerçek fiyatla: {{value}}",
+    realProfitHint: "Gerçek fiyat {{price}} ile satılırsa — en ucuz emir ile 7 günlük işlem ortalamasından düşük olanı.",
     undercut: "Şu kadar ucuza sat",
     undercutHint: "Gerçekten satmak için en ucuz emrin altında listelersin. Bu indirim satış fiyatından düşülür (ücretler açıkken geçerli).",
   },

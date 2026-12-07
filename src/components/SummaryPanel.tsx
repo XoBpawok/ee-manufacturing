@@ -15,6 +15,9 @@ import { MarketPopover } from "./MarketPopover";
 import type { PriceEntry } from "../api/prices";
 import { saleProfit } from "../domain/fees";
 import { useSaleFees } from "../store/saleFees";
+import { useEffect, useState } from "react";
+import { loadSales } from "../api/sales";
+import { realSellPrice, type SalesData } from "../domain/sales";
 
 const { Text } = Typography;
 
@@ -59,6 +62,17 @@ export function SummaryPanel({
   const feePct = +(feeFraction * 100).toFixed(1);
   // Crafting desiredQty and selling them at the market price, after selling fees.
   const profit = saleProfit(summary.sellPrice, summary.feasible ? summary.unitCraftCost : null, desiredQty, feeFraction);
+  // The same at the real price (lower of the cheapest order and the 7-day deal VWAP), when deals
+  // say the market pays less than the cheapest order asks.
+  const [sales, setSales] = useState<SalesData | null>(null);
+  useEffect(() => {
+    void loadSales().then(setSales);
+  }, []);
+  const real = priceOverrides.has(rootItemId) ? null : realSellPrice(summary.sellPrice, sales?.real.get(rootItemId));
+  const realProfit =
+    real?.basis === "real" && summary.sellPrice != null && real.price < summary.sellPrice
+      ? saleProfit(real.price, summary.feasible ? summary.unitCraftCost : null, desiredQty, feeFraction)
+      : null;
 
   // Finished item price, editable like any material override.
   const finishedOverridden = priceOverrides.has(rootItemId);
@@ -386,6 +400,13 @@ export function SummaryPanel({
                 valueStyle={profit != null ? { color: profit >= 0 ? "#3f8600" : "#cf1322" } : undefined}
               />
             </Tooltip>
+            {realProfit != null && real && (
+              <Tooltip title={t("fees.realProfitHint", { price: formatISK(real.price) })}>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {t("fees.realProfit", { value: formatISK(realProfit) })}
+                </Text>
+              </Tooltip>
+            )}
           </Card>
         </Col>
       </Row>
