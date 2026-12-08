@@ -35,14 +35,7 @@ export function LanguagePrompt() {
   };
 
   return (
-    <Modal
-      open={open}
-      title={t("lang.promptTitle")}
-      footer={null}
-      closable={false}
-      maskClosable={false}
-      centered
-    >
+    <Modal open={open} title={t("lang.promptTitle")} footer={null} closable={false} maskClosable={false} centered>
       <Paragraph type="secondary">{t("lang.promptSubtitle")}</Paragraph>
       <Space wrap>
         {LANGUAGES.map((l) => (

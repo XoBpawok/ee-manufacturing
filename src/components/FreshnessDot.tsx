@@ -7,11 +7,7 @@ export function FreshnessDot({ updatedAt }: { updatedAt?: string }) {
   if (!updatedAt) return null;
   const days = freshnessDays(updatedAt);
   const label =
-    days <= 0
-      ? t("freshness.today")
-      : days === 1
-        ? t("freshness.yesterday")
-        : t("freshness.daysAgo", { count: days });
+    days <= 0 ? t("freshness.today") : days === 1 ? t("freshness.yesterday") : t("freshness.daysAgo", { count: days });
   return (
     <Tooltip title={label}>
       <span

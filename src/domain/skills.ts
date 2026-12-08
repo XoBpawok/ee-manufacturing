@@ -8,11 +8,7 @@ export type SkillLevels = Map<string, number>; // skill name → level 0..5
  * Total material-amend reduction (points) for a set of skills at the given levels.
  * The points of each skill are summed. Level 0 → no contribution.
  */
-export function combineEfficiency(
-  skillNames: string[],
-  levels: SkillLevels,
-  skillByName: Map<string, Skill>,
-): number {
+export function combineEfficiency(skillNames: string[], levels: SkillLevels, skillByName: Map<string, Skill>): number {
   let total = 0;
   for (const name of skillNames) {
     const skill = skillByName.get(name);
@@ -111,11 +107,7 @@ export function isSkillUnlocked(name: string, levels: SkillLevels): boolean {
  *   max(floor, materialBase − Σ reduction points of the recipe's skills)
  * Untrained = materialBase (150); e.g. Naglfar at max skills = 95.
  */
-export function materialAmend(
-  recipe: Recipe,
-  levels: SkillLevels,
-  skillByName: Map<string, Skill>,
-): number {
+export function materialAmend(recipe: Recipe, levels: SkillLevels, skillByName: Map<string, Skill>): number {
   const reduction = combineEfficiency(recipe.skills, levels, skillByName);
   return Math.max(recipe.materialFloor, recipe.materialBase - reduction);
 }
@@ -158,11 +150,7 @@ export function effectiveQuantity(
  * Only Capital Ship Components have job-cost skills ("… System Production Optimization",
  * −2% per level, three tiers → −30% at max); other recipes cost base_money.
  */
-export function effectiveJobCost(
-  recipe: Recipe,
-  levels: SkillLevels,
-  skillByName: Map<string, Skill>,
-): number {
+export function effectiveJobCost(recipe: Recipe, levels: SkillLevels, skillByName: Map<string, Skill>): number {
   const names = recipe.moneySkills;
   if (!names || names.length === 0) return recipe.manufactureCost;
   let reduction = 0;
@@ -176,10 +164,6 @@ export function effectiveJobCost(
 }
 
 /** Job time (seconds) for one run: ceil(untrained base time × Π(1 + time factor)). */
-export function effectiveTime(
-  recipe: Recipe,
-  levels: SkillLevels,
-  skillByName: Map<string, Skill>,
-): number {
+export function effectiveTime(recipe: Recipe, levels: SkillLevels, skillByName: Map<string, Skill>): number {
   return ceilClean(recipe.manufactureTime * combineTimeMultiplier(recipe.skills, levels, skillByName));
 }

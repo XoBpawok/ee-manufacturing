@@ -7,7 +7,8 @@ const fr: Resource = {
     cheap: "Ordres bradés",
     skills: "Compétences",
     settings: "Réglages",
-    manualPricesHint: "Activé — saisissez vos propres prix (partagés) ; ils remplacent ceux du marché. Désactivé — tous les prix viennent des ordres en direct.",
+    manualPricesHint:
+      "Activé — saisissez vos propres prix (partagés) ; ils remplacent ceux du marché. Désactivé — tous les prix viennent des ordres en direct.",
     manualPrices: "Prix manuels",
     calculator: "Calculateur",
     rating: "Plus rentables",
@@ -28,15 +29,19 @@ const fr: Resource = {
     profitHint: "Prix de vente moins frais ({{pct}}%) moins coût de fabrication.",
     saleProfit: "Profit de la vente",
     saleProfitAfterFees: "Profit de la vente (−{{pct}}%)",
-    saleProfitHint: "Ce que vous gagnez en fabriquant la quantité demandée et en la vendant à l'ordre le moins cher du marché (après frais, s'ils sont activés dans l'en-tête).",
+    saleProfitHint:
+      "Ce que vous gagnez en fabriquant la quantité demandée et en la vendant à l'ordre le moins cher du marché (après frais, s'ils sont activés dans l'en-tête).",
     realProfit: "au prix réel : {{value}}",
-    realProfitHint: "En vendant au prix réel {{price}} — le plus bas entre l'ordre le moins cher et la moyenne des ventes sur 7 jours.",
+    realProfitHint:
+      "En vendant au prix réel {{price}} — le plus bas entre l'ordre le moins cher et la moyenne des ventes sur 7 jours.",
     undercut: "Vendre moins cher de",
-    undercutHint: "Pour vraiment vendre, on met en vente sous l'ordre le moins cher. Cette remise est déduite du prix de vente (appliquée quand les frais sont activés).",
+    undercutHint:
+      "Pour vraiment vendre, on met en vente sous l'ordre le moins cher. Cette remise est déduite du prix de vente (appliquée quand les frais sont activés).",
   },
   production: {
     lines: "Lignes de production",
-    linesHint: "Combien de lignes de production vous avez. Les tâches sont réparties également, donc temps réel ≈ temps total / lignes (approximatif).",
+    linesHint:
+      "Combien de lignes de production vous avez. Les tâches sont réparties également, donc temps réel ≈ temps total / lignes (approximatif).",
     onLines: "sur {{n}} lignes ≈ {{time}}",
     sellDays: "Vous vendrez {{qty}} unités en ≈ {{days}} j.",
     runLine: "Produire {{qty}} unités : ≈ {{time}} sur {{lines}} lignes, profit ≈ {{perDay}}/jour",
@@ -56,7 +61,8 @@ const fr: Resource = {
     marketValue: "marché dès : {{value}}",
   },
   calc: {
-    ordersFailed: "Échec des ordres en direct pour {{count}} objets — instantané du marché utilisé (ou considérés absents du marché).",
+    ordersFailed:
+      "Échec des ordres en direct pour {{count}} objets — instantané du marché utilisé (ou considérés absents du marché).",
     ordersMore: "Chargement d'ordres plus profonds pour {{count}} objets…",
     ordersLoading: "Chargement des ordres : {{done}}/{{total}}",
     loading: "Chargement des données du jeu…",
@@ -96,8 +102,10 @@ const fr: Resource = {
   },
   facility: {
     total: "Total",
-    rateExample: "p. ex. réussite {{from}} % → {{to}} % (×{{mult}}) : le bonus de RE multiplie le taux, il ne s’y ajoute pas",
-    buildingHint: "À côté de chaque structure, son propre bonus ; modules et technologie de corporation s’y ajoutent. Sous chaque niveau, ce qu’il apporte.",
+    rateExample:
+      "p. ex. réussite {{from}} % → {{to}} % (×{{mult}}) : le bonus de RE multiplie le taux, il ne s’y ajoute pas",
+    buildingHint:
+      "À côté de chaque structure, son propre bonus ; modules et technologie de corporation s’y ajoutent. Sous chaque niveau, ce qu’il apporte.",
     noBonus: "aucun bonus",
     buildingOption: "fab. −{{m}} pts · RE +{{r}} %",
     title: "Structure, modules et technologie corpo",
@@ -214,48 +222,59 @@ const fr: Resource = {
     yours: "le vôtre",
     byMarketValue: "au marché : {{value}}",
     mixedPlan: "en partie acheté",
-    mixedPlanHint: "Le marché manque de matières premières pour un cycle de toute la chaîne : le coût suit le plan auto du calculateur, certains intermédiaires sont achetés tout faits.",
+    mixedPlanHint:
+      "Le marché manque de matières premières pour un cycle de toute la chaîne : le coût suit le plan auto du calculateur, certains intermédiaires sont achetés tout faits.",
     hideInfeasible: "Masquer ce qui est infabricable maintenant",
-    hideInfeasibleHint: "Masque les objets que le calculateur ne peut pas fabriquer maintenant : une matière première sans recette manque sur le marché, ou le plan n'est pas sur le marché et ne peut pas être obtenu par rétro-ingénierie maintenant.",
+    hideInfeasibleHint:
+      "Masque les objets que le calculateur ne peut pas fabriquer maintenant : une matière première sans recette manque sur le marché, ou le plan n'est pas sur le marché et ne peut pas être obtenu par rétro-ingénierie maintenant.",
     infeasibleNow: "infabricable maintenant",
-    infeasibleNowHint: "Le calculateur ne peut pas établir de plan maintenant : une matière première sans recette manque sur le marché (ou une pour la rétro-ingénierie d'un plan absent du marché). Le classement estime le manque au prix du dernier ordre.",
+    infeasibleNowHint:
+      "Le calculateur ne peut pas établir de plan maintenant : une matière première sans recette manque sur le marché (ou une pour la rétro-ingénierie d'un plan absent du marché). Le classement estime le manque au prix du dernier ordre.",
     openInCalculator: "Ouvrir dans le calculateur",
     loading: "Calcul du classement…",
     title: "Les plus rentables à fabriquer",
     titleSelected: "Les plus rentables — catégories sélectionnées ({{enabled}}/{{total}})",
     salesPerDay: "Ventes/jour",
-    salesPerDayHint: "Estimation des unités achetées par jour — vendues sur les ordres listés selon leur âge. Borne inférieure : les ordres épuisés ont déjà disparu.",
+    salesPerDayHint:
+      "Estimation des unités achetées par jour — vendues sur les ordres listés selon leur âge. Borne inférieure : les ordres épuisés ont déjà disparu.",
     sold: "Vendu",
     soldWindows: "24 h / 7 j / 30 j",
-    soldHint: "Unités vendues sur les ordres de vente au cours des dernières 24 heures, 7 et 30 jours — comptées entre instantanés du marché (toutes les 6 h). Borne inférieure : les ordres épuisés entre deux instantanés ne sont pas vus.",
+    soldHint:
+      "Unités vendues sur les ordres de vente au cours des dernières 24 heures, 7 et 30 jours — comptées entre instantanés du marché (toutes les 6 h). Borne inférieure : les ordres épuisés entre deux instantanés ne sont pas vus.",
     soldNoHistory: "Pas encore d'historique.",
     soldHistory: "Historique depuis {{since}} ({{days}} j) — les périodes plus longues sont encore incomplètes.",
     profitPerDay: "Profit/jour",
     profitPerDayHint: "Profit × unités réellement vendues par jour (au plus ce que produit une ligne).",
     total: "Total : {{count}}",
-    description: "Coût de fabrication jusqu'aux matières premières avec vos compétences : matières et plans achetés sur les ordres pour un cycle (pas assez → certains intermédiaires sont achetés tout faits selon le plan du calculateur, marqué « en partie acheté » ; sinon l'objet est exclu) ; prix de vente = le prix réel (le plus bas entre l'ordre le moins cher et le prix moyen des ventes sur 7 jours ; sans ventes, l'ordre le moins cher) ou l'ordre le moins cher, selon le sélecteur. Cliquez une ligne pour les détails.",
+    description:
+      "Coût de fabrication jusqu'aux matières premières avec vos compétences : matières et plans achetés sur les ordres pour un cycle (pas assez → certains intermédiaires sont achetés tout faits selon le plan du calculateur, marqué « en partie acheté » ; sinon l'objet est exclu) ; prix de vente = le prix réel (le plus bas entre l'ordre le moins cher et le prix moyen des ventes sur 7 jours ; sans ventes, l'ordre le moins cher) ou l'ordre le moins cher, selon le sélecteur. Cliquez une ligne pour les détails.",
     categories: "Catégories :",
     worthUntil: "Rentable jusqu'à, pcs",
-    worthUntilHint: "Combien d'unités restent rentables avant que la hausse du prix des matériaux (d'après les ordres du marché) n'absorbe le bénéfice : tant que chaque production supplémentaire coûte moins qu'elle ne rapporte. Le prix de vente est supposé fixe. Calculé uniquement pour les lignes de la page affichée, donc cette colonne n'est pas triable. « — » signifie perte dès la première production ; « ≥ » signifie que la limite dépasse le plafond de calcul.",
-    worthUntilApprox: "Approximatif : au-delà de la première page d'ordres chargée, le prix du matériau est estimé d'après le dernier ordre connu.",
+    worthUntilHint:
+      "Combien d'unités restent rentables avant que la hausse du prix des matériaux (d'après les ordres du marché) n'absorbe le bénéfice : tant que chaque production supplémentaire coûte moins qu'elle ne rapporte. Le prix de vente est supposé fixe. Calculé uniquement pour les lignes de la page affichée, donc cette colonne n'est pas triable. « — » signifie perte dès la première production ; « ≥ » signifie que la limite dépasse le plafond de calcul.",
+    worthUntilApprox:
+      "Approximatif : au-delà de la première page d'ordres chargée, le prix du matériau est estimé d'après le dernier ordre connu.",
     sellBasis: "Prix de vente :",
     sellBasisReal: "Réel (ventes 7 j)",
     sellBasisAsk: "Ordre le moins cher",
     sellPriceReal: "Prix de vente (réel)",
     noDeals: "aucune vente",
     noDealsHint: "Aucune vente suivie sur 7 jours — l'ordre le moins cher est utilisé.",
-    realHint: "Ordre le moins cher {{ask}} · ventes 7 j {{vwap}} ({{units}} u.) · écart {{diff}}. Le prix réel est le plus bas des deux : pour vendre il faut se placer au plus au prix de l'ordre le moins cher, et le marché a payé le prix moyen des ventes.",
+    realHint:
+      "Ordre le moins cher {{ask}} · ventes 7 j {{vwap}} ({{units}} u.) · écart {{diff}}. Le prix réel est le plus bas des deux : pour vendre il faut se placer au plus au prix de l'ordre le moins cher, et le marché a payé le prix moyen des ventes.",
   },
   cheap: {
     title: "Ordres anormalement bas",
     loading: "Recherche d'ordres bradés…",
-    description: "Ordres de vente bien en dessous du prix habituel (erreur ou liquidation rapide). On peut les racheter et les revendre — et ils faussent le classement tant qu'ils existent. Prix habituel = le plus bas entre la médiane des autres ordres de la première page et le prix moyen hebdomadaire d'echoes.mobi. Vérifiez la station dans 🛒 avant d'acheter.",
+    description:
+      "Ordres de vente bien en dessous du prix habituel (erreur ou liquidation rapide). On peut les racheter et les revendre — et ils faussent le classement tant qu'ils existent. Prix habituel = le plus bas entre la médiane des autres ordres de la première page et le prix moyen hebdomadaire d'echoes.mobi. Vérifiez la station dans 🛒 avant d'acheter.",
     item: "Objet",
     price: "Prix bas",
     orders: "{{count}} ordres, dès {{from}}",
     units: "Unités",
     normal: "Prix habituel",
-    normalHint: "Le plus bas de deux estimations : médiane des autres ordres de la première page (« carnet ») et prix moyen hebdomadaire sans valeurs aberrantes (« hebdo »). Survolez l'étiquette pour voir les deux.",
+    normalHint:
+      "Le plus bas de deux estimations : médiane des autres ordres de la première page (« carnet ») et prix moyen hebdomadaire sans valeurs aberrantes (« hebdo »). Survolez l'étiquette pour voir les deux.",
     bookRef: "Carnet (médiane des autres ordres) : {{value}}",
     weeklyRef: "Moyenne hebdomadaire : {{value}}",
     sourceBook: "carnet",
@@ -264,9 +283,11 @@ const fr: Resource = {
     cost: "Tout acheter",
     profit: "Gain de revente",
     profitAfterFees: "Gain de revente (−{{pct}} %)",
-    profitHint: "Acheter toutes les unités bradées et les revendre au prix habituel (après frais, si activés). Borne haute — voyez « Ventes/jour » pour savoir si autant se vendra.",
+    profitHint:
+      "Acheter toutes les unités bradées et les revendre au prix habituel (après frais, si activés). Borne haute — voyez « Ventes/jour » pour savoir si autant se vendra.",
     listed: "Mis en vente",
-    staleHint: "Ceci est un instantané du marché (toutes les 6 h) — les ordres bradés ont peut-être disparu. Cliquez sur « Actualiser en direct » ou ouvrez 🛒.",
+    staleHint:
+      "Ceci est un instantané du marché (toutes les 6 h) — les ordres bradés ont peut-être disparu. Cliquez sur « Actualiser en direct » ou ouvrez 🛒.",
     minDiscount: "Remise dès",
     search: "Rechercher par nom",
   },
@@ -279,7 +300,8 @@ const fr: Resource = {
     craftCost: "Coût de fabrication",
     profit: "Profit",
     margin: "Marge",
-    ingredientsNote: "Prix des ingrédients et plans issus des ordres du marché (les vôtres avec « Prix manuels »). {{cost}} — coût actuel.",
+    ingredientsNote:
+      "Prix des ingrédients et plans issus des ordres du marché (les vôtres avec « Prix manuels »). {{cost}} — coût actuel.",
   },
   freshness: {
     today: "mis à jour aujourd'hui",
@@ -316,7 +338,8 @@ const fr: Resource = {
     heatmap: "Quand ça se vend (jour × 6 h, votre heure)",
     heatmapSoon: "Apparaîtra après le {{date}} — il faut 14 jours d'historique.",
     missing: "Pas encore d'historique de marché pour cet objet — il est collecté toutes les 6 h.",
-    probableHint: "« Probable » — l'ordre a disparu avant de pouvoir expirer (un ordre dure 7 jours) : racheté ou annulé, impossible à distinguer.",
+    probableHint:
+      "« Probable » — l'ordre a disparu avant de pouvoir expirer (un ordre dure 7 jours) : racheté ou annulé, impossible à distinguer.",
   },
   deals: {
     summary: "{{deals}} ventes, {{units}} unités, moy. {{avg}}, total {{total}}",
@@ -346,7 +369,8 @@ const fr: Resource = {
     salesPerDay: "Ventes ≈ {{value}} u/jour",
     sold30: "Vendu : 24 h — {{day}}, 7 j — {{week}}, 30 j — {{month}}",
     soldPrices: "Prix de vente",
-    soldPricesHint: "Prix auxquels les unités suivies se sont vendues (un ordre vend à son propre prix) : moyenne et du plus bas au plus haut.",
+    soldPricesHint:
+      "Prix auxquels les unités suivies se sont vendues (un ordre vend à son propre prix) : moyenne et du plus bas au plus haut.",
     soldPriceAvg: "{{window}} — moy. {{avg}}",
     soldPriceRange: "{{window}} — moy. {{avg}} ({{min}} – {{max}})",
     soldVsSellBelow: "La moyenne sur {{window}} est {{pct}} % sous l'ordre le moins cher actuel",
@@ -360,7 +384,8 @@ const fr: Resource = {
   },
   limit: {
     title: "Combien vaut-il la peine de fabriquer",
-    titleHint: "Les ordres bon marché d'ingrédients s'épuisent, donc chaque unité suivante coûte plus cher. Vous voyez ici à partir de quelle quantité la fabrication n'est plus rentable et jusqu'à quel prix chaque ingrédient vaut la peine d'être acheté.",
+    titleHint:
+      "Les ordres bon marché d'ingrédients s'épuisent, donc chaque unité suivante coûte plus cher. Vous voyez ici à partir de quelle quantité la fabrication n'est plus rentable et jusqu'à quel prix chaque ingrédient vaut la peine d'être acheté.",
     ok: "Rentable jusqu'à {{qty}} unités.",
     capped: "Rentable pour {{qty}} unités ou plus.",
     profit: "Bénéfice : {{profit}}",
@@ -373,7 +398,8 @@ const fr: Resource = {
     marketEnds: "Au-delà, le marché manque d'ingrédients.",
     cappedExplain: "Les prix des ingrédients augmentent à peine — la seule limite est ce que le marché achète.",
     demand: "Le marché achète ≈ {{n}} unités/jour.",
-    demandHint: "Estimé d'après les ordres du produit fini (borne inférieure). Si vous en fabriquez plus, vous vendrez plus lentement ou devrez baisser le prix.",
+    demandHint:
+      "Estimé d'après les ordres du produit fini (borne inférieure). Si vous en fabriquez plus, vous vendrez plus lentement ou devrez baisser le prix.",
     loadingMore: "Chargement des ordres plus chers — le nombre peut changer.",
     apply: "Calculer pour {{qty}} unités",
     tableIntro: "Quoi acheter pour cette quantité :",
@@ -385,8 +411,10 @@ const fr: Resource = {
     nextPrice: "Ordre suivant",
     nextPriceHint: "Le prix suivant, plus cher, sur le marché : inutile d'acheter à ce prix.",
     noNext: "—",
-    skillsUnset: "Les compétences d'industrie ne sont pas réglées : jusqu'à 50 % de matériaux en plus, et la fabrication paraît plus chère qu'elle ne l'est.",
-    overLimit: "Vous calculez {{qty}} unités, mais seules {{limit}} sont rentables : les {{extra}} dernières perdent environ {{loss}}.",
+    skillsUnset:
+      "Les compétences d'industrie ne sont pas réglées : jusqu'à 50 % de matériaux en plus, et la fabrication paraît plus chère qu'elle ne l'est.",
+    overLimit:
+      "Vous calculez {{qty}} unités, mais seules {{limit}} sont rentables : les {{extra}} dernières perdent environ {{loss}}.",
     copyList: "Copier la liste",
     copied: "Liste copiée",
     copyFailed: "Copie impossible",

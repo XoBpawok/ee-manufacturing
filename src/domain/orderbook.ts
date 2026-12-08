@@ -104,12 +104,7 @@ export interface Quote {
  * order book is walked from the cheapest order. If the loaded orders cannot supply the
  * whole quantity, the item counts as not buyable (`known: false`).
  */
-export function quote(
-  books: Books,
-  overrides: Map<number, number>,
-  itemId: number,
-  qty: number,
-): Quote {
+export function quote(books: Books, overrides: Map<number, number>, itemId: number, qty: number): Quote {
   const need = Math.max(qty, 1e-9);
   const ov = overrides.get(itemId);
   if (ov != null) {

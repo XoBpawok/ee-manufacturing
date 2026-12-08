@@ -151,15 +151,27 @@ export function PriceHistoryChart({ asks, deals, vwap, vwapAt, from, to, locale,
       ))}
       {hover && (
         <>
-          <line x1={hover.x} x2={hover.x} y1={M.t} y2={H - M.b} stroke={GREY} strokeOpacity={0.4} pointerEvents="none" />
+          <line
+            x1={hover.x}
+            x2={hover.x}
+            y1={M.t}
+            y2={H - M.b}
+            stroke={GREY}
+            strokeOpacity={0.4}
+            pointerEvents="none"
+          />
           <TipBox x={hover.x} y={hover.y} lines={hover.lines} left={M.l} right={W - M.r} />
         </>
       )}
-      <text x={M.l} y={H - 6} fontSize={10} fill={GREY}>{shortDate(from, locale)}</text>
+      <text x={M.l} y={H - 6} fontSize={10} fill={GREY}>
+        {shortDate(from, locale)}
+      </text>
       <text x={(M.l + W - M.r) / 2} y={H - 6} fontSize={10} fill={GREY} textAnchor="middle">
         {shortDate((from + to) / 2, locale)}
       </text>
-      <text x={W - M.r} y={H - 6} fontSize={10} fill={GREY} textAnchor="end">{shortDate(to, locale)}</text>
+      <text x={W - M.r} y={H - 6} fontSize={10} fill={GREY} textAnchor="end">
+        {shortDate(to, locale)}
+      </text>
     </svg>
   );
 }

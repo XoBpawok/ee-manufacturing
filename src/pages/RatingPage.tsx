@@ -1,5 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Button, Card, Checkbox, Divider, Progress, Segmented, Space, Spin, Table, Tag, Tooltip, Typography, message } from "antd";
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  Divider,
+  Progress,
+  Segmented,
+  Space,
+  Spin,
+  Table,
+  Tag,
+  Tooltip,
+  Typography,
+  message,
+} from "antd";
 import { CloudDownloadOutlined, ReloadOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -73,11 +88,7 @@ function buildColumns(
       render: (_: string, r: CraftProfit) => (
         <Space>
           <ItemIcon src={r.iconUrl} />
-          <Link
-            to={`/?item=${r.itemId}`}
-            title={t("rating.openInCalculator")}
-            onClick={(e) => e.stopPropagation()}
-          >
+          <Link to={`/?item=${r.itemId}`} title={t("rating.openInCalculator")} onClick={(e) => e.stopPropagation()}>
             {r.name}
           </Link>
           {r.kind === "reverse" && <Tag color="purple">{t("rating.reverse")}</Tag>}
@@ -91,7 +102,9 @@ function buildColumns(
       render: (_: string, r: CraftProfit) => (
         <Space direction="vertical" size={0}>
           <span>{r.categoryName}</span>
-          <Text type="secondary" style={{ fontSize: 12 }}>{r.groupName}</Text>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {r.groupName}
+          </Text>
         </Space>
       ),
     },
@@ -105,7 +118,11 @@ function buildColumns(
         <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
           <span>
             <Tooltip title={sellPriceHint(t, r)}>{formatISK(r.sellPrice)}</Tooltip>{" "}
-            {r.sellIsOverride && <Tag color="blue" style={{ marginInlineEnd: 0 }}>{t("rating.yours")}</Tag>}
+            {r.sellIsOverride && (
+              <Tag color="blue" style={{ marginInlineEnd: 0 }}>
+                {t("rating.yours")}
+              </Tag>
+            )}
           </span>
           {r.realBasis === "ask-fallback" && (
             <Tooltip title={t("rating.noDealsHint")}>
@@ -162,9 +179,7 @@ function buildColumns(
       key: "profit",
       align: "right",
       sorter: (a, b) => a.profit - b.profit,
-      render: (v: number) => (
-        <Text type={v >= 0 ? "success" : "danger"}>{formatISK(v)}</Text>
-      ),
+      render: (v: number) => <Text type={v >= 0 ? "success" : "danger"}>{formatISK(v)}</Text>,
     },
     {
       title: t("rating.margin"),
@@ -215,7 +230,9 @@ function buildColumns(
         <Tooltip title={soldHint(t, sales, locale)}>
           {t("rating.sold")}
           <br />
-          <Text type="secondary" style={{ fontSize: 11, fontWeight: "normal" }}>{t("rating.soldWindows")}</Text>
+          <Text type="secondary" style={{ fontSize: 11, fontWeight: "normal" }}>
+            {t("rating.soldWindows")}
+          </Text>
         </Tooltip>
       ),
       key: "sold",
@@ -228,7 +245,9 @@ function buildColumns(
           title={
             <>
               {r.soldPrices && <SoldPrices prices={r.soldPrices} currentSell={r.sellPriceMarket} inTooltip />}
-              <div style={{ fontSize: 12, marginTop: r.soldPrices ? 4 : 0, opacity: 0.75 }}>{t("history.clickHint")}</div>
+              <div style={{ fontSize: 12, marginTop: r.soldPrices ? 4 : 0, opacity: 0.75 }}>
+                {t("history.clickHint")}
+              </div>
             </>
           }
         >
@@ -436,8 +455,7 @@ export function RatingPage() {
           : t("rating.titleSelected", { enabled: enabledCategories.size, total: categories.length })
       }
     >
-      <Text type="secondary">{t("rating.description")}</Text>{" "}
-      <Link to="/skills">{t("skills.editProfile")}</Link>
+      <Text type="secondary">{t("rating.description")}</Text> <Link to="/skills">{t("skills.editProfile")}</Link>
       <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         {snapshot && (
           <Text type="secondary" style={{ fontSize: 12 }}>
@@ -490,11 +508,7 @@ export function RatingPage() {
         <Space size={8} wrap align="center">
           <Text strong>{t("rating.categories")}</Text>
           {categories.map((c) => (
-            <Checkbox
-              key={c}
-              checked={enabledCategories.has(c)}
-              onChange={() => toggleCategory(c)}
-            >
+            <Checkbox key={c} checked={enabledCategories.has(c)} onChange={() => toggleCategory(c)}>
               {c}
             </Checkbox>
           ))}

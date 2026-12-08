@@ -1,0 +1,5 @@
+dist
+public/data
+tmp
+package-lock.json
+*.md

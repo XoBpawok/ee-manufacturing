@@ -90,9 +90,7 @@ export function CraftTree({
             itemId={node.itemId}
             name={node.name}
             needed={node.mode === "buy" ? node.quantity : node.partialBuyQty > 0 ? node.partialBuyQty : undefined}
-            calcPrice={
-              (node.mode === "buy" && node.priceKnown) || node.partialBuyQty > 0 ? node.unitPrice : undefined
-            }
+            calcPrice={(node.mode === "buy" && node.priceKnown) || node.partialBuyQty > 0 ? node.unitPrice : undefined}
             calcPriceOverridden={priceOverrides.has(node.itemId)}
           />
         </Space2>
@@ -141,10 +139,7 @@ export function CraftTree({
             {priceOverrides.has(node.itemId) && (
               <Text type="secondary" style={{ fontSize: 11 }}>
                 {t("common.marketValue", {
-                  value:
-                    marketPrices.get(node.itemId) != null
-                      ? formatISKExact(marketPrices.get(node.itemId)!)
-                      : "—",
+                  value: marketPrices.get(node.itemId) != null ? formatISKExact(marketPrices.get(node.itemId)!) : "—",
                 })}
                 <FreshnessDot updatedAt={priceMeta.get(node.itemId)?.updatedAt} />
               </Text>

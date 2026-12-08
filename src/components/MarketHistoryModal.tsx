@@ -112,7 +112,11 @@ export function MarketHistoryModal({ target, onClose }: { target: MarketHistoryT
           )}
           {sold && (
             <Text type="secondary">
-              {t("history.sold", { day: formatQuantity(sold[0]), week: formatQuantity(sold[1]), month: formatQuantity(sold[2]) })}
+              {t("history.sold", {
+                day: formatQuantity(sold[0]),
+                week: formatQuantity(sold[1]),
+                month: formatQuantity(sold[2]),
+              })}
               {probable && ` · ${t("history.soldProbable", { week: formatQuantity(probable[1]) })}`}
             </Text>
           )}
@@ -130,9 +134,15 @@ export function MarketHistoryModal({ target, onClose }: { target: MarketHistoryT
         <div>
           <Text strong>{t("history.priceChart")}</Text>
           <Space wrap size={12} style={{ display: "flex", margin: "4px 0" }}>
-            <LegendItem swatch={<line x1={1} x2={17} y1={5} y2={5} stroke={BLUE} strokeWidth={2} />} label={t("history.ask")} />
+            <LegendItem
+              swatch={<line x1={1} x2={17} y1={5} y2={5} stroke={BLUE} strokeWidth={2} />}
+              label={t("history.ask")}
+            />
             <LegendItem swatch={<circle cx={9} cy={5} r={4} fill={GREEN} />} label={t("history.deal")} />
-            <LegendItem swatch={<circle cx={9} cy={5} r={3.5} fill="#fff" stroke={GREEN} strokeWidth={2} />} label={t("history.probable")} />
+            <LegendItem
+              swatch={<circle cx={9} cy={5} r={3.5} fill="#fff" stroke={GREEN} strokeWidth={2} />}
+              label={t("history.probable")}
+            />
             <LegendItem
               swatch={<line x1={1} x2={17} y1={5} y2={5} stroke={MAGENTA} strokeWidth={2} strokeDasharray="5 4" />}
               label={t("history.vwap")}
@@ -164,20 +174,34 @@ export function MarketHistoryModal({ target, onClose }: { target: MarketHistoryT
         <div>
           <Text strong>{t("history.daily")}</Text>
           <Space wrap size={12} style={{ display: "flex", margin: "4px 0" }}>
-            <LegendItem swatch={<rect x={4} y={0} width={10} height={10} rx={2} fill={GREEN} />} label={t("history.confirmed")} />
-            <LegendItem swatch={<rect x={4} y={0} width={10} height={10} rx={2} fill={GREEN_LIGHT} />} label={t("history.probableShort")} />
+            <LegendItem
+              swatch={<rect x={4} y={0} width={10} height={10} rx={2} fill={GREEN} />}
+              label={t("history.confirmed")}
+            />
+            <LegendItem
+              swatch={<rect x={4} y={0} width={10} height={10} rx={2} fill={GREEN_LIGHT} />}
+              label={t("history.probableShort")}
+            />
           </Space>
           <DailyUnitsChart
             days={view.days}
             locale={locale}
-            labels={{ confirmed: t("history.confirmed"), probable: t("history.probableShort"), units: t("history.units") }}
+            labels={{
+              confirmed: t("history.confirmed"),
+              probable: t("history.probableShort"),
+              units: t("history.units"),
+            }}
           />
         </div>
 
         <div>
           <Text strong>{t("history.heatmap")}</Text>
           {view.historyDays >= HEATMAP_MIN_DAYS ? (
-            <WeekSlotsHeatmap slots={view.slots} weekdays={weekdayNames(locale)} labels={{ units: t("history.units") }} />
+            <WeekSlotsHeatmap
+              slots={view.slots}
+              weekdays={weekdayNames(locale)}
+              labels={{ units: t("history.units") }}
+            />
           ) : (
             <div>
               <Text type="secondary">{t("history.heatmapSoon", { date: soonDate.toLocaleDateString(locale) })}</Text>
@@ -205,7 +229,9 @@ export function MarketHistoryModal({ target, onClose }: { target: MarketHistoryT
                   title: t("deals.at"),
                   key: "at",
                   sorter: (a, b) => a.at - b.at,
-                  render: (_, d) => <span style={{ whiteSpace: "nowrap" }}>{new Date(d.at).toLocaleString(locale)}</span>,
+                  render: (_, d) => (
+                    <span style={{ whiteSpace: "nowrap" }}>{new Date(d.at).toLocaleString(locale)}</span>
+                  ),
                 },
                 {
                   title: t("deals.units"),
@@ -214,7 +240,8 @@ export function MarketHistoryModal({ target, onClose }: { target: MarketHistoryT
                   sorter: (a, b) => a.units - b.units,
                   render: (_, d) => (
                     <span style={{ whiteSpace: "nowrap" }}>
-                      {formatQuantity(d.units)} {d.probable && <Tag style={{ marginInlineEnd: 0 }}>{t("history.probableShort")}</Tag>}
+                      {formatQuantity(d.units)}{" "}
+                      {d.probable && <Tag style={{ marginInlineEnd: 0 }}>{t("history.probableShort")}</Tag>}
                     </span>
                   ),
                 },

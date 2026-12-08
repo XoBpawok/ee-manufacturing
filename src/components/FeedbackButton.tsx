@@ -15,12 +15,7 @@ import {
 } from "antd";
 import { CommentOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import {
-  fetchFeedback,
-  feedbackConfigured,
-  submitFeedback,
-  type FeedbackEntry,
-} from "../api/feedback";
+import { fetchFeedback, feedbackConfigured, submitFeedback, type FeedbackEntry } from "../api/feedback";
 
 const { Text, Paragraph } = Typography;
 
@@ -82,13 +77,7 @@ export function FeedbackButton() {
         onClick={() => setOpen(true)}
         style={{ insetBlockEnd: "calc(env(safe-area-inset-bottom) + 72px)" }}
       />
-      <Modal
-        title={t("feedback.title")}
-        open={open}
-        onCancel={() => setOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
+      <Modal title={t("feedback.title")} open={open} onCancel={() => setOpen(false)} footer={null} destroyOnClose>
         <Form form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
           <Form.Item name="name" label={t("feedback.nameLabel")}>
             <Input placeholder={t("feedback.namePlaceholder")} maxLength={60} allowClear />

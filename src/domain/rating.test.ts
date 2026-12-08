@@ -19,18 +19,37 @@ const noOverrides = new Map<number, number>();
 const noLevels = new Map<string, number>();
 
 const mk = (over: Partial<Recipe> & Pick<Recipe, "itemId" | "materials">): Recipe => ({
-  name: `Item ${over.itemId}`, categoryName: "Cat", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
-  outputNumber: 1, manufactureCost: 0, manufactureTime: 0, passRate: 1, blueprintId: 0, skills: [],
+  name: `Item ${over.itemId}`,
+  categoryName: "Cat",
+  groupName: "G",
+  groupId: 0,
+  materialBase: 100,
+  materialFloor: 75,
+  kind: "manufacture",
+  outputNumber: 1,
+  manufactureCost: 0,
+  manufactureTime: 0,
+  passRate: 1,
+  blueprintId: 0,
+  skills: [],
   ...over,
 });
 
 describe("rankCraftProfits", () => {
   it("рахує вартість, прибуток, маржу й ISK/год для простого рецепту", () => {
     const widget = mk({
-      itemId: 1, manufactureCost: 1000, manufactureTime: 100,
+      itemId: 1,
+      manufactureCost: 1000,
+      manufactureTime: 100,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
-    const data = gameData([widget], [[1, 5000], [2, 100]]);
+    const data = gameData(
+      [widget],
+      [
+        [1, 5000],
+        [2, 100],
+      ],
+    );
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     // craftCost = (1000 + 100×2)/1 = 1200
     expect(row.craftCost).toBe(1200);
@@ -43,12 +62,24 @@ describe("rankCraftProfits", () => {
 
   it("комісія продажу зменшує прибуток (ціна продажу лишається ринковою)", () => {
     const widget = mk({
-      itemId: 1, manufactureCost: 1000, manufactureTime: 100,
+      itemId: 1,
+      manufactureCost: 1000,
+      manufactureTime: 100,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
-    const data = gameData([widget], [[1, 5000], [2, 100]]);
+    const data = gameData(
+      [widget],
+      [
+        [1, 5000],
+        [2, 100],
+      ],
+    );
     const [row] = rankCraftProfits({
-      data, books: data.books, priceOverrides: noOverrides, levels: noLevels, saleFee: 0.13,
+      data,
+      books: data.books,
+      priceOverrides: noOverrides,
+      levels: noLevels,
+      saleFee: 0.13,
     });
     expect(row.sellPrice).toBe(5000);
     expect(row.netSellPrice).toBeCloseTo(4350);
@@ -58,16 +89,28 @@ describe("rankCraftProfits", () => {
 
   it("рекурсивно будує компоненти до сировини (вартість і час)", () => {
     const ship = mk({
-      itemId: 1, manufactureCost: 1000, manufactureTime: 100,
+      itemId: 1,
+      manufactureCost: 1000,
+      manufactureTime: 100,
       materials: [{ id: 2, name: "Comp", type: "Component", quantity: 2 }],
     });
     const comp = mk({
-      itemId: 2, manufactureCost: 50, manufactureTime: 10,
+      itemId: 2,
+      manufactureCost: 50,
+      manufactureTime: 10,
       materials: [{ id: 3, name: "Min", type: "Mineral", quantity: 10 }],
     });
-    const data = gameData([ship, comp], [[1, 99999], [2, 777], [3, 5]]);
-    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels })
-      .find((r) => r.itemId === 1)!;
+    const data = gameData(
+      [ship, comp],
+      [
+        [1, 99999],
+        [2, 777],
+        [3, 5],
+      ],
+    );
+    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find(
+      (r) => r.itemId === 1,
+    )!;
     // comp = (50 + 5×10)/1 = 100; ship = (1000 + 100×2)/1 = 1200
     expect(row.craftCost).toBe(1200);
     // comp time = (10 + 0×10)/1 = 10; ship time = (100 + 10×2)/1 = 120
@@ -76,10 +119,20 @@ describe("rankCraftProfits", () => {
 
   it("враховує pass_rate реверсу (вартість і час діляться на passRate)", () => {
     const re = mk({
-      itemId: 5, kind: "reverse", manufactureCost: 100, manufactureTime: 60, passRate: 0.5,
+      itemId: 5,
+      kind: "reverse",
+      manufactureCost: 100,
+      manufactureTime: 60,
+      passRate: 0.5,
       materials: [{ id: 6, name: "Base", type: "Base", quantity: 1 }],
     });
-    const data = gameData([re], [[5, 5000], [6, 100]]);
+    const data = gameData(
+      [re],
+      [
+        [5, 5000],
+        [6, 100],
+      ],
+    );
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     // cost = (100 + 100×1)/(1×0.5) = 400; time = (60 + 0)/0.5 = 120
     expect(row.craftCost).toBe(400);
@@ -88,7 +141,8 @@ describe("rankCraftProfits", () => {
 
   it("виключає предмет, якщо в ланцюгу є матеріал без ціни", () => {
     const widget = mk({
-      itemId: 1, manufactureCost: 1000,
+      itemId: 1,
+      manufactureCost: 1000,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
     // id2 has neither a recipe nor a price → known=false
@@ -101,15 +155,23 @@ describe("rankCraftProfits", () => {
     const recipes = [1, 2, 3].map((itemId) =>
       mk({ itemId, manufactureTime: 3600, materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }] }),
     );
-    const data = gameData(recipes, [[1, 100], [2, 200], [3, 300], [9, 10]]);
-    expect(rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels })).toHaveLength(3);
+    const data = gameData(recipes, [
+      [1, 100],
+      [2, 200],
+      [3, 300],
+      [9, 10],
+    ]);
+    expect(rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels })).toHaveLength(
+      3,
+    );
   });
 
   it("продажі/день і прибуток/день — з проданого в ордерах, не більше за одну лінію", () => {
     const DAY = 86_400_000;
     const now = 50 * DAY;
     const widget = mk({
-      itemId: 1, manufactureTime: 86_400 / 4, // one line makes 4/day
+      itemId: 1,
+      manufactureTime: 86_400 / 4, // one line makes 4/day
       materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
     });
     const data = gameData([widget], [[9, 10]]);
@@ -124,38 +186,70 @@ describe("rankCraftProfits", () => {
     expect(rank(20)).toMatchObject({ salesPerDay: 10, profitPerDay: 400 });
     // NPC-only book → unknown
     data.books.set(1, { orders: [order(110, Infinity)], hasMore: false });
-    expect(rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now })[0])
-      .toMatchObject({ salesPerDay: null, profitPerDay: null });
+    expect(
+      rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now })[0],
+    ).toMatchObject({ salesPerDay: null, profitPerDay: null });
   });
 
   it("продажі/день — більша з оцінки за ордерами й відстежених продажів за 7 днів", () => {
     const DAY = 86_400_000;
     const now = 50 * DAY;
-    const widget = mk({ itemId: 1, manufactureTime: 60, materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }] });
+    const widget = mk({
+      itemId: 1,
+      manufactureTime: 60,
+      materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
+    });
     const data = gameData([widget], [[9, 10]]);
     data.books.set(1, { orders: [{ ...order(110, 1), entered: 3, issuedAt: now - 2 * DAY }], hasMore: false }); // 1/day
     const run = (sales: Parameters<typeof rankCraftProfits>[0]["sales"]) =>
       rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now, sales })[0];
     // 10 days of history, 35 sold in 7 days → 5/day beats the 1/day estimate
-    const tracked = { updatedAt: now, startedAt: now - 10 * DAY, items: new Map([[1, [4, 35, 60] as [number, number, number]]]), prices: new Map(), probable: new Map(), real: new Map() };
+    const tracked = {
+      updatedAt: now,
+      startedAt: now - 10 * DAY,
+      items: new Map([[1, [4, 35, 60] as [number, number, number]]]),
+      prices: new Map(),
+      probable: new Map(),
+      real: new Map(),
+    };
     expect(run(tracked)).toMatchObject({ salesPerDay: 5, sold: [4, 35, 60], profitPerDay: 500 });
     // 2 days of history, nothing sold → estimate stays, sold = zeros
-    expect(run({ updatedAt: now, startedAt: now - 2 * DAY, items: new Map(), prices: new Map(), probable: new Map(), real: new Map() })).toMatchObject({ salesPerDay: 1, sold: [0, 0, 0] });
+    expect(
+      run({
+        updatedAt: now,
+        startedAt: now - 2 * DAY,
+        items: new Map(),
+        prices: new Map(),
+        probable: new Map(),
+        real: new Map(),
+      }),
+    ).toMatchObject({ salesPerDay: 1, sold: [0, 0, 0] });
     // no tracked data
     expect(run(null)).toMatchObject({ salesPerDay: 1, sold: null });
   });
 
   it("без даних про продажі сортує за ISK/год спадання й обрізає до limit", () => {
     const lo = mk({
-      itemId: 1, manufactureCost: 0, manufactureTime: 3600,
+      itemId: 1,
+      manufactureCost: 0,
+      manufactureTime: 3600,
       materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
     });
     const hi = mk({
-      itemId: 2, manufactureCost: 0, manufactureTime: 3600,
+      itemId: 2,
+      manufactureCost: 0,
+      manufactureTime: 3600,
       materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
     });
     // both: cost=10, time=3600(1h); profit lo=90, hi=990 → hi is higher
-    const data = gameData([lo, hi], [[1, 100], [2, 1000], [9, 10]]);
+    const data = gameData(
+      [lo, hi],
+      [
+        [1, 100],
+        [2, 1000],
+        [9, 10],
+      ],
+    );
     const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, limit: 1 });
     expect(rows).toHaveLength(1);
     expect(rows[0].itemId).toBe(2);
@@ -165,20 +259,37 @@ describe("rankCraftProfits", () => {
     const DAY = 86_400_000;
     const now = 50 * DAY;
     const mat = [{ id: 9, name: "R", type: "Mineral", quantity: 1 }];
-    const data = gameData([mk({ itemId: 1, manufactureTime: 60, materials: mat }), mk({ itemId: 2, manufactureTime: 60, materials: mat })], [[9, 10]]);
+    const data = gameData(
+      [mk({ itemId: 1, manufactureTime: 60, materials: mat }), mk({ itemId: 2, manufactureTime: 60, materials: mat })],
+      [[9, 10]],
+    );
     const listed = (price: number, sold: number) => ({ ...order(price, 1), entered: 1 + sold, issuedAt: now - DAY });
     data.books.set(1, { orders: [listed(10_010, 0)], hasMore: false }); // profit 10 000, never sells
     data.books.set(2, { orders: [listed(110, 50)], hasMore: false }); // profit 100, 50/day
-    const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now });
+    const rows = rankCraftProfits({
+      data,
+      books: data.books,
+      priceOverrides: noOverrides,
+      levels: noLevels,
+      asOf: now,
+    });
     expect(rows.map((r) => r.itemId)).toEqual([2, 1]);
   });
 
   it("override ціни перекриває ринкову для матеріалів і предмета", () => {
     const widget = mk({
-      itemId: 1, manufactureCost: 0, manufactureTime: 100,
+      itemId: 1,
+      manufactureCost: 0,
+      manufactureTime: 100,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 1 }],
     });
-    const data = gameData([widget], [[1, 5000], [2, 100]]);
+    const data = gameData(
+      [widget],
+      [
+        [1, 5000],
+        [2, 100],
+      ],
+    );
     const overrides = new Map<number, number>([[2, 1]]); // make the raw material cheaper
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: overrides, levels: noLevels });
     expect(row.craftCost).toBe(1); // (0 + 1×1)/1
@@ -186,10 +297,20 @@ describe("rankCraftProfits", () => {
 
   it("додає ціну блюпрінта до вартості крафту (manufacture)", () => {
     const widget = mk({
-      itemId: 1, blueprintId: 901, manufactureCost: 1000, manufactureTime: 100,
+      itemId: 1,
+      blueprintId: 901,
+      manufactureCost: 1000,
+      manufactureTime: 100,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
-    const data = gameData([widget], [[1, 5000], [2, 100], [901, 300]]);
+    const data = gameData(
+      [widget],
+      [
+        [1, 5000],
+        [2, 100],
+        [901, 300],
+      ],
+    );
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     // craftCost = (1000 + 300 + 100×2)/1 = 1500
     expect(row.craftCost).toBe(1500);
@@ -197,10 +318,22 @@ describe("rankCraftProfits", () => {
 
   it("реверс-рецепт не додає ціну власного блюпрінта (немає вхідного блюпрінта)", () => {
     const re = mk({
-      itemId: 5, blueprintId: 905, kind: "reverse", manufactureCost: 100, manufactureTime: 60, passRate: 0.5,
+      itemId: 5,
+      blueprintId: 905,
+      kind: "reverse",
+      manufactureCost: 100,
+      manufactureTime: 60,
+      passRate: 0.5,
       materials: [{ id: 6, name: "Base", type: "Base", quantity: 1 }],
     });
-    const data = gameData([re], [[5, 5000], [6, 100], [905, 50]]);
+    const data = gameData(
+      [re],
+      [
+        [5, 5000],
+        [6, 100],
+        [905, 50],
+      ],
+    );
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     // cost = (100 + 0 + 100×1)/(1×0.5) = 400 — blueprint price 905 is NOT counted for reverse
     expect(row.craftCost).toBe(400);
@@ -208,15 +341,29 @@ describe("rankCraftProfits", () => {
 
   it("блюпрінт без ринкової ціни, але з рецептом — береться вартість його крафту", () => {
     const widget = mk({
-      itemId: 1, blueprintId: 901, manufactureCost: 1000,
+      itemId: 1,
+      blueprintId: 901,
+      manufactureCost: 1000,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
     const bp = mk({
-      itemId: 901, kind: "reverse", manufactureCost: 200, passRate: 0.5,
+      itemId: 901,
+      kind: "reverse",
+      manufactureCost: 200,
+      passRate: 0.5,
       materials: [{ id: 7, name: "Datacore", type: "Datacore", quantity: 2 }],
     });
-    const data = gameData([widget, bp], [[1, 5000], [2, 100], [7, 50]]); // 901 has no price
-    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find((r) => r.itemId === 1)!;
+    const data = gameData(
+      [widget, bp],
+      [
+        [1, 5000],
+        [2, 100],
+        [7, 50],
+      ],
+    ); // 901 has no price
+    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find(
+      (r) => r.itemId === 1,
+    )!;
     // blueprint craft = (200 + 50×2)/0.5 = 600 → widget = 1000 + 600 + 100×2 = 1800
     expect(row.craftCost).toBe(1800);
     expect(row.craftCostMarket).toBe(1800);
@@ -224,29 +371,54 @@ describe("rankCraftProfits", () => {
 
   it("блюпрінт без ціни й без рецепта — вартість невідома, предмет випадає з рейтингу", () => {
     const widget = mk({
-      itemId: 1, blueprintId: 901, manufactureCost: 1000,
+      itemId: 1,
+      blueprintId: 901,
+      manufactureCost: 1000,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
-    const data = gameData([widget], [[1, 5000], [2, 100]]); // 901: no price, no recipe
+    const data = gameData(
+      [widget],
+      [
+        [1, 5000],
+        [2, 100],
+      ],
+    ); // 901: no price, no recipe
     expect(rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels })).toEqual([]);
   });
 
   it("рецепт без блюпрінта (blueprintId 0) не вимагає ціни блюпрінта", () => {
     const widget = mk({
-      itemId: 1, manufactureCost: 1000,
+      itemId: 1,
+      manufactureCost: 1000,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 2 }],
     });
-    const data = gameData([widget], [[1, 5000], [2, 100]]);
+    const data = gameData(
+      [widget],
+      [
+        [1, 5000],
+        [2, 100],
+      ],
+    );
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     expect(row.craftCost).toBe(1200);
   });
 
   it("override ціни блюпрінта застосовується; craftCostMarket лишається ринковим", () => {
     const widget = mk({
-      itemId: 1, blueprintId: 901, manufactureCost: 0, manufactureTime: 100,
+      itemId: 1,
+      blueprintId: 901,
+      manufactureCost: 0,
+      manufactureTime: 100,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 1 }],
     });
-    const data = gameData([widget], [[1, 5000], [2, 100], [901, 300]]);
+    const data = gameData(
+      [widget],
+      [
+        [1, 5000],
+        [2, 100],
+        [901, 300],
+      ],
+    );
     const overrides = new Map<number, number>([[901, 50]]);
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: overrides, levels: noLevels });
     expect(row.craftCost).toBe(150); // (0 + 50 + 100)/1
@@ -255,10 +427,17 @@ describe("rankCraftProfits", () => {
 
   it("sellPriceMarket і sellIsOverride відображають override продукту", () => {
     const widget = mk({
-      itemId: 1, manufactureCost: 0,
+      itemId: 1,
+      manufactureCost: 0,
       materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 1 }],
     });
-    const data = gameData([widget], [[1, 5000], [2, 100]]);
+    const data = gameData(
+      [widget],
+      [
+        [1, 5000],
+        [2, 100],
+      ],
+    );
     const overrides = new Map<number, number>([[1, 8000]]);
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: overrides, levels: noLevels });
     expect(row.sellPrice).toBe(8000);
@@ -268,17 +447,33 @@ describe("rankCraftProfits", () => {
 
   it("enabledCategories лишає рядки лише ввімкнених категорій (фільтр до limit)", () => {
     const ship = mk({
-      itemId: 1, categoryName: "Ship", manufactureCost: 0, manufactureTime: 3600,
+      itemId: 1,
+      categoryName: "Ship",
+      manufactureCost: 0,
+      manufactureTime: 3600,
       materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
     });
     // more profitable than ship, but a different category
     const module = mk({
-      itemId: 2, categoryName: "Module", manufactureCost: 0, manufactureTime: 3600,
+      itemId: 2,
+      categoryName: "Module",
+      manufactureCost: 0,
+      manufactureTime: 3600,
       materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
     });
-    const data = gameData([ship, module], [[1, 100], [2, 1000], [9, 10]]);
+    const data = gameData(
+      [ship, module],
+      [
+        [1, 100],
+        [2, 1000],
+        [9, 10],
+      ],
+    );
     const rows = rankCraftProfits({
-      data, books: data.books, priceOverrides: noOverrides, levels: noLevels,
+      data,
+      books: data.books,
+      priceOverrides: noOverrides,
+      levels: noLevels,
       enabledCategories: new Set(["Ship"]),
     });
     expect(rows.map((r) => r.itemId)).toEqual([1]);
@@ -286,27 +481,54 @@ describe("rankCraftProfits", () => {
 
   it("enabledCategories=undefined повертає всі категорії (стара поведінка)", () => {
     const ship = mk({
-      itemId: 1, categoryName: "Ship", manufactureCost: 0, manufactureTime: 3600,
+      itemId: 1,
+      categoryName: "Ship",
+      manufactureCost: 0,
+      manufactureTime: 3600,
       materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
     });
     const module = mk({
-      itemId: 2, categoryName: "Module", manufactureCost: 0, manufactureTime: 3600,
+      itemId: 2,
+      categoryName: "Module",
+      manufactureCost: 0,
+      manufactureTime: 3600,
       materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }],
     });
-    const data = gameData([ship, module], [[1, 100], [2, 1000], [9, 10]]);
+    const data = gameData(
+      [ship, module],
+      [
+        [1, 100],
+        [2, 1000],
+        [9, 10],
+      ],
+    );
     const rows = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     expect(rows.map((r) => r.itemId).sort()).toEqual([1, 2]);
   });
 });
 
 describe("rankCraftProfits: real sale price", () => {
-  const widget = mk({ itemId: 1, manufactureCost: 1000, materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 1 }] });
+  const widget = mk({
+    itemId: 1,
+    manufactureCost: 1000,
+    materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 1 }],
+  });
   const sales = (real: [number, number, number][]) => ({
-    updatedAt: 0, startedAt: 0, items: new Map(), prices: new Map(), probable: new Map(),
+    updatedAt: 0,
+    startedAt: 0,
+    items: new Map(),
+    prices: new Map(),
+    probable: new Map(),
     real: new Map(real.map(([id, vwap, units]) => [id, { vwap, units }])),
   });
   const rank = (extra: Partial<Parameters<typeof rankCraftProfits>[0]>, overrides = noOverrides) => {
-    const data = gameData([widget], [[1, 5000], [2, 100]]);
+    const data = gameData(
+      [widget],
+      [
+        [1, 5000],
+        [2, 100],
+      ],
+    );
     return rankCraftProfits({ data, books: data.books, priceOverrides: overrides, levels: noLevels, ...extra })[0];
   };
 
@@ -353,13 +575,18 @@ describe("recipeCategories", () => {
 
 describe("rankCraftProfits: market depth", () => {
   const widget = mk({
-    itemId: 1, manufactureCost: 0, manufactureTime: 3600,
+    itemId: 1,
+    manufactureCost: 0,
+    manufactureTime: 3600,
     materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 3 }],
   });
   const rank = (raw: Book) =>
     rankCraftProfits({
       data: gameData([widget], []),
-      books: new Map<number, Book>([[1, { orders: [order(1000, 1)], hasMore: false }], [2, raw]]),
+      books: new Map<number, Book>([
+        [1, { orders: [order(1000, 1)], hasMore: false }],
+        [2, raw],
+      ]),
       priceOverrides: noOverrides,
       levels: noLevels,
     });
@@ -383,7 +610,13 @@ describe("rankCraftProfits: market depth", () => {
 describe("rankCraftProfits: a raw material shared by sub-recipes", () => {
   // Ship(1) ← CompA(2) + CompB(3); each Comp ← 2× Raw(4). Raw book: 2 @10, then 10 @100.
   // One Ship needs 4 Raw at once: 2×10 + 2×100 = 220 — not 2 × (2×10) = 40 per Comp.
-  const ship = mk({ itemId: 1, materials: [{ id: 2, name: "A", type: "C", quantity: 1 }, { id: 3, name: "B", type: "C", quantity: 1 }] });
+  const ship = mk({
+    itemId: 1,
+    materials: [
+      { id: 2, name: "A", type: "C", quantity: 1 },
+      { id: 3, name: "B", type: "C", quantity: 1 },
+    ],
+  });
   const compA = mk({ itemId: 2, materials: [{ id: 4, name: "Raw", type: "Mineral", quantity: 2 }] });
   const compB = mk({ itemId: 3, materials: [{ id: 4, name: "Raw", type: "Mineral", quantity: 2 }] });
   const data = gameData([ship, compA, compB], [[1, 200]]);
@@ -400,10 +633,22 @@ describe("rankCraftProfits: a raw material shared by sub-recipes", () => {
 describe("rankCraftProfits: raw materials short for a whole-chain run", () => {
   // Ship(1) ← CompA(2) + CompB(3); each Comp ← 2× Raw(4). Only 2 Raw on the market, but
   // CompB sells for 50: the calculator crafts A (2 Raw = 20) and buys B → 70 per Ship.
-  const ship = mk({ itemId: 1, materials: [{ id: 2, name: "A", type: "C", quantity: 1 }, { id: 3, name: "B", type: "C", quantity: 1 }] });
+  const ship = mk({
+    itemId: 1,
+    materials: [
+      { id: 2, name: "A", type: "C", quantity: 1 },
+      { id: 3, name: "B", type: "C", quantity: 1 },
+    ],
+  });
   const compA = mk({ itemId: 2, materials: [{ id: 4, name: "Raw", type: "Mineral", quantity: 2 }] });
   const compB = mk({ itemId: 3, materials: [{ id: 4, name: "Raw", type: "Mineral", quantity: 2 }] });
-  const data = gameData([ship, compA, compB], [[1, 200], [3, 50]]);
+  const data = gameData(
+    [ship, compA, compB],
+    [
+      [1, 200],
+      [3, 50],
+    ],
+  );
   data.books.set(4, { orders: [order(10, 2)], hasMore: false } as Book);
 
   it("falls back to the calculator's auto plan instead of dropping the item", () => {
@@ -415,15 +660,32 @@ describe("rankCraftProfits: raw materials short for a whole-chain run", () => {
   });
 
   it("«Вигідно до» searches with the same plan", () => {
-    const r = profitableRuns({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, itemId: 1, netSellPrice: 200 });
+    const r = profitableRuns({
+      data,
+      books: data.books,
+      priceOverrides: noOverrides,
+      levels: noLevels,
+      itemId: 1,
+      netSellPrice: 200,
+    });
     expect(r.runs).toBeGreaterThanOrEqual(1);
   });
 });
 
 describe("rankCraftProfits: quantities rounded up per run, as in the game", () => {
   it("16 × 95% = 15.2 → 16 per run", () => {
-    const widget = mk({ itemId: 1, materialBase: 95, materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 16 }] });
-    const data = gameData([widget], [[1, 1000], [2, 10]]);
+    const widget = mk({
+      itemId: 1,
+      materialBase: 95,
+      materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 16 }],
+    });
+    const data = gameData(
+      [widget],
+      [
+        [1, 1000],
+        [2, 10],
+      ],
+    );
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     expect(row.craftCost).toBe(160);
   });
@@ -431,9 +693,21 @@ describe("rankCraftProfits: quantities rounded up per run, as in the game", () =
   it("a craftable material is made in whole runs too", () => {
     // Ship ← 1 × 95% = 0.95 → 1 Comp; Comp ← 16 × 95% → 16 Raw @10
     const ship = mk({ itemId: 1, materialBase: 95, materials: [{ id: 2, name: "Comp", type: "C", quantity: 1 }] });
-    const comp = mk({ itemId: 2, materialBase: 95, materials: [{ id: 3, name: "Raw", type: "Mineral", quantity: 16 }] });
-    const data = gameData([ship, comp], [[1, 1000], [3, 10]]);
-    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find((r) => r.itemId === 1)!;
+    const comp = mk({
+      itemId: 2,
+      materialBase: 95,
+      materials: [{ id: 3, name: "Raw", type: "Mineral", quantity: 16 }],
+    });
+    const data = gameData(
+      [ship, comp],
+      [
+        [1, 1000],
+        [3, 10],
+      ],
+    );
+    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find(
+      (r) => r.itemId === 1,
+    )!;
     expect(row.craftCost).toBe(160);
   });
 });
@@ -465,15 +739,30 @@ describe("rankCraftProfits: infeasibleNow for a blueprint to reverse engineer", 
   const bp = mk({ itemId: 5, kind: "reverse", materials: [{ id: 6, name: "Relic", type: "Relic", quantity: 10 }] });
 
   it("flags the row when the relics on the loaded page are short", () => {
-    const data = gameData([widget, bp], [[1, 1000], [2, 10]]);
+    const data = gameData(
+      [widget, bp],
+      [
+        [1, 1000],
+        [2, 10],
+      ],
+    );
     data.books.set(6, { orders: [order(5, 4)], hasMore: true } as Book);
     const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
     expect(row.infeasibleNow).toBe(true);
   });
 
   it("keeps it when the blueprint can be reverse engineered", () => {
-    const data = gameData([widget, bp], [[1, 1000], [2, 10], [6, 5]]);
-    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find((r) => r.itemId === 1)!;
+    const data = gameData(
+      [widget, bp],
+      [
+        [1, 1000],
+        [2, 10],
+        [6, 5],
+      ],
+    );
+    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find(
+      (r) => r.itemId === 1,
+    )!;
     expect(row.infeasibleNow).toBe(false);
   });
 });

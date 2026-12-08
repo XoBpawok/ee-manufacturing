@@ -50,7 +50,11 @@ export async function submitFeedback(name: string, message: string): Promise<Fee
   if (!feedbackConfigured()) throw new Error("Supabase is not configured — nowhere to store feedback");
   const trimmedName = name.trim();
   const payload = { name: trimmedName || null, message: message.trim() };
-  const { data, error } = await getClient().from(TABLE).insert(payload).select("id, name, message, created_at").single();
+  const { data, error } = await getClient()
+    .from(TABLE)
+    .insert(payload)
+    .select("id, name, message, created_at")
+    .single();
   if (error) throw new Error(error.message);
   const row = data as { id: number; name: string | null; message: string; created_at: string };
   return { id: Number(row.id), name: row.name, message: row.message, createdAt: row.created_at };

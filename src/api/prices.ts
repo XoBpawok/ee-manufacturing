@@ -48,10 +48,7 @@ export async function upsertPrice(itemId: number, price: number): Promise<PriceE
   const entry: PriceEntry = { price, updatedAt: new Date().toISOString() };
   const { error } = await getClient()
     .from(TABLE)
-    .upsert(
-      { item_id: itemId, price, updated_at: entry.updatedAt },
-      { onConflict: "item_id" },
-    );
+    .upsert({ item_id: itemId, price, updated_at: entry.updatedAt }, { onConflict: "item_id" });
   if (error) throw new Error(error.message);
   return entry;
 }

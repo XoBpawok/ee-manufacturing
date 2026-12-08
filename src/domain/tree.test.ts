@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Recipe, Skill } from "../api/types";
 import { order, unlimitedBooks, type TestData } from "./testBooks";
-import {
-  buildTree,
-  summarizeTree,
-  fullBuildSet,
-  computeCalculation,
-  MAX_PASSES,
-  type TreeParams,
-} from "./tree";
+import { buildTree, summarizeTree, fullBuildSet, computeCalculation, MAX_PASSES, type TreeParams } from "./tree";
 import type { Book } from "./orderbook";
 
 // Tree: Ship(1) ← 2× Component(2) ← 10× Mineral(3, not craftable)
@@ -17,13 +10,37 @@ export function makeData(): TestData {
     ["S", { name: "S", efficiency: [0, 0, 0, 0, 0], time: [0, 0, 0, 0, 0] }],
   ]);
   const shipBp: Recipe = {
-    itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
-    outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: ["S"],
+    itemId: 1,
+    blueprintId: 9001,
+    name: "Ship",
+    categoryName: "Ship",
+    groupName: "Dread",
+    groupId: 0,
+    materialBase: 100,
+    materialFloor: 75,
+    kind: "manufacture",
+    outputNumber: 1,
+    manufactureCost: 1000,
+    manufactureTime: 100,
+    passRate: 1,
+    skills: ["S"],
     materials: [{ id: 2, name: "Component", type: "Component", quantity: 2 }],
   };
   const compBp: Recipe = {
-    itemId: 2, blueprintId: 9002, name: "Component", categoryName: "Component", groupName: "Cap", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
-    outputNumber: 1, manufactureCost: 50, manufactureTime: 10, passRate: 1, skills: ["S"],
+    itemId: 2,
+    blueprintId: 9002,
+    name: "Component",
+    categoryName: "Component",
+    groupName: "Cap",
+    groupId: 0,
+    materialBase: 100,
+    materialFloor: 75,
+    kind: "manufacture",
+    outputNumber: 1,
+    manufactureCost: 50,
+    manufactureTime: 10,
+    passRate: 1,
+    skills: ["S"],
     materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
   };
   return {
@@ -31,8 +48,15 @@ export function makeData(): TestData {
       { id: 1, name: "Ship", groupName: "Dread", categoryName: "Ship" },
       { id: 2, name: "Component", groupName: "Cap", categoryName: "Component" },
     ],
-    recipeByItemId: new Map([[1, shipBp], [2, compBp]]),
-    books: unlimitedBooks([[2, 500], [3, 5], [1, 99999]]),
+    recipeByItemId: new Map([
+      [1, shipBp],
+      [2, compBp],
+    ]),
+    books: unlimitedBooks([
+      [2, 500],
+      [3, 5],
+      [1, 99999],
+    ]),
     iconByItemId: new Map(),
     skillByName,
   };
@@ -48,7 +72,6 @@ function baseParams(data: TestData, buildSet: Set<number>): TreeParams {
     materialEfficiency: null,
     buildSet,
     priceOverrides: new Map(),
-   
   };
 }
 
@@ -103,7 +126,12 @@ describe("buildTree + summarizeTree", () => {
   it("рецепт з output > 1: прогін дає більше, ніж просили — ціна крафту за шт. ділиться на вихід", () => {
     const data = makeData();
     data.recipeByItemId.set(1, { ...data.recipeByItemId.get(1)!, outputNumber: 10 });
-    const books = unlimitedBooks([[2, 500], [3, 5], [1, 99999], [9001, 3000]]);
+    const books = unlimitedBooks([
+      [2, 500],
+      [3, 5],
+      [1, 99999],
+      [9001, 3000],
+    ]);
     const params = { ...baseParams(data, new Set()), books, desiredQty: 1 };
     const tree = buildTree(params);
     expect(tree.runs).toBe(1);
@@ -130,14 +158,28 @@ describe("округлення кількості матеріалів по пр
   // 3 прогони = 21 (а не ceil(3×5×1.31)=20) — так рахує echoes.mobi /estimate.
   it("manufacture rounds materials per run", () => {
     const shipBp: Recipe = {
-      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 150, materialFloor: 75, kind: "manufacture",
-      outputNumber: 1, manufactureCost: 0, manufactureTime: 0, passRate: 1, skills: [],
+      itemId: 1,
+      blueprintId: 9001,
+      name: "Ship",
+      categoryName: "Ship",
+      groupName: "Dread",
+      groupId: 0,
+      materialBase: 150,
+      materialFloor: 75,
+      kind: "manufacture",
+      outputNumber: 1,
+      manufactureCost: 0,
+      manufactureTime: 0,
+      passRate: 1,
+      skills: [],
       materials: [{ id: 2, name: "Part", type: "Part", quantity: 5 }],
     };
     const params: TreeParams = {
       data: {
-        craftables: [], recipeByItemId: new Map([[1, shipBp]]),
-        iconByItemId: new Map(), skillByName: new Map(),
+        craftables: [],
+        recipeByItemId: new Map([[1, shipBp]]),
+        iconByItemId: new Map(),
+        skillByName: new Map(),
       },
       books: unlimitedBooks([[2, 1]]),
       rootItemId: 1,
@@ -146,7 +188,6 @@ describe("округлення кількості матеріалів по пр
       materialEfficiency: 131,
       buildSet: new Set(),
       priceOverrides: new Map(),
-     
     };
     const tree = buildTree(params);
     expect(tree.runs).toBe(3);
@@ -166,20 +207,53 @@ describe("job-cost skills (Capital Ship Components)", () => {
       ["Expert Opt", { name: "Expert Opt", efficiency: [], time: [], money: optLevels }],
     ]);
     const shipBp: Recipe = {
-      itemId: 1, blueprintId: 9001, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
-      outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: ["S"],
+      itemId: 1,
+      blueprintId: 9001,
+      name: "Ship",
+      categoryName: "Ship",
+      groupName: "Dread",
+      groupId: 0,
+      materialBase: 100,
+      materialFloor: 75,
+      kind: "manufacture",
+      outputNumber: 1,
+      manufactureCost: 1000,
+      manufactureTime: 100,
+      passRate: 1,
+      skills: ["S"],
       materials: [{ id: 2, name: "CapComp", type: "Components", quantity: 2 }],
     };
     const compBp: Recipe = {
-      itemId: 2, blueprintId: 9002, name: "CapComp", categoryName: "Material", groupName: "Components", groupId: 1200050, materialBase: 100, materialFloor: 75, kind: "manufacture",
-      outputNumber: 1, manufactureCost: 50, manufactureTime: 10, passRate: 1, skills: ["S"],
+      itemId: 2,
+      blueprintId: 9002,
+      name: "CapComp",
+      categoryName: "Material",
+      groupName: "Components",
+      groupId: 1200050,
+      materialBase: 100,
+      materialFloor: 75,
+      kind: "manufacture",
+      outputNumber: 1,
+      manufactureCost: 50,
+      manufactureTime: 10,
+      passRate: 1,
+      skills: ["S"],
       materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
-      moneySkills: ["Opt", "Advanced Opt", "Expert Opt"], moneyBase: 1, moneyFloor: 0.5,
+      moneySkills: ["Opt", "Advanced Opt", "Expert Opt"],
+      moneyBase: 1,
+      moneyFloor: 0.5,
     };
     return {
       craftables: [],
-      recipeByItemId: new Map([[1, shipBp], [2, compBp]]),
-      books: unlimitedBooks([[2, 500], [3, 5], [1, 99999]]),
+      recipeByItemId: new Map([
+        [1, shipBp],
+        [2, compBp],
+      ]),
+      books: unlimitedBooks([
+        [2, 500],
+        [3, 5],
+        [1, 99999],
+      ]),
       iconByItemId: new Map(),
       skillByName,
     };
@@ -208,14 +282,26 @@ describe("job-cost skills (Capital Ship Components)", () => {
   });
 
   it("рівні 0 → повна вартість; тири складаються", () => {
-    const zero = new Map([["Opt", 0], ["Advanced Opt", 0], ["Expert Opt", 0]]);
+    const zero = new Map([
+      ["Opt", 0],
+      ["Advanced Opt", 0],
+      ["Expert Opt", 0],
+    ]);
     expect(buildTree(capParams(zero)).children[0].jobCost).toBe(50 * 2);
-    const some = new Map([["Opt", 5], ["Advanced Opt", 2], ["Expert Opt", 0]]);
+    const some = new Map([
+      ["Opt", 5],
+      ["Advanced Opt", 2],
+      ["Expert Opt", 0],
+    ]);
     expect(buildTree(capParams(some)).children[0].jobCost).toBeCloseTo(50 * 2 * (1 - 0.1 - 0.04));
   });
 
   it("Advanced без базового на 4 не діє (передумова тиру)", () => {
-    const levels = new Map([["Opt", 3], ["Advanced Opt", 5], ["Expert Opt", 5]]);
+    const levels = new Map([
+      ["Opt", 3],
+      ["Advanced Opt", 5],
+      ["Expert Opt", 5],
+    ]);
     expect(buildTree(capParams(levels)).children[0].jobCost).toBeCloseTo(50 * 2 * (1 - 0.06));
   });
 
@@ -238,7 +324,10 @@ describe("blueprint cost (некрафтований блюпрінт)", () => {
     const data = makeData();
     const params = {
       ...baseParams(data, new Set([2])),
-      priceOverrides: new Map<number, number>([[9001, 1000], [9002, 100]]),
+      priceOverrides: new Map<number, number>([
+        [9001, 1000],
+        [9002, 100],
+      ]),
     };
     const tree = buildTree(params);
     const rootBp = tree.children.find((c) => c.isBlueprint)!;
@@ -285,24 +374,70 @@ describe("blueprint craft (craftable блюпрінт через реверс)",
   function makeBpData(): TestData {
     const skillByName = new Map<string, Skill>();
     const shipBp: Recipe = {
-      itemId: 1, blueprintId: 60, name: "Ship", categoryName: "Ship", groupName: "Dread", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
-      outputNumber: 1, manufactureCost: 1000, manufactureTime: 100, passRate: 1, skills: [],
+      itemId: 1,
+      blueprintId: 60,
+      name: "Ship",
+      categoryName: "Ship",
+      groupName: "Dread",
+      groupId: 0,
+      materialBase: 100,
+      materialFloor: 75,
+      kind: "manufacture",
+      outputNumber: 1,
+      manufactureCost: 1000,
+      manufactureTime: 100,
+      passRate: 1,
+      skills: [],
       materials: [{ id: 2, name: "Component", type: "Component", quantity: 2 }],
     };
     const compBp: Recipe = {
-      itemId: 2, blueprintId: 9002, name: "Component", categoryName: "Component", groupName: "Cap", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
-      outputNumber: 1, manufactureCost: 50, manufactureTime: 10, passRate: 1, skills: [],
+      itemId: 2,
+      blueprintId: 9002,
+      name: "Component",
+      categoryName: "Component",
+      groupName: "Cap",
+      groupId: 0,
+      materialBase: 100,
+      materialFloor: 75,
+      kind: "manufacture",
+      outputNumber: 1,
+      manufactureCost: 50,
+      manufactureTime: 10,
+      passRate: 1,
+      skills: [],
       materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
     };
     const shipBpRecipe: Recipe = {
-      itemId: 60, blueprintId: 60, name: "Ship Blueprint", categoryName: "Ship blueprint", groupName: "Dread Blueprints", groupId: 0, materialBase: 100, materialFloor: 75, kind: "reverse",
-      outputNumber: 1, manufactureCost: 30, manufactureTime: 200, passRate: 0.5, skills: [],
+      itemId: 60,
+      blueprintId: 60,
+      name: "Ship Blueprint",
+      categoryName: "Ship blueprint",
+      groupName: "Dread Blueprints",
+      groupId: 0,
+      materialBase: 100,
+      materialFloor: 75,
+      kind: "reverse",
+      outputNumber: 1,
+      manufactureCost: 30,
+      manufactureTime: 200,
+      passRate: 0.5,
+      skills: [],
       materials: [{ id: 4, name: "Datacore", type: "Datacores", quantity: 1 }],
     };
     return {
       craftables: [],
-      recipeByItemId: new Map([[1, shipBp], [2, compBp], [60, shipBpRecipe]]),
-      books: unlimitedBooks([[2, 500], [3, 5], [1, 99999], [60, 2000], [4, 10]]),
+      recipeByItemId: new Map([
+        [1, shipBp],
+        [2, compBp],
+        [60, shipBpRecipe],
+      ]),
+      books: unlimitedBooks([
+        [2, 500],
+        [3, 5],
+        [1, 99999],
+        [60, 2000],
+        [4, 10],
+      ]),
       iconByItemId: new Map(),
       skillByName,
     };
@@ -394,7 +529,13 @@ describe("немає на ринку", () => {
   it("сировина без ціни — у списку unpricedItems, вартість не 0-ціна, а невідома", () => {
     const data = makeData();
     data.books.delete(3); // mineral not on the market, no recipe
-    const params = { ...baseParams(data, new Set([2])), priceOverrides: new Map([[9001, 1], [9002, 1]]) };
+    const params = {
+      ...baseParams(data, new Set([2])),
+      priceOverrides: new Map([
+        [9001, 1],
+        [9002, 1],
+      ]),
+    };
     const tree = buildTree(params);
     const mineral = tree.children.find((c) => c.itemId === 2)!.children.find((c) => c.itemId === 3)!;
     expect(mineral.priceKnown).toBe(false);
@@ -409,31 +550,62 @@ describe("computeCalculation: market depth", () => {
   // Root(1) ← A(2) + B(3); A and B are each crafted from 2× Mineral(4).
   // Blueprints 91/92/93 are unlimited at 0-cost-ish prices so they don't matter.
   const mk = (itemId: number, bp: number, materials: Recipe["materials"]): Recipe => ({
-    itemId, blueprintId: bp, name: `I${itemId}`, categoryName: "C", groupName: "G", groupId: 0,
-    materialBase: 100, materialFloor: 75, kind: "manufacture", outputNumber: 1, manufactureCost: 0,
-    manufactureTime: 0, passRate: 1, skills: [], materials,
+    itemId,
+    blueprintId: bp,
+    name: `I${itemId}`,
+    categoryName: "C",
+    groupName: "G",
+    groupId: 0,
+    materialBase: 100,
+    materialFloor: 75,
+    kind: "manufacture",
+    outputNumber: 1,
+    manufactureCost: 0,
+    manufactureTime: 0,
+    passRate: 1,
+    skills: [],
+    materials,
   });
   const recipes = new Map<number, Recipe>([
-    [1, mk(1, 91, [{ id: 2, name: "A", type: "P", quantity: 1 }, { id: 3, name: "B", type: "P", quantity: 1 }])],
+    [
+      1,
+      mk(1, 91, [
+        { id: 2, name: "A", type: "P", quantity: 1 },
+        { id: 3, name: "B", type: "P", quantity: 1 },
+      ]),
+    ],
     [2, mk(2, 92, [{ id: 4, name: "M", type: "Mineral", quantity: 2 }])],
     [3, mk(3, 93, [{ id: 4, name: "M", type: "Mineral", quantity: 2 }])],
   ]);
   const data = { craftables: [], recipeByItemId: recipes, iconByItemId: new Map(), skillByName: new Map() };
-  const bpBooks = unlimitedBooks([[91, 1], [92, 1], [93, 1]]);
+  const bpBooks = unlimitedBooks([
+    [91, 1],
+    [92, 1],
+    [93, 1],
+  ]);
   const calc = (mineral: { price: number; qty: number }[], extra: [number, Book][] = [], hasMore = false) => {
     const books = new Map(bpBooks);
     books.set(4, { orders: mineral.map((o) => order(o.price, o.qty)), hasMore });
     for (const [id, b] of extra) books.set(id, b);
     return computeCalculation({
-      data, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books, priceOverrides: new Map(),
-      auto: false, manualBuildSet: new Set([2, 3]),
+      data,
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books,
+      priceOverrides: new Map(),
+      auto: false,
+      manualBuildSet: new Set([2, 3]),
     });
   };
 
   it("prices the TOTAL quantity across the tree off the book, cheapest first", () => {
     // need 2 + 2 = 4: 2 @10 + 2 @20 = 60 (not 4 × 10)
-    const { summary, tree } = calc([{ price: 20, qty: 3 }, { price: 10, qty: 2 }]);
+    const { summary, tree } = calc([
+      { price: 20, qty: 3 },
+      { price: 10, qty: 2 },
+    ]);
     expect(summary.feasible).toBe(true);
     expect(summary.totalBuyCost).toBe(60);
     const minerals = tree.children.flatMap((c) => c.children).filter((c) => c.itemId === 4);
@@ -453,9 +625,15 @@ describe("computeCalculation: market depth", () => {
     books.set(2, { orders: [order(5, 0)], hasMore: false });
     books.set(3, { orders: [order(5, 1)], hasMore: false });
     const { tree } = computeCalculation({
-      data, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books, priceOverrides: new Map(),
-      auto: false, manualBuildSet: new Set(),
+      data,
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books,
+      priceOverrides: new Map(),
+      auto: false,
+      manualBuildSet: new Set(),
     });
     const a = tree.children.find((c) => c.itemId === 2)!;
     const b = tree.children.find((c) => c.itemId === 3)!;
@@ -486,9 +664,15 @@ describe("computeCalculation: market depth", () => {
     books.set(2, { orders: [order(1, 0)], hasMore: false }); // listed, nothing left
     books.set(3, { orders: [order(1, 5)], hasMore: false });
     const { buildSet, summary } = computeCalculation({
-      data, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books, priceOverrides: new Map(),
-      auto: true, manualBuildSet: new Set(),
+      data,
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books,
+      priceOverrides: new Map(),
+      auto: true,
+      manualBuildSet: new Set(),
     });
     expect(buildSet.has(2)).toBe(true);
     expect(buildSet.has(3)).toBe(false); // 1 ISK on the market vs 200 to craft
@@ -500,9 +684,22 @@ describe("market short: buy what it has, craft the rest", () => {
   // Root(1) ← 1× A(2); A ← 2× M(4); blueprints 91 (root) and 92 (A).
   // 91 can be reverse-engineered from 1× datacore D(5); 92 has no recipe.
   const mk = (itemId: number, bp: number, materials: Recipe["materials"], extra: Partial<Recipe> = {}): Recipe => ({
-    itemId, blueprintId: bp, name: `I${itemId}`, categoryName: "C", groupName: "G", groupId: 0,
-    materialBase: 100, materialFloor: 75, kind: "manufacture", outputNumber: 1, manufactureCost: 0,
-    manufactureTime: 0, passRate: 1, skills: [], materials, ...extra,
+    itemId,
+    blueprintId: bp,
+    name: `I${itemId}`,
+    categoryName: "C",
+    groupName: "G",
+    groupId: 0,
+    materialBase: 100,
+    materialFloor: 75,
+    kind: "manufacture",
+    outputNumber: 1,
+    manufactureCost: 0,
+    manufactureTime: 0,
+    passRate: 1,
+    skills: [],
+    materials,
+    ...extra,
   });
   const recipes = new Map<number, Recipe>([
     [1, mk(1, 91, [{ id: 2, name: "A", type: "P", quantity: 1 }])],
@@ -512,11 +709,23 @@ describe("market short: buy what it has, craft the rest", () => {
   const data = { craftables: [], recipeByItemId: recipes, iconByItemId: new Map(), skillByName: new Map() };
   const run = (books: Map<number, Book>, desiredQty: number, auto = false, build: number[] = []) =>
     computeCalculation({
-      data, rootItemId: 1, desiredQty, levels: new Map(), materialEfficiency: null,
-      books, priceOverrides: new Map(),
-      auto, manualBuildSet: new Set(build),
+      data,
+      rootItemId: 1,
+      desiredQty,
+      levels: new Map(),
+      materialEfficiency: null,
+      books,
+      priceOverrides: new Map(),
+      auto,
+      manualBuildSet: new Set(build),
     });
-  const base = () => unlimitedBooks([[91, 1], [92, 1], [4, 3], [5, 7]]);
+  const base = () =>
+    unlimitedBooks([
+      [91, 1],
+      [92, 1],
+      [4, 3],
+      [5, 7],
+    ]);
 
   it("buys the units on the market and crafts only the remainder", () => {
     const books = base();
@@ -574,7 +783,13 @@ describe("market short: buy what it has, craft the rest", () => {
   it("several positions share the market units; Σ bought = one walk", () => {
     // Root(1) ← A(2) + B(3); each needs 2× X(6) (craftable from 1× M), 3 X on the market.
     const r = new Map<number, Recipe>([
-      [1, mk(1, 0, [{ id: 2, name: "A", type: "P", quantity: 1 }, { id: 3, name: "B", type: "P", quantity: 1 }])],
+      [
+        1,
+        mk(1, 0, [
+          { id: 2, name: "A", type: "P", quantity: 1 },
+          { id: 3, name: "B", type: "P", quantity: 1 },
+        ]),
+      ],
       [2, mk(2, 0, [{ id: 6, name: "X", type: "P", quantity: 2 }])],
       [3, mk(3, 0, [{ id: 6, name: "X", type: "P", quantity: 2 }])],
       [6, mk(6, 0, [{ id: 4, name: "M", type: "Mineral", quantity: 1 }])],
@@ -582,9 +797,15 @@ describe("market short: buy what it has, craft the rest", () => {
     const books = unlimitedBooks([[4, 50]]);
     books.set(6, { orders: [order(10, 2), order(20, 1)], hasMore: false });
     const { tree, summary } = computeCalculation({
-      data: { ...data, recipeByItemId: r }, rootItemId: 1, desiredQty: 1, levels: new Map(),
-      materialEfficiency: null, books, priceOverrides: new Map(),
-      auto: false, manualBuildSet: new Set([2, 3]),
+      data: { ...data, recipeByItemId: r },
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books,
+      priceOverrides: new Map(),
+      auto: false,
+      manualBuildSet: new Set([2, 3]),
     });
     const xs = tree.children.map((c) => c.children.find((x) => x.itemId === 6)!);
     const bought = xs.reduce((s, x) => s + (x.mode === "buy" ? x.quantity : x.partialBuyQty), 0);
@@ -600,25 +821,47 @@ describe("computeCalculation: an item short only for an earlier plan", () => {
   // the tree needs just 5 Raw, which the market has: feasible, Raw bought.
   function data(): TestData {
     const base = {
-      groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture" as const,
-      outputNumber: 1, manufactureTime: 10, passRate: 1, skills: [], blueprintId: 0,
+      groupName: "G",
+      groupId: 0,
+      materialBase: 100,
+      materialFloor: 75,
+      kind: "manufacture" as const,
+      outputNumber: 1,
+      manufactureTime: 10,
+      passRate: 1,
+      skills: [],
+      blueprintId: 0,
     };
     const ship: Recipe = {
-      ...base, itemId: 1, name: "Ship", categoryName: "Ship", manufactureCost: 1000,
+      ...base,
+      itemId: 1,
+      name: "Ship",
+      categoryName: "Ship",
+      manufactureCost: 1000,
       materials: [
         { id: 2, name: "Comp", type: "Component", quantity: 2 },
         { id: 3, name: "Raw", type: "Mineral", quantity: 5 },
       ],
     };
     const comp: Recipe = {
-      ...base, itemId: 2, name: "Comp", categoryName: "Component", manufactureCost: 50,
+      ...base,
+      itemId: 2,
+      name: "Comp",
+      categoryName: "Component",
+      manufactureCost: 50,
       materials: [{ id: 3, name: "Raw", type: "Mineral", quantity: 10 }],
     };
-    const books = unlimitedBooks([[2, 500], [1, 99999]]);
+    const books = unlimitedBooks([
+      [2, 500],
+      [1, 99999],
+    ]);
     books.set(3, { orders: [order(5, 10)], hasMore: false });
     return {
       craftables: [],
-      recipeByItemId: new Map([[1, ship], [2, comp]]),
+      recipeByItemId: new Map([
+        [1, ship],
+        [2, comp],
+      ]),
       books,
       iconByItemId: new Map(),
       skillByName: new Map(),
@@ -628,9 +871,15 @@ describe("computeCalculation: an item short only for an earlier plan", () => {
   it("auto mode buys the item again once the plan needs less than the market has", () => {
     const d = data();
     const r = computeCalculation({
-      data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(),
-      auto: true, manualBuildSet: new Set(),
+      data: d,
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books: d.books,
+      priceOverrides: new Map(),
+      auto: true,
+      manualBuildSet: new Set(),
     });
     expect(r.summary.feasible).toBe(true);
     expect(r.buildSet.has(2)).toBe(false);
@@ -647,28 +896,61 @@ describe("computeCalculation: auto mode oscillating between two plans", () => {
   // for one unit again → buy… The calculation must settle on the cheaper plan (craft).
   function data(): TestData {
     const base = {
-      groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture" as const,
-      outputNumber: 1, manufactureTime: 10, passRate: 1, skills: [], blueprintId: 0, manufactureCost: 0,
+      groupName: "G",
+      groupId: 0,
+      materialBase: 100,
+      materialFloor: 75,
+      kind: "manufacture" as const,
+      outputNumber: 1,
+      manufactureTime: 10,
+      passRate: 1,
+      skills: [],
+      blueprintId: 0,
+      manufactureCost: 0,
     };
     const ship: Recipe = {
-      ...base, itemId: 1, name: "Ship", categoryName: "Ship",
+      ...base,
+      itemId: 1,
+      name: "Ship",
+      categoryName: "Ship",
       materials: [{ id: 2, name: "Comp", type: "Component", quantity: 10 }],
     };
     const comp: Recipe = {
-      ...base, itemId: 2, name: "Comp", categoryName: "Component",
+      ...base,
+      itemId: 2,
+      name: "Comp",
+      categoryName: "Component",
       materials: [{ id: 3, name: "Raw", type: "Mineral", quantity: 3 }],
     };
-    const books = unlimitedBooks([[3, 10], [1, 99999]]);
+    const books = unlimitedBooks([
+      [3, 10],
+      [1, 99999],
+    ]);
     books.set(2, { orders: [order(10, 1), order(100, 100)], hasMore: false });
-    return { craftables: [], recipeByItemId: new Map([[1, ship], [2, comp]]), books, iconByItemId: new Map(), skillByName: new Map() };
+    return {
+      craftables: [],
+      recipeByItemId: new Map([
+        [1, ship],
+        [2, comp],
+      ]),
+      books,
+      iconByItemId: new Map(),
+      skillByName: new Map(),
+    };
   }
 
   it("picks the cheaper of the plans it cycles between", () => {
     const d = data();
     const r = computeCalculation({
-      data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(),
-      auto: true, manualBuildSet: new Set(),
+      data: d,
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books: d.books,
+      priceOverrides: new Map(),
+      auto: true,
+      manualBuildSet: new Set(),
     });
     expect(r.buildSet.has(2)).toBe(true);
     expect(r.summary.grandTotal).toBe(300);
@@ -677,8 +959,13 @@ describe("computeCalculation: auto mode oscillating between two plans", () => {
   it("stops at the cycle instead of running out of passes, priced as that plan alone", () => {
     const d = data();
     const params = {
-      data: d, rootItemId: 1, desiredQty: 2, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(),
+      data: d,
+      rootItemId: 1,
+      desiredQty: 2,
+      levels: new Map(),
+      materialEfficiency: null,
+      books: d.books,
+      priceOverrides: new Map(),
     };
     const r = computeCalculation({ ...params, auto: true, manualBuildSet: new Set() });
     expect(r.passes).toBeLessThan(MAX_PASSES);
@@ -695,12 +982,24 @@ describe("computeCalculation: a raw material without a recipe is short", () => {
   // Comps from the 30 Raw and buy one CompB (the cheapest per Raw freed): 30 + 50 = 80.
   function data(): TestData {
     const base = {
-      groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture" as const,
-      outputNumber: 1, manufactureTime: 10, passRate: 1, skills: [], blueprintId: 0, manufactureCost: 0,
+      groupName: "G",
+      groupId: 0,
+      materialBase: 100,
+      materialFloor: 75,
+      kind: "manufacture" as const,
+      outputNumber: 1,
+      manufactureTime: 10,
+      passRate: 1,
+      skills: [],
+      blueprintId: 0,
+      manufactureCost: 0,
     };
     const raw = { id: 4, name: "Raw", type: "Mineral", quantity: 10 };
     const ship: Recipe = {
-      ...base, itemId: 1, name: "Ship", categoryName: "Ship",
+      ...base,
+      itemId: 1,
+      name: "Ship",
+      categoryName: "Ship",
       materials: [
         { id: 2, name: "CompA", type: "Component", quantity: 2 },
         { id: 3, name: "CompB", type: "Component", quantity: 2 },
@@ -712,15 +1011,31 @@ describe("computeCalculation: a raw material without a recipe is short", () => {
     books.set(2, { orders: [order(100, 10)], hasMore: false });
     books.set(3, { orders: [order(50, 10)], hasMore: false });
     books.set(4, { orders: [order(1, 30)], hasMore: false });
-    return { craftables: [], recipeByItemId: new Map([[1, ship], [2, compA], [3, compB]]), books, iconByItemId: new Map(), skillByName: new Map() };
+    return {
+      craftables: [],
+      recipeByItemId: new Map([
+        [1, ship],
+        [2, compA],
+        [3, compB],
+      ]),
+      books,
+      iconByItemId: new Map(),
+      skillByName: new Map(),
+    };
   }
 
   it("crafts what the raw material allows and buys the rest of the cheapest consumer", () => {
     const d = data();
     const r = computeCalculation({
-      data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(),
-      auto: true, manualBuildSet: new Set(),
+      data: d,
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books: d.books,
+      priceOverrides: new Map(),
+      auto: true,
+      manualBuildSet: new Set(),
     });
     expect(r.summary.feasible).toBe(true);
     expect(r.summary.grandTotal).toBe(80);
@@ -733,9 +1048,15 @@ describe("computeCalculation: a raw material without a recipe is short", () => {
   it("manual mode keeps the user's plan (crafting both → infeasible)", () => {
     const d = data();
     const r = computeCalculation({
-      data: d, rootItemId: 1, desiredQty: 1, levels: new Map(), materialEfficiency: null,
-      books: d.books, priceOverrides: new Map(),
-      auto: false, manualBuildSet: new Set([2, 3]),
+      data: d,
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books: d.books,
+      priceOverrides: new Map(),
+      auto: false,
+      manualBuildSet: new Set([2, 3]),
     });
     expect(r.summary.feasible).toBe(false);
   });

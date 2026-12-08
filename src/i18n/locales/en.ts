@@ -7,7 +7,8 @@ const en: Resource = {
     cheap: "Cheap orders",
     skills: "Skills",
     settings: "Settings",
-    manualPricesHint: "On — you can enter your own prices (shared by everyone); they replace market prices. Off — every price comes from live market orders.",
+    manualPricesHint:
+      "On — you can enter your own prices (shared by everyone); they replace market prices. Off — every price comes from live market orders.",
     manualPrices: "Manual prices",
     calculator: "Calculator",
     rating: "Top profitable",
@@ -28,15 +29,18 @@ const en: Resource = {
     profitHint: "Sell price minus fees ({{pct}}%) minus craft cost.",
     saleProfit: "Profit from selling",
     saleProfitAfterFees: "Profit from selling (−{{pct}}%)",
-    saleProfitHint: "What you earn by crafting the requested quantity and selling it at the cheapest market order (after fees, if enabled in the header).",
+    saleProfitHint:
+      "What you earn by crafting the requested quantity and selling it at the cheapest market order (after fees, if enabled in the header).",
     realProfit: "at the real price: {{value}}",
     realProfitHint: "Selling at the real price {{price}} — the lower of the cheapest order and the 7-day deal average.",
     undercut: "Sell cheaper by",
-    undercutHint: "To actually sell, you list below the cheapest order. This discount is taken off the sale price (applies when fees are on).",
+    undercutHint:
+      "To actually sell, you list below the cheapest order. This discount is taken off the sale price (applies when fees are on).",
   },
   production: {
     lines: "Production lines",
-    linesHint: "How many production lines you have. Jobs are split evenly between them, so real time ≈ total time / lines (approximate).",
+    linesHint:
+      "How many production lines you have. Jobs are split evenly between them, so real time ≈ total time / lines (approximate).",
     onLines: "on {{n}} lines ≈ {{time}}",
     sellDays: "You will sell {{qty}} pcs in ≈ {{days}} d.",
     runLine: "Producing {{qty}} pcs: ≈ {{time}} on {{lines}} lines, profit ≈ {{perDay}}/day",
@@ -56,7 +60,8 @@ const en: Resource = {
     marketValue: "market from: {{value}}",
   },
   calc: {
-    ordersFailed: "Live orders failed for {{count}} items — a market snapshot is used for them (or they count as not on the market).",
+    ordersFailed:
+      "Live orders failed for {{count}} items — a market snapshot is used for them (or they count as not on the market).",
     ordersMore: "Loading deeper orders for {{count}} items…",
     ordersLoading: "Loading market orders: {{done}}/{{total}}",
     loading: "Loading game data…",
@@ -96,8 +101,10 @@ const en: Resource = {
   },
   facility: {
     total: "Total",
-    rateExample: "e.g. success {{from}}% → {{to}}% (×{{mult}}): the RE bonus multiplies the rate, it is not added to it",
-    buildingHint: "Next to each structure — its own bonus; modules and corp tech add to it. Under each level — what it gives.",
+    rateExample:
+      "e.g. success {{from}}% → {{to}}% (×{{mult}}): the RE bonus multiplies the rate, it is not added to it",
+    buildingHint:
+      "Next to each structure — its own bonus; modules and corp tech add to it. Under each level — what it gives.",
     noBonus: "no bonus",
     buildingOption: "mfg −{{m}} pts · RE +{{r}}%",
     title: "Structure, modules & corp tech",
@@ -214,48 +221,60 @@ const en: Resource = {
     yours: "yours",
     byMarketValue: "at market: {{value}}",
     mixedPlan: "partly bought",
-    mixedPlanHint: "The market lacks the raw materials for a run of the whole chain, so the cost follows the calculator’s auto plan: some intermediates are bought ready-made.",
+    mixedPlanHint:
+      "The market lacks the raw materials for a run of the whole chain, so the cost follows the calculator’s auto plan: some intermediates are bought ready-made.",
     hideInfeasible: "Hide what can't be made now",
-    hideInfeasibleHint: "Hide items the calculator can't make now: a raw material without a recipe is short on the market, or the blueprint isn't on the market and can't be reverse engineered now.",
+    hideInfeasibleHint:
+      "Hide items the calculator can't make now: a raw material without a recipe is short on the market, or the blueprint isn't on the market and can't be reverse engineered now.",
     infeasibleNow: "can't be made now",
-    infeasibleNowHint: "The calculator can't build a plan now: a raw material without a recipe is short on the market (or one for reverse engineering a blueprint that isn't on the market). The rating prices the shortfall at the last order's price (an estimate).",
+    infeasibleNowHint:
+      "The calculator can't build a plan now: a raw material without a recipe is short on the market (or one for reverse engineering a blueprint that isn't on the market). The rating prices the shortfall at the last order's price (an estimate).",
     openInCalculator: "Open in calculator",
     loading: "Computing rating…",
     title: "Most profitable to craft",
     titleSelected: "Most profitable — selected categories ({{enabled}}/{{total}})",
     salesPerDay: "Sales/day",
-    salesPerDayHint: "Estimate of units bought per day — sold from listed orders over their age. A lower bound: fully sold orders have already left the market.",
+    salesPerDayHint:
+      "Estimate of units bought per day — sold from listed orders over their age. A lower bound: fully sold orders have already left the market.",
     sold: "Sold",
     soldWindows: "24h / 7d / 30d",
-    soldHint: "Units sold from sell orders over the last 24 hours, 7 and 30 days — counted between market snapshots (every 6 h). A lower bound: orders that sell out between snapshots are not seen.",
+    soldHint:
+      "Units sold from sell orders over the last 24 hours, 7 and 30 days — counted between market snapshots (every 6 h). A lower bound: orders that sell out between snapshots are not seen.",
     soldNoHistory: "No history collected yet.",
     soldHistory: "History since {{since}} ({{days}} d) — longer windows are still incomplete.",
     profitPerDay: "Profit/day",
-    profitPerDayHint: "Profit × units that actually sell per day (capped at what one production line makes). How much the market can pay you per day.",
+    profitPerDayHint:
+      "Profit × units that actually sell per day (capped at what one production line makes). How much the market can pay you per day.",
     total: "Total: {{count}}",
-    description: "Craft cost is computed down to raw materials with your skills: raw materials and blueprints are bought off market orders for one run (not enough → some intermediates are bought ready-made per the calculator’s plan, marked “partly bought”; still impossible → the item drops out); sell price is the cheapest order. Click a row for details.",
+    description:
+      "Craft cost is computed down to raw materials with your skills: raw materials and blueprints are bought off market orders for one run (not enough → some intermediates are bought ready-made per the calculator’s plan, marked “partly bought”; still impossible → the item drops out); sell price is the cheapest order. Click a row for details.",
     categories: "Categories:",
     worthUntil: "Worth making up to, pcs",
-    worthUntilHint: "How many units are still worth making before rising ingredient prices (from market orders) eat the profit: as long as each further run costs no more than it sells for. The sell price is assumed fixed. Calculated only for the rows on the current page, so this column cannot be sorted. “—” means a loss even on the first run; “≥” means the limit is above the calculation cap.",
-    worthUntilApprox: "Approximate: beyond the loaded first page of orders the ingredient price is estimated from the last known order.",
+    worthUntilHint:
+      "How many units are still worth making before rising ingredient prices (from market orders) eat the profit: as long as each further run costs no more than it sells for. The sell price is assumed fixed. Calculated only for the rows on the current page, so this column cannot be sorted. “—” means a loss even on the first run; “≥” means the limit is above the calculation cap.",
+    worthUntilApprox:
+      "Approximate: beyond the loaded first page of orders the ingredient price is estimated from the last known order.",
     sellBasis: "Sell price:",
     sellBasisReal: "Real (7-day deals)",
     sellBasisAsk: "Cheapest order",
     sellPriceReal: "Sell price (real)",
     noDeals: "no deals",
     noDealsHint: "No deals tracked over 7 days — the cheapest order is used.",
-    realHint: "Cheapest order {{ask}} · 7-day deals {{vwap}} ({{units}} pcs) · difference {{diff}}. The real price is the lower of the two: to sell you must list no higher than the cheapest order, and the market paid the average deal price.",
+    realHint:
+      "Cheapest order {{ask}} · 7-day deals {{vwap}} ({{units}} pcs) · difference {{diff}}. The real price is the lower of the two: to sell you must list no higher than the cheapest order, and the market paid the average deal price.",
   },
   cheap: {
     title: "Anomalously cheap orders",
     loading: "Looking for cheap orders…",
-    description: "Sell orders listed far below the usual price (a misclick or a quick dump). You can buy them out and resell — and they skew the rating while they last. Usual price = the lower of the median of the other first-page orders and the echoes.mobi weekly average trade price. Check the station in 🛒 before buying.",
+    description:
+      "Sell orders listed far below the usual price (a misclick or a quick dump). You can buy them out and resell — and they skew the rating while they last. Usual price = the lower of the median of the other first-page orders and the echoes.mobi weekly average trade price. Check the station in 🛒 before buying.",
     item: "Item",
     price: "Cheap price",
     orders: "{{count}} orders, from {{from}}",
     units: "Units",
     normal: "Usual price",
-    normalHint: "The lower of two estimates: median of the other first-page orders (\"book\") and the weekly average trade price without outliers (\"weekly\"). Hover the tag to see both.",
+    normalHint:
+      'The lower of two estimates: median of the other first-page orders ("book") and the weekly average trade price without outliers ("weekly"). Hover the tag to see both.',
     bookRef: "Book (median of other orders): {{value}}",
     weeklyRef: "Weekly average: {{value}}",
     sourceBook: "book",
@@ -264,9 +283,11 @@ const en: Resource = {
     cost: "Buy all",
     profit: "Resale profit",
     profitAfterFees: "Resale profit (−{{pct}}%)",
-    profitHint: "Buy every cheap unit and sell it at the usual price (after fees, if enabled). An upper bound — check Sales/day to see whether that many will sell.",
+    profitHint:
+      "Buy every cheap unit and sell it at the usual price (after fees, if enabled). An upper bound — check Sales/day to see whether that many will sell.",
     listed: "Listed",
-    staleHint: "This is a market snapshot (refreshed every 6 h) — cheap orders may already be gone. Press \"Refresh live\" or open 🛒.",
+    staleHint:
+      'This is a market snapshot (refreshed every 6 h) — cheap orders may already be gone. Press "Refresh live" or open 🛒.',
     minDiscount: "Discount from",
     search: "Search by name",
   },
@@ -279,7 +300,8 @@ const en: Resource = {
     craftCost: "Craft cost",
     profit: "Profit",
     margin: "Margin",
-    ingredientsNote: "Ingredient and blueprint prices come from market orders (yours with “Manual prices”). {{cost}} — current craft cost.",
+    ingredientsNote:
+      "Ingredient and blueprint prices come from market orders (yours with “Manual prices”). {{cost}} — current craft cost.",
   },
   freshness: {
     today: "updated today",
@@ -316,7 +338,8 @@ const en: Resource = {
     heatmap: "When it sells (weekday × 6 h, your time)",
     heatmapSoon: "Appears after {{date}} — needs 14 days of history.",
     missing: "No market history for this item yet — it is collected every 6 h.",
-    probableHint: "“Probable” — the order vanished before it could expire (orders live 7 days): bought out or cancelled — there is no telling which.",
+    probableHint:
+      "“Probable” — the order vanished before it could expire (orders live 7 days): bought out or cancelled — there is no telling which.",
   },
   deals: {
     summary: "{{deals}} deals, {{units}} units, avg {{avg}}, total {{total}}",
@@ -346,7 +369,8 @@ const en: Resource = {
     salesPerDay: "Sales ≈ {{value}} units/day",
     sold30: "Sold: 24h — {{day}}, 7d — {{week}}, 30d — {{month}}",
     soldPrices: "Sale prices",
-    soldPricesHint: "Prices the tracked units sold at (an order sells at its own price): average and lowest to highest.",
+    soldPricesHint:
+      "Prices the tracked units sold at (an order sells at its own price): average and lowest to highest.",
     soldPriceAvg: "{{window}} — avg {{avg}}",
     soldPriceRange: "{{window}} — avg {{avg}} ({{min}} – {{max}})",
     soldVsSellBelow: "{{window}} average is {{pct}}% below the cheapest order now",
@@ -360,7 +384,8 @@ const en: Resource = {
   },
   limit: {
     title: "How much is worth crafting",
-    titleHint: "Cheap ingredient orders run out, so every next unit costs more. This shows at what quantity crafting stops paying off and up to which price each ingredient is worth buying.",
+    titleHint:
+      "Cheap ingredient orders run out, so every next unit costs more. This shows at what quantity crafting stops paying off and up to which price each ingredient is worth buying.",
     ok: "Worth crafting up to {{qty}} units.",
     capped: "Worth crafting {{qty}} units or more.",
     profit: "Profit: {{profit}}",
@@ -373,7 +398,8 @@ const en: Resource = {
     marketEnds: "Beyond that the market runs out of ingredients.",
     cappedExplain: "Ingredient prices barely grow — the only limit is how much the market will buy.",
     demand: "The market buys ≈ {{n}} units/day.",
-    demandHint: "Estimated from the finished item's orders (a lower bound). Make more and you will sell longer or have to lower the price.",
+    demandHint:
+      "Estimated from the finished item's orders (a lower bound). Make more and you will sell longer or have to lower the price.",
     loadingMore: "Loading pricier orders — the number may change.",
     apply: "Calculate for {{qty}} units",
     tableIntro: "What to buy for this quantity:",
@@ -385,7 +411,8 @@ const en: Resource = {
     nextPrice: "Next order",
     nextPriceHint: "The next, pricier price on the market: no need to buy at it.",
     noNext: "—",
-    skillsUnset: "Industry skills are not set — up to 50% more materials are used, so crafting looks more expensive than it is.",
+    skillsUnset:
+      "Industry skills are not set — up to 50% more materials are used, so crafting looks more expensive than it is.",
     overLimit: "You are calculating {{qty}}, but only {{limit}} pay off — the last {{extra}} lose about {{loss}}.",
     copyList: "Copy list",
     copied: "List copied",

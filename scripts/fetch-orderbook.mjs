@@ -26,7 +26,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dirname, "..", "public", "data");
 const OUT = join(DATA_DIR, "orderbook.json");
 
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 const URL = (id) => `https://echoes.mobi/api/market/orderbook/${id}/sellers?page=0`;
 const CONCURRENCY = 8;
 const MAX_RETRIES = 6;
@@ -148,7 +149,10 @@ async function main() {
   await writeFile(OUT, JSON.stringify(out));
   const ordersOut = process.argv[process.argv.indexOf("--orders-out") + 1];
   if (process.argv.includes("--orders-out") && ordersOut) {
-    await writeFile(ordersOut, JSON.stringify({ fetched_at: out.fetched_at, failed: failedIds, orders: rawOrders, books: rawBooks }));
+    await writeFile(
+      ordersOut,
+      JSON.stringify({ fetched_at: out.fetched_at, failed: failedIds, orders: rawOrders, books: rawBooks }),
+    );
     console.log(`fetch-orderbook: ${Object.keys(rawOrders).length} player orders → ${ordersOut}`);
   }
 }

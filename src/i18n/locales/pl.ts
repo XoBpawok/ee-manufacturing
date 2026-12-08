@@ -7,7 +7,8 @@ const pl: Resource = {
     cheap: "Tanie zlecenia",
     skills: "Umiejętności",
     settings: "Ustawienia",
-    manualPricesHint: "Włączone — możesz wpisać własne ceny (wspólne dla wszystkich), zastępują rynkowe. Wyłączone — wszystkie ceny z aktywnych zleceń.",
+    manualPricesHint:
+      "Włączone — możesz wpisać własne ceny (wspólne dla wszystkich), zastępują rynkowe. Wyłączone — wszystkie ceny z aktywnych zleceń.",
     manualPrices: "Ceny ręczne",
     calculator: "Kalkulator",
     rating: "Najbardziej opłacalne",
@@ -28,15 +29,19 @@ const pl: Resource = {
     profitHint: "Cena sprzedaży minus opłaty ({{pct}}%) minus koszt produkcji.",
     saleProfit: "Zysk ze sprzedaży",
     saleProfitAfterFees: "Zysk ze sprzedaży (−{{pct}}%)",
-    saleProfitHint: "Ile zarobisz, produkując żądaną ilość i sprzedając ją po najtańszym zleceniu na rynku (po opłatach, jeśli są włączone w nagłówku).",
+    saleProfitHint:
+      "Ile zarobisz, produkując żądaną ilość i sprzedając ją po najtańszym zleceniu na rynku (po opłatach, jeśli są włączone w nagłówku).",
     realProfit: "po cenie realnej: {{value}}",
-    realProfitHint: "Sprzedając po cenie realnej {{price}} — niższej z najtańszego zlecenia i średniej transakcji z 7 dni.",
+    realProfitHint:
+      "Sprzedając po cenie realnej {{price}} — niższej z najtańszego zlecenia i średniej transakcji z 7 dni.",
     undercut: "Sprzedawaj taniej o",
-    undercutHint: "Żeby naprawdę sprzedać, wystawiasz poniżej najtańszego zlecenia. Ta obniżka jest odejmowana od ceny sprzedaży (działa, gdy opłaty są włączone).",
+    undercutHint:
+      "Żeby naprawdę sprzedać, wystawiasz poniżej najtańszego zlecenia. Ta obniżka jest odejmowana od ceny sprzedaży (działa, gdy opłaty są włączone).",
   },
   production: {
     lines: "Linie produkcyjne",
-    linesHint: "Ile masz linii produkcyjnych. Zadania są dzielone po równo, więc realny czas ≈ czas całkowity / linie (w przybliżeniu).",
+    linesHint:
+      "Ile masz linii produkcyjnych. Zadania są dzielone po równo, więc realny czas ≈ czas całkowity / linie (w przybliżeniu).",
     onLines: "na {{n}} liniach ≈ {{time}}",
     sellDays: "{{qty}} szt. sprzedasz w ≈ {{days}} dn.",
     runLine: "Produkcja {{qty}} szt.: ≈ {{time}} na {{lines}} liniach, zysk ≈ {{perDay}}/dzień",
@@ -56,7 +61,8 @@ const pl: Resource = {
     marketValue: "rynek od: {{value}}",
   },
   calc: {
-    ordersFailed: "Nie udało się wczytać zleceń dla {{count}} przedm. — użyto zrzutu rynku (lub uznano za niedostępne).",
+    ordersFailed:
+      "Nie udało się wczytać zleceń dla {{count}} przedm. — użyto zrzutu rynku (lub uznano za niedostępne).",
     ordersMore: "Doczytuję głębsze zlecenia dla {{count}} przedm.…",
     ordersLoading: "Wczytuję zlecenia z rynku: {{done}}/{{total}}",
     loading: "Ładowanie danych gry…",
@@ -97,7 +103,8 @@ const pl: Resource = {
   facility: {
     total: "Razem",
     rateExample: "np. szansa {{from}}% → {{to}}% (×{{mult}}): bonus IW mnoży szansę, a nie dodaje się do niej",
-    buildingHint: "Obok każdej struktury jej własny bonus; moduły i technologia korporacji dodają się do niego. Pod każdym poziomem — co daje.",
+    buildingHint:
+      "Obok każdej struktury jej własny bonus; moduły i technologia korporacji dodają się do niego. Pod każdym poziomem — co daje.",
     noBonus: "bez bonusu",
     buildingOption: "prod. −{{m}} pkt · IW +{{r}}%",
     title: "Struktura, moduły i technologia korporacji",
@@ -214,48 +221,59 @@ const pl: Resource = {
     yours: "własna",
     byMarketValue: "po rynku: {{value}}",
     mixedPlan: "częściowo kupowane",
-    mixedPlanHint: "Na rynku brakuje surowców na cykl całego łańcucha, więc koszt wg automatycznego planu kalkulatora: część półproduktów kupujemy gotowych.",
+    mixedPlanHint:
+      "Na rynku brakuje surowców na cykl całego łańcucha, więc koszt wg automatycznego planu kalkulatora: część półproduktów kupujemy gotowych.",
     hideInfeasible: "Ukryj to, czego teraz nie da się wytworzyć",
-    hideInfeasibleHint: "Ukrywa przedmioty, których kalkulator teraz nie wytworzy: na rynku brakuje surowca bez receptury albo blueprintu nie ma na rynku i teraz nie da się go uzyskać inżynierią wsteczną.",
+    hideInfeasibleHint:
+      "Ukrywa przedmioty, których kalkulator teraz nie wytworzy: na rynku brakuje surowca bez receptury albo blueprintu nie ma na rynku i teraz nie da się go uzyskać inżynierią wsteczną.",
     infeasibleNow: "teraz niewykonalne",
-    infeasibleNowHint: "Kalkulator teraz nie ułoży planu: na rynku brakuje surowca bez receptury (lub potrzebnego do inżynierii wstecznej blueprintu, którego nie ma na rynku). Ranking wycenia brak po cenie ostatniego zlecenia (szacunek).",
+    infeasibleNowHint:
+      "Kalkulator teraz nie ułoży planu: na rynku brakuje surowca bez receptury (lub potrzebnego do inżynierii wstecznej blueprintu, którego nie ma na rynku). Ranking wycenia brak po cenie ostatniego zlecenia (szacunek).",
     openInCalculator: "Otwórz w kalkulatorze",
     loading: "Obliczanie rankingu…",
     title: "Najbardziej opłacalne do produkcji",
     titleSelected: "Najbardziej opłacalne — wybrane kategorie ({{enabled}}/{{total}})",
     salesPerDay: "Sprzedaż/dzień",
-    salesPerDayHint: "Szacunek sztuk kupowanych dziennie — sprzedane z wystawionych zleceń w stosunku do ich wieku. Dolna granica: wyprzedane zlecenia już zniknęły.",
+    salesPerDayHint:
+      "Szacunek sztuk kupowanych dziennie — sprzedane z wystawionych zleceń w stosunku do ich wieku. Dolna granica: wyprzedane zlecenia już zniknęły.",
     sold: "Sprzedano",
     soldWindows: "24 h / 7 d / 30 d",
-    soldHint: "Sztuki sprzedane ze zleceń sprzedaży w ostatnich 24 godzinach, 7 i 30 dniach — liczone między migawkami rynku (co 6 h). Dolna granica: zlecenia wyprzedane między migawkami nie są widoczne.",
+    soldHint:
+      "Sztuki sprzedane ze zleceń sprzedaży w ostatnich 24 godzinach, 7 i 30 dniach — liczone między migawkami rynku (co 6 h). Dolna granica: zlecenia wyprzedane między migawkami nie są widoczne.",
     soldNoHistory: "Brak jeszcze historii.",
     soldHistory: "Historia od {{since}} ({{days}} d) — dłuższe okresy są jeszcze niepełne.",
     profitPerDay: "Zysk/dzień",
     profitPerDayHint: "Zysk × sztuki faktycznie sprzedawane dziennie (najwyżej tyle, ile zrobi jedna linia).",
     total: "Razem: {{count}}",
-    description: "Koszt produkcji do surowców z Twoimi umiejętnościami: surowce i blueprinty kupowane ze zleceń na jeden przebieg (za mało → część półproduktów kupujemy gotowych wg planu kalkulatora, oznaczenie „częściowo kupowane”; nadal się nie da → przedmiot odpada); cena sprzedaży = realna (niższa z najtańszego zlecenia i średniej ceny transakcji z 7 dni; bez transakcji — najtańsze zlecenie) lub najtańsze zlecenie, zależnie od przełącznika. Kliknij wiersz, by zobaczyć szczegóły.",
+    description:
+      "Koszt produkcji do surowców z Twoimi umiejętnościami: surowce i blueprinty kupowane ze zleceń na jeden przebieg (za mało → część półproduktów kupujemy gotowych wg planu kalkulatora, oznaczenie „częściowo kupowane”; nadal się nie da → przedmiot odpada); cena sprzedaży = realna (niższa z najtańszego zlecenia i średniej ceny transakcji z 7 dni; bez transakcji — najtańsze zlecenie) lub najtańsze zlecenie, zależnie od przełącznika. Kliknij wiersz, by zobaczyć szczegóły.",
     categories: "Kategorie:",
     worthUntil: "Opłaca się do, szt.",
-    worthUntilHint: "Ile sztuk nadal opłaca się wytwarzać, zanim rosnące ceny surowców (ze zleceń rynkowych) zjedzą zysk: dopóki każde kolejne wytworzenie kosztuje nie więcej, niż daje sprzedaż. Cena sprzedaży jest uznawana za stałą. Liczone tylko dla wierszy bieżącej strony, więc tej kolumny nie można sortować. „—” oznacza stratę już przy pierwszym wytworzeniu; „≥” oznacza, że granica jest powyżej limitu obliczeń.",
-    worthUntilApprox: "Przybliżone: poza załadowaną pierwszą stroną zleceń cena surowca jest szacowana według ostatniego znanego zlecenia.",
+    worthUntilHint:
+      "Ile sztuk nadal opłaca się wytwarzać, zanim rosnące ceny surowców (ze zleceń rynkowych) zjedzą zysk: dopóki każde kolejne wytworzenie kosztuje nie więcej, niż daje sprzedaż. Cena sprzedaży jest uznawana za stałą. Liczone tylko dla wierszy bieżącej strony, więc tej kolumny nie można sortować. „—” oznacza stratę już przy pierwszym wytworzeniu; „≥” oznacza, że granica jest powyżej limitu obliczeń.",
+    worthUntilApprox:
+      "Przybliżone: poza załadowaną pierwszą stroną zleceń cena surowca jest szacowana według ostatniego znanego zlecenia.",
     sellBasis: "Cena sprzedaży:",
     sellBasisReal: "Realna (transakcje 7 dni)",
     sellBasisAsk: "Najtańsze zlecenie",
     sellPriceReal: "Cena sprzedaży (realna)",
     noDeals: "brak transakcji",
     noDealsHint: "Brak śledzonych transakcji z 7 dni — użyto najtańszego zlecenia.",
-    realHint: "Najtańsze zlecenie {{ask}} · transakcje 7 dni {{vwap}} ({{units}} szt.) · różnica {{diff}}. Cena realna to niższa z dwóch: by sprzedać, trzeba wystawić nie drożej niż najtańsze zlecenie, a rynek płacił średnią cenę transakcji.",
+    realHint:
+      "Najtańsze zlecenie {{ask}} · transakcje 7 dni {{vwap}} ({{units}} szt.) · różnica {{diff}}. Cena realna to niższa z dwóch: by sprzedać, trzeba wystawić nie drożej niż najtańsze zlecenie, a rynek płacił średnią cenę transakcji.",
   },
   cheap: {
     title: "Anomalnie tanie zlecenia",
     loading: "Szukam tanich zleceń…",
-    description: "Zlecenia sprzedaży wystawione dużo poniżej zwykłej ceny (pomyłka lub szybka wyprzedaż). Można je wykupić i odsprzedać — a dopóki wiszą, psują ranking. Zwykła cena = niższa z mediany pozostałych zleceń pierwszej strony i tygodniowej średniej ceny transakcji z echoes.mobi. Przed zakupem sprawdź stację w 🛒.",
+    description:
+      "Zlecenia sprzedaży wystawione dużo poniżej zwykłej ceny (pomyłka lub szybka wyprzedaż). Można je wykupić i odsprzedać — a dopóki wiszą, psują ranking. Zwykła cena = niższa z mediany pozostałych zleceń pierwszej strony i tygodniowej średniej ceny transakcji z echoes.mobi. Przed zakupem sprawdź stację w 🛒.",
     item: "Przedmiot",
     price: "Tania cena",
     orders: "{{count}} zleceń, od {{from}}",
     units: "Szt.",
     normal: "Zwykła cena",
-    normalHint: "Niższa z dwóch ocen: mediana pozostałych zleceń pierwszej strony („arkusz”) i tygodniowa średnia bez wartości odstających („tydzień”). Najedź na etykietę, by zobaczyć obie.",
+    normalHint:
+      "Niższa z dwóch ocen: mediana pozostałych zleceń pierwszej strony („arkusz”) i tygodniowa średnia bez wartości odstających („tydzień”). Najedź na etykietę, by zobaczyć obie.",
     bookRef: "Arkusz (mediana pozostałych zleceń): {{value}}",
     weeklyRef: "Średnia tygodniowa: {{value}}",
     sourceBook: "arkusz",
@@ -264,9 +282,11 @@ const pl: Resource = {
     cost: "Wykup wszystko",
     profit: "Zysk z odsprzedaży",
     profitAfterFees: "Zysk z odsprzedaży (−{{pct}}%)",
-    profitHint: "Wykup wszystkie tanie sztuki i sprzedaj po zwykłej cenie (po opłatach, jeśli włączone). Górna granica — czy tyle się sprzeda, pokazuje „Sprzedaż/dzień”.",
+    profitHint:
+      "Wykup wszystkie tanie sztuki i sprzedaj po zwykłej cenie (po opłatach, jeśli włączone). Górna granica — czy tyle się sprzeda, pokazuje „Sprzedaż/dzień”.",
     listed: "Wystawiono",
-    staleHint: "To migawka rynku (co 6 godz.) — tanie zlecenia mogły już zniknąć. Kliknij „Odśwież na żywo” lub otwórz 🛒.",
+    staleHint:
+      "To migawka rynku (co 6 godz.) — tanie zlecenia mogły już zniknąć. Kliknij „Odśwież na żywo” lub otwórz 🛒.",
     minDiscount: "Rabat od",
     search: "Szukaj po nazwie",
   },
@@ -279,7 +299,8 @@ const pl: Resource = {
     craftCost: "Koszt wytworzenia",
     profit: "Zysk",
     margin: "Marża",
-    ingredientsNote: "Ceny składników i blueprintów ze zleceń rynku (Twoje przy „Cenach ręcznych”). {{cost}} — bieżący koszt.",
+    ingredientsNote:
+      "Ceny składników i blueprintów ze zleceń rynku (Twoje przy „Cenach ręcznych”). {{cost}} — bieżący koszt.",
   },
   freshness: {
     today: "zaktualizowano dzisiaj",
@@ -316,7 +337,8 @@ const pl: Resource = {
     heatmap: "Kiedy się sprzedaje (dzień × 6 h, twój czas)",
     heatmapSoon: "Pojawi się po {{date}} — potrzeba 14 dni historii.",
     missing: "Brak jeszcze historii rynku tego przedmiotu — zbierana co 6 h.",
-    probableHint: "„Prawdopodobna” — zlecenie zniknęło, zanim mogło wygasnąć (zlecenie żyje 7 dni): wykupione lub anulowane — nie da się rozróżnić.",
+    probableHint:
+      "„Prawdopodobna” — zlecenie zniknęło, zanim mogło wygasnąć (zlecenie żyje 7 dni): wykupione lub anulowane — nie da się rozróżnić.",
   },
   deals: {
     summary: "{{deals}} transakcji, {{units}} szt., śr. {{avg}}, razem {{total}}",
@@ -346,7 +368,8 @@ const pl: Resource = {
     salesPerDay: "Sprzedaż ≈ {{value}} szt./dzień",
     sold30: "Sprzedano: 24 h — {{day}}, 7 d — {{week}}, 30 d — {{month}}",
     soldPrices: "Ceny sprzedaży",
-    soldPricesHint: "Po jakich cenach sprzedano śledzone sztuki (zlecenie sprzedaje po własnej cenie): średnia oraz od najniższej do najwyższej.",
+    soldPricesHint:
+      "Po jakich cenach sprzedano śledzone sztuki (zlecenie sprzedaje po własnej cenie): średnia oraz od najniższej do najwyższej.",
     soldPriceAvg: "{{window}} — śr. {{avg}}",
     soldPriceRange: "{{window}} — śr. {{avg}} ({{min}} – {{max}})",
     soldVsSellBelow: "Średnia z {{window}} jest o {{pct}}% niższa od najtańszego zlecenia teraz",
@@ -360,7 +383,8 @@ const pl: Resource = {
   },
   limit: {
     title: "Ile opłaca się wytworzyć",
-    titleHint: "Tanie zlecenia na składniki się kończą, więc każda kolejna sztuka kosztuje więcej. Tu widać, przy jakiej ilości produkcja przestaje się opłacać i do jakiej ceny warto kupować każdy składnik.",
+    titleHint:
+      "Tanie zlecenia na składniki się kończą, więc każda kolejna sztuka kosztuje więcej. Tu widać, przy jakiej ilości produkcja przestaje się opłacać i do jakiej ceny warto kupować każdy składnik.",
     ok: "Opłaca się wytworzyć do {{qty}} szt.",
     capped: "Opłaca się wytworzyć {{qty}} szt. i więcej.",
     profit: "Zysk: {{profit}}",
@@ -373,7 +397,8 @@ const pl: Resource = {
     marketEnds: "Dalej na rynku brakuje składników.",
     cappedExplain: "Ceny składników prawie nie rosną — ograniczeniem jest tylko to, ile kupi rynek.",
     demand: "Rynek kupuje ≈ {{n}} szt./dzień.",
-    demandHint: "Szacunek na podstawie zleceń gotowego przedmiotu (dolna granica). Zrobisz więcej — będziesz sprzedawać dłużej albo obniżysz cenę.",
+    demandHint:
+      "Szacunek na podstawie zleceń gotowego przedmiotu (dolna granica). Zrobisz więcej — będziesz sprzedawać dłużej albo obniżysz cenę.",
     loadingMore: "Doładowuję droższe zlecenia — liczba może się zmienić.",
     apply: "Policz dla {{qty}} szt.",
     tableIntro: "Co kupić na tę ilość:",
@@ -385,7 +410,8 @@ const pl: Resource = {
     nextPrice: "Następne zlecenie",
     nextPriceHint: "Następna, droższa cena na rynku: po niej już nie trzeba kupować.",
     noNext: "—",
-    skillsUnset: "Umiejętności przemysłowe nie są ustawione — schodzi do 50% więcej materiałów, więc produkcja wygląda na droższą, niż jest.",
+    skillsUnset:
+      "Umiejętności przemysłowe nie są ustawione — schodzi do 50% więcej materiałów, więc produkcja wygląda na droższą, niż jest.",
     overLimit: "Liczysz {{qty}} szt., a opłaca się tylko {{limit}} — ostatnie {{extra}} szt. dają stratę ok. {{loss}}.",
     copyList: "Skopiuj listę",
     copied: "Lista skopiowana",

@@ -21,23 +21,23 @@ void blockRussianFederation();
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ManualPricesProvider>
-    <SaleFeesProvider>
-    <SkillProfileProvider>
-    <FacilityProfileProvider>
-    <HashRouter>
-      <Routes>
-        <Route path="/" element={<App />}>
-          <Route index element={<CalculatorPage />} />
-          <Route path="rating" element={<RatingPage />} />
-          <Route path="cheap" element={<CheapOrdersPage />} />
-          <Route path="skills" element={<SkillsPage />} />
-          <Route path="facility" element={<FacilityPage />} />
-        </Route>
-      </Routes>
-    </HashRouter>
-    </FacilityProfileProvider>
-    </SkillProfileProvider>
-    </SaleFeesProvider>
+      <SaleFeesProvider>
+        <SkillProfileProvider>
+          <FacilityProfileProvider>
+            <HashRouter>
+              <Routes>
+                <Route path="/" element={<App />}>
+                  <Route index element={<CalculatorPage />} />
+                  <Route path="rating" element={<RatingPage />} />
+                  <Route path="cheap" element={<CheapOrdersPage />} />
+                  <Route path="skills" element={<SkillsPage />} />
+                  <Route path="facility" element={<FacilityPage />} />
+                </Route>
+              </Routes>
+            </HashRouter>
+          </FacilityProfileProvider>
+        </SkillProfileProvider>
+      </SaleFeesProvider>
     </ManualPricesProvider>
   </React.StrictMode>,
 );

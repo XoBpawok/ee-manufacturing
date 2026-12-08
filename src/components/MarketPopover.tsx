@@ -2,12 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, Button, Popover, Spin, Table, Tooltip, Typography } from "antd";
 import { ShopOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import {
-  fetchSellOrders,
-  fetchStationNames,
-  RateLimitedError,
-  type OrderBookSnapshot,
-} from "../api/orderbook";
+import { fetchSellOrders, fetchStationNames, RateLimitedError, type OrderBookSnapshot } from "../api/orderbook";
 import { fillFromOrders, salesPerDay, soldFromOrder, type SellOrder } from "../domain/orderbook";
 import { loadSales } from "../api/sales";
 import { soldPrices, soldUnits, type SalesData } from "../domain/sales";
@@ -36,43 +31,43 @@ export function MarketPopover({ itemId, name, needed, calcPrice, calcPriceOverri
   const [deals, setDeals] = useState<MarketHistoryTarget | null>(null);
   return (
     <>
-    <MarketHistoryModal target={deals} onClose={() => setDeals(null)} />
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
-      trigger="click"
-      destroyOnHidden
-      title={
-        <span>
-          {name} · <Text type="secondary">{t("market.title")}</Text>
-        </span>
-      }
-      content={
-        open ? (
-          <MarketContent
-            itemId={itemId}
-            needed={needed}
-            calcPrice={calcPrice}
-            calcPriceOverridden={calcPriceOverridden}
-            onShowDeals={(currentSell) => {
-              // The modal lives outside the popover: a click in it would close (and destroy) the popover.
-              setOpen(false);
-              setDeals({ itemId, name, currentSell });
-            }}
+      <MarketHistoryModal target={deals} onClose={() => setDeals(null)} />
+      <Popover
+        open={open}
+        onOpenChange={setOpen}
+        trigger="click"
+        destroyOnHidden
+        title={
+          <span>
+            {name} · <Text type="secondary">{t("market.title")}</Text>
+          </span>
+        }
+        content={
+          open ? (
+            <MarketContent
+              itemId={itemId}
+              needed={needed}
+              calcPrice={calcPrice}
+              calcPriceOverridden={calcPriceOverridden}
+              onShowDeals={(currentSell) => {
+                // The modal lives outside the popover: a click in it would close (and destroy) the popover.
+                setOpen(false);
+                setDeals({ itemId, name, currentSell });
+              }}
+            />
+          ) : null
+        }
+      >
+        <Tooltip title={t("history.open")}>
+          <Button
+            type="text"
+            size="small"
+            icon={<ShopOutlined />}
+            onClick={(e) => e.stopPropagation()}
+            aria-label={t("history.open")}
           />
-        ) : null
-      }
-    >
-      <Tooltip title={t("history.open")}>
-        <Button
-          type="text"
-          size="small"
-          icon={<ShopOutlined />}
-          onClick={(e) => e.stopPropagation()}
-          aria-label={t("history.open")}
-        />
-      </Tooltip>
-    </Popover>
+        </Tooltip>
+      </Popover>
     </>
   );
 }
@@ -181,11 +176,17 @@ function MarketContent({
           },
         ]}
       />
-      {needed != null && needed > 0 && <FillLine book={book} needed={needed} calcPrice={calcPrice} calcPriceOverridden={calcPriceOverridden} />}
+      {needed != null && needed > 0 && (
+        <FillLine book={book} needed={needed} calcPrice={calcPrice} calcPriceOverridden={calcPriceOverridden} />
+      )}
       {sold && (
         <Tooltip title={t("rating.soldHint")}>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            {t("market.sold30", { day: formatQuantity(sold[0]), week: formatQuantity(sold[1]), month: formatQuantity(sold[2]) })}
+            {t("market.sold30", {
+              day: formatQuantity(sold[0]),
+              week: formatQuantity(sold[1]),
+              month: formatQuantity(sold[2]),
+            })}
           </Text>
         </Tooltip>
       )}
@@ -196,7 +197,12 @@ function MarketContent({
           </div>
         </Tooltip>
       )}
-      <Button type="link" size="small" style={{ alignSelf: "flex-start", padding: 0 }} onClick={() => onShowDeals(top[0].price)}>
+      <Button
+        type="link"
+        size="small"
+        style={{ alignSelf: "flex-start", padding: 0 }}
+        onClick={() => onShowDeals(top[0].price)}
+      >
         {t("history.open")}
       </Button>
       {sales != null && (

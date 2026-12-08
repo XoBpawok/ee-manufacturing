@@ -6,7 +6,10 @@ const T0 = Date.UTC(2026, 11, 1, 0);
 const at = (hours: number) => new Date(T0 + hours * H).toISOString();
 const sec = (hours: number) => Math.round((T0 + hours * H) / 1000);
 
-type Orders = Record<string, [number, number, number] | [number, number, number, number] | [number, number, number, number, number]>;
+type Orders = Record<
+  string,
+  [number, number, number] | [number, number, number, number] | [number, number, number, number, number]
+>;
 type Books = Record<string, [number, number, number, number]>;
 const obs = (hours: number, orders: Orders, failed: number[] = [], books?: Books) => ({
   fetched_at: at(hours),
@@ -27,10 +30,13 @@ describe("sales tracker", () => {
 
   it("counts a new order fully only if it was listed after the previous run", () => {
     let s = advance(null, obs(0, {}));
-    s = advance(s, obs(6, {
-      2: [7, 4, sec(3)], // listed between runs → 4 sold in this interval
-      3: [7, 9, sec(-100)], // old order just reached page 0 → unknown when sold
-    }));
+    s = advance(
+      s,
+      obs(6, {
+        2: [7, 4, sec(3)], // listed between runs → 4 sold in this interval
+        3: [7, 9, sec(-100)], // old order just reached page 0 → unknown when sold
+      }),
+    );
     expect(summarize(s).items).toEqual({ 7: [4, 4, 4] });
   });
 
@@ -75,14 +81,22 @@ describe("sales tracker", () => {
     s = advance(s, obs(12, { 1: [7, 3, sec(-1), 50] }));
     const sum = summarize(s);
     expect(sum.items).toEqual({ 7: [3, 3, 3] });
-    expect(sum.prices[7]).toEqual([[50, 50, 50], [50, 50, 50], [50, 50, 50]]);
+    expect(sum.prices[7]).toEqual([
+      [50, 50, 50],
+      [50, 50, 50],
+      [50, 50, 50],
+    ]);
   });
 
   it("keeps every priced deal in the item's market file, newest first, dropping old ones", () => {
     let s = advance(null, obs(0, { 1: [7, 0, sec(-1), 100], 2: [8, 0, sec(-1)] }));
     s = advance(s, obs(6, { 1: [7, 3, sec(-1), 100], 2: [8, 2, sec(-1)] })); // item 8 has no price → no deal
     s = advance(s, obs(12, { 1: [7, 4, sec(-1), 95], 5: [7, 2, sec(8), 90] }));
-    expect(marketFiles(s)[7].deals).toEqual([[sec(12), 1, 95], [sec(12), 2, 90], [sec(6), 3, 100]]);
+    expect(marketFiles(s)[7].deals).toEqual([
+      [sec(12), 1, 95],
+      [sec(12), 2, 90],
+      [sec(6), 3, 100],
+    ]);
     expect(marketFiles(s)[8]).toBeUndefined();
     s = advance(s, obs(12 + 24 * 32, {}));
     expect(s.deals).toEqual({});
@@ -141,7 +155,11 @@ describe("cheapest ask history", () => {
     s = advance(s, obs(6, {}, [], { 7: [0, 100, 100, 5] })); // same → no point
     s = advance(s, obs(12, {}, [], { 7: [0, 100, 90, 8] })); // changed
     s = advance(s, obs(36, {}, [], { 7: [0, 100, 90, 8] })); // same, but ≥ 24 h since the last point
-    expect(s.asks[7]).toEqual([[sec(0), 100, 5], [sec(12), 90, 8], [sec(36), 90, 8]]);
+    expect(s.asks[7]).toEqual([
+      [sec(0), 100, 5],
+      [sec(12), 90, 8],
+      [sec(36), 90, 8],
+    ]);
   });
 
   it("does not write a point when only the volume changed", () => {
@@ -154,7 +172,10 @@ describe("cheapest ask history", () => {
     let s = advance(null, obs(0, {}, [], { 7: [0, 100, 100, 5] }));
     s = advance(s, obs(6, {}, [], {}));
     s = advance(s, obs(12, {}, [], {}));
-    expect(s.asks[7]).toEqual([[sec(0), 100, 5], [sec(6), 0, 0]]);
+    expect(s.asks[7]).toEqual([
+      [sec(0), 100, 5],
+      [sec(6), 0, 0],
+    ]);
   });
 
   it("writes no ask point for an item whose request failed", () => {
@@ -174,10 +195,16 @@ describe("cheapest ask history", () => {
     s = advance(s, obs(24 * 25, {}, [], { 7: [0, 100, 90, 5], 8: [0, 50, 50, 1] }));
     s = advance(s, obs(24 * 31, {}, [], { 7: [0, 100, 80, 5], 8: [0, 50, 50, 1] }));
     const files = marketFiles(s);
-    expect(files[7].asks).toEqual([[sec(24 * 25), 90, 5], [sec(24 * 31), 80, 5]]);
+    expect(files[7].asks).toEqual([
+      [sec(24 * 25), 90, 5],
+      [sec(24 * 31), 80, 5],
+    ]);
     expect(files[7].deals).toEqual([]);
     expect(files[7].updated_at).toBe(at(24 * 31));
     expect(files[7].started_at).toBe(at(0));
-    expect(files[8].asks).toEqual([[sec(24 * 25), 50, 1], [sec(24 * 31), 50, 1]]); // daily points keep the line going
+    expect(files[8].asks).toEqual([
+      [sec(24 * 25), 50, 1],
+      [sec(24 * 31), 50, 1],
+    ]); // daily points keep the line going
   });
 });

@@ -94,9 +94,11 @@ export function SkillsPanel({
               <div key={name} style={{ opacity: meActive ? 0.5 : unlocked ? 1 : 0.5 }}>
                 <Space style={{ justifyContent: "space-between", width: "100%" }}>
                   <Text>{name}</Text>
-                  <Text type="secondary">{isMoney
+                  <Text type="secondary">
+                    {isMoney
                       ? t("skills.levelInfoMoney", { level, pct: moneyPct })
-                      : t("skills.levelInfo", { level, eff })}</Text>
+                      : t("skills.levelInfo", { level, eff })}
+                  </Text>
                 </Space>
                 <Slider
                   min={0}
@@ -113,10 +115,7 @@ export function SkillsPanel({
               </div>
             );
             return prereq && !unlocked ? (
-              <Tooltip
-                key={name}
-                title={t("skills.lockedTooltip", { skill: prereq.name, level: prereq.minLevel })}
-              >
+              <Tooltip key={name} title={t("skills.lockedTooltip", { skill: prereq.name, level: prereq.minLevel })}>
                 {slider}
               </Tooltip>
             ) : (

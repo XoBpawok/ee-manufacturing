@@ -12,13 +12,7 @@ import type { GameData, Recipe } from "../api/types";
 //   (0.25 with 15 points → 0.2875). Time and job cost are not affected.
 
 export type FacilityChannel =
-  | "ship"
-  | "cap"
-  | "intermediate"
-  | "chip"
-  | "structure"
-  | "reverse_blueprint"
-  | "reverse_module";
+  "ship" | "cap" | "intermediate" | "chip" | "structure" | "reverse_blueprint" | "reverse_module";
 
 export const MANUFACTURE_CHANNELS: FacilityChannel[] = ["ship", "cap", "intermediate", "chip", "structure"];
 export const REVERSE_CHANNELS: FacilityChannel[] = ["reverse_blueprint", "reverse_module"];
@@ -111,7 +105,8 @@ export function facilityBreakdown(
   const parts: FacilityBonusPart[] = [];
   const building = facilities.buildings.find((b) => b.key === setup.building);
   const base = building?.base[channel] ?? 0;
-  if (building && base !== 0) parts.push({ key: building.key, names: building.names, kind: "building", level: 0, points: base });
+  if (building && base !== 0)
+    parts.push({ key: building.key, names: building.names, kind: "building", level: 0, points: base });
   for (const u of facilities.upgrades) {
     if (u.channel !== channel) continue;
     const level = Math.min(setup.levels[u.key] ?? 0, u.values.length);

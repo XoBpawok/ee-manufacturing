@@ -19,7 +19,6 @@ import { BonusOption, skillLevelBonus } from "../components/BonusOption";
 
 const { Text, Paragraph } = Typography;
 
-
 /** The player's industry skills (saved in this browser): the rating and the calculator use them. */
 export function SkillsPage() {
   const { t } = useTranslation();
@@ -79,8 +78,7 @@ export function SkillsPage() {
     );
   }
 
-  const setAll = (level: number) =>
-    setLevels(new Map([...data.skillByName.keys()].map((n) => [n, level])));
+  const setAll = (level: number) => setLevels(new Map([...data.skillByName.keys()].map((n) => [n, level])));
 
   return (
     <Space direction="vertical" size="middle" style={{ width: "100%" }}>
@@ -145,7 +143,9 @@ export function SkillsPage() {
                           block
                           size="small"
                           options={Array.from({ length: MAX_SKILL_LEVEL + 1 }, (_, i) => ({
-                            label: <BonusOption top={String(i)} lines={skillLevelBonus(data.skillByName.get(name), i, t)} />,
+                            label: (
+                              <BonusOption top={String(i)} lines={skillLevelBonus(data.skillByName.get(name), i, t)} />
+                            ),
                             value: i,
                           }))}
                           value={effectiveSkillLevel(name, levels)}

@@ -102,14 +102,26 @@ export function ProfitCurve({ curve, limitQty, currentQty, onSelect, xLabel, yLa
         </>
       )}
       {h && <HoverTip x={x(h.qty)} y={y(h.profit)} lines={tip(h)} color={h.profit >= 0 ? GREEN : RED} />}
-      <text x={M.l - 6} y={y(yMax) + 4} fontSize={10} fill={GREY} textAnchor="end">{formatISK(yMax)}</text>
-      <text x={M.l - 6} y={y(0) + 4} fontSize={10} fill={GREY} textAnchor="end">0</text>
+      <text x={M.l - 6} y={y(yMax) + 4} fontSize={10} fill={GREY} textAnchor="end">
+        {formatISK(yMax)}
+      </text>
+      <text x={M.l - 6} y={y(0) + 4} fontSize={10} fill={GREY} textAnchor="end">
+        0
+      </text>
       {yMin < 0 && (
-        <text x={M.l - 6} y={y(yMin) + 4} fontSize={10} fill={GREY} textAnchor="end">{formatISK(yMin)}</text>
+        <text x={M.l - 6} y={y(yMin) + 4} fontSize={10} fill={GREY} textAnchor="end">
+          {formatISK(yMin)}
+        </text>
       )}
-      <text x={M.l} y={H - 14} fontSize={10} fill={GREY} textAnchor="start">{formatQuantity(xMin)}</text>
-      <text x={W - M.r} y={H - 14} fontSize={10} fill={GREY} textAnchor="end">{formatQuantity(xMax)}</text>
-      <text x={(M.l + W - M.r) / 2} y={H - 3} fontSize={10} fill={GREY} textAnchor="middle">{xLabel}</text>
+      <text x={M.l} y={H - 14} fontSize={10} fill={GREY} textAnchor="start">
+        {formatQuantity(xMin)}
+      </text>
+      <text x={W - M.r} y={H - 14} fontSize={10} fill={GREY} textAnchor="end">
+        {formatQuantity(xMax)}
+      </text>
+      <text x={(M.l + W - M.r) / 2} y={H - 3} fontSize={10} fill={GREY} textAnchor="middle">
+        {xLabel}
+      </text>
     </svg>
   );
 }

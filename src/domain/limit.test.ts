@@ -7,9 +7,20 @@ import { findProfitLimit } from "./limit";
 // Item(1) ← 10× Mineral(3) per run, job 100 ISK, no blueprint, no skills (amend 100%).
 function data(outputNumber = 1): GameData {
   const r: Recipe = {
-    itemId: 1, blueprintId: 0, name: "Item", categoryName: "Cat", groupName: "G", groupId: 0,
-    materialBase: 100, materialFloor: 75, kind: "manufacture", outputNumber,
-    manufactureCost: 100, manufactureTime: 10, passRate: 1, skills: [],
+    itemId: 1,
+    blueprintId: 0,
+    name: "Item",
+    categoryName: "Cat",
+    groupName: "G",
+    groupId: 0,
+    materialBase: 100,
+    materialFloor: 75,
+    kind: "manufacture",
+    outputNumber,
+    manufactureCost: 100,
+    manufactureTime: 10,
+    passRate: 1,
+    skills: [],
     materials: [{ id: 3, name: "Mineral", type: "Mineral", quantity: 10 }],
   };
   return {
@@ -28,7 +39,7 @@ function params(books: Books, netSellPrice: number, d = data()) {
     materialEfficiency: null,
     books,
     priceOverrides: new Map<number, number>(),
-   
+
     auto: false,
     manualBuildSet: new Set<number>(),
     netSellPrice,
@@ -36,8 +47,7 @@ function params(books: Books, netSellPrice: number, d = data()) {
 }
 
 // Mineral: 20 @ 10, 20 @ 20, 20 @ 50 → run costs 100+100=200, 200, 300, 300, 600, 600.
-const tiered = (): Books =>
-  new Map([[3, { orders: [order(10, 20), order(20, 20), order(50, 20)], hasMore: false }]]);
+const tiered = (): Books => new Map([[3, { orders: [order(10, 20), order(20, 20), order(50, 20)], hasMore: false }]]);
 
 describe("findProfitLimit", () => {
   it("returns the probed profit curve, sorted, including k=1 and the limit", () => {
@@ -120,9 +130,21 @@ describe("findProfitLimit past market exhaustion", () => {
   // 1× Mineral(3) @30. Runs 1–2 cost 10 each, later runs 30 (the crafted remainder).
   const d = (): GameData => {
     const mk = (itemId: number, materials: Recipe["materials"]): Recipe => ({
-      itemId, blueprintId: 0, name: `I${itemId}`, categoryName: "Cat", groupName: "G", groupId: 0,
-      materialBase: 100, materialFloor: 75, kind: "manufacture", outputNumber: 1,
-      manufactureCost: 0, manufactureTime: 10, passRate: 1, skills: [], materials,
+      itemId,
+      blueprintId: 0,
+      name: `I${itemId}`,
+      categoryName: "Cat",
+      groupName: "G",
+      groupId: 0,
+      materialBase: 100,
+      materialFloor: 75,
+      kind: "manufacture",
+      outputNumber: 1,
+      manufactureCost: 0,
+      manufactureTime: 10,
+      passRate: 1,
+      skills: [],
+      materials,
     });
     return {
       craftables: [],

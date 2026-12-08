@@ -24,7 +24,13 @@ export function WeekSlotsHeatmap({ slots, weekdays, labels }: Props) {
   const fill = (v: number) => (v <= 0 || max <= 0 ? "rgba(0,0,0,0.03)" : `rgba(56,158,13,${0.12 + 0.88 * (v / max)})`);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={labels.units} style={{ maxWidth: W, userSelect: "none" }}>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      role="img"
+      aria-label={labels.units}
+      style={{ maxWidth: W, userSelect: "none" }}
+    >
       {SLOTS.map((s, j) => (
         <text key={s} x={M.l + cellW * j + cellW / 2} y={12} fontSize={10} fill={GREY} textAnchor="middle">
           {s}
@@ -56,7 +62,10 @@ export function WeekSlotsHeatmap({ slots, weekdays, labels }: Props) {
           y={M.t + CELL_H * hover[0]}
           left={M.l}
           right={W - M.r}
-          lines={[`${weekdays[hover[0]]} ${SLOTS[hover[1]]}`, `≈ ${formatQuantity(slots[hover[0]][hover[1]])} ${labels.units}`]}
+          lines={[
+            `${weekdays[hover[0]]} ${SLOTS[hover[1]]}`,
+            `≈ ${formatQuantity(slots[hover[0]][hover[1]])} ${labels.units}`,
+          ]}
         />
       )}
     </svg>

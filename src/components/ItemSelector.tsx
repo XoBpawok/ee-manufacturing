@@ -27,9 +27,7 @@ export function ItemSelector({ data, value, onChange }: Props) {
       onChange={onChange}
       options={options}
       placeholder={t("selector.placeholder")}
-      filterOption={(input, option) =>
-        (option?.label ?? "").toLowerCase().includes(input.toLowerCase())
-      }
+      filterOption={(input, option) => (option?.label ?? "").toLowerCase().includes(input.toLowerCase())}
     />
   );
 }

@@ -2,12 +2,7 @@ import { Alert, Card, Col, Collapse, InputNumber, Row, Spin, Statistic, Table, T
 import { EditOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import type { ColumnsType } from "antd/es/table";
-import type {
-  AggregatedMaterial,
-  CategorySubtotal,
-  JobRow,
-  TreeSummary,
-} from "../domain/tree";
+import type { AggregatedMaterial, CategorySubtotal, JobRow, TreeSummary } from "../domain/tree";
 import { formatDuration, formatISK, formatISKExact, formatQuantity } from "../domain/format";
 import { ItemIcon } from "./ItemIcon";
 import { FreshnessDot } from "./FreshnessDot";
@@ -61,7 +56,12 @@ export function SummaryPanel({
   const { feeFraction } = useSaleFees();
   const feePct = +(feeFraction * 100).toFixed(1);
   // Crafting desiredQty and selling them at the market price, after selling fees.
-  const profit = saleProfit(summary.sellPrice, summary.feasible ? summary.unitCraftCost : null, desiredQty, feeFraction);
+  const profit = saleProfit(
+    summary.sellPrice,
+    summary.feasible ? summary.unitCraftCost : null,
+    desiredQty,
+    feeFraction,
+  );
   // The same at the real price (lower of the cheapest order and the 7-day deal VWAP), when deals
   // say the market pays less than the cheapest order asks.
   const [sales, setSales] = useState<SalesData | null>(null);
@@ -82,8 +82,7 @@ export function SummaryPanel({
   const savings = summary.savings;
   // Show the total caption only when buying more than one unit (unit price ≠ total).
   const showFinishedTotal =
-    summary.buyFinishedCost != null &&
-    Math.round(summary.buyFinishedCost) !== Math.round(finishedUnitPrice);
+    summary.buyFinishedCost != null && Math.round(summary.buyFinishedCost) !== Math.round(finishedUnitPrice);
 
   const materialColumns: ColumnsType<AggregatedMaterial> = [
     {
@@ -125,11 +124,7 @@ export function SummaryPanel({
         const overridden = priceOverrides.has(m.itemId);
         const market = marketPrices.get(m.itemId);
         if (!editable) {
-          return m.priceKnown ? (
-            formatISKExact(Math.round(m.unitPrice * 100) / 100)
-          ) : (
-            <Text type="secondary">—</Text>
-          );
+          return m.priceKnown ? formatISKExact(Math.round(m.unitPrice * 100) / 100) : <Text type="secondary">—</Text>;
         }
         return (
           <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
@@ -271,29 +266,17 @@ export function SummaryPanel({
         </Col>
         <Col xs={12} md={6}>
           <Card>
-            <Statistic
-              title={t("summary.materials")}
-              value={Math.round(summary.totalBuyCost)}
-              suffix="ISK"
-            />
+            <Statistic title={t("summary.materials")} value={Math.round(summary.totalBuyCost)} suffix="ISK" />
           </Card>
         </Col>
         <Col xs={12} md={6}>
           <Card>
-            <Statistic
-              title={t("summary.jobsCost")}
-              value={Math.round(summary.totalJobCost)}
-              suffix="ISK"
-            />
+            <Statistic title={t("summary.jobsCost")} value={Math.round(summary.totalJobCost)} suffix="ISK" />
           </Card>
         </Col>
         <Col xs={12} md={6}>
           <Card>
-            <Statistic
-              title={t("summary.blueprints")}
-              value={Math.round(summary.totalBlueprintCost)}
-              suffix="ISK"
-            />
+            <Statistic title={t("summary.blueprints")} value={Math.round(summary.totalBlueprintCost)} suffix="ISK" />
           </Card>
         </Col>
       </Row>
@@ -310,7 +293,7 @@ export function SummaryPanel({
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginTop: 2 }}>
               {editable ? (
-              <InputNumber
+                <InputNumber
                   variant="borderless"
                   controls={false}
                   value={finishedPriceKnown ? finishedUnitPrice : null}
@@ -332,7 +315,16 @@ export function SummaryPanel({
                 />
               ) : (
                 <Text
-                  style={{ flex: 1, minWidth: 0, fontSize: 22, fontWeight: 600, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    fontSize: 22,
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
                   type={finishedPriceKnown ? undefined : "secondary"}
                 >
                   {finishedPriceKnown ? formatQuantity(Math.round(finishedUnitPrice)) : t("tree.priceUnknown")}

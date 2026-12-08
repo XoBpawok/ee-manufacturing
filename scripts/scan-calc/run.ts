@@ -22,10 +22,7 @@ const dataDir = resolve(arg("data", "public/data"));
 const out = resolve(arg("out"));
 const qtys = arg("qty", "1,2,3,5,10").split(",").map(Number);
 const marginalRuns = Number(arg("runs", "12"));
-const only = arg("items", "")
-  .split(",")
-  .filter(Boolean)
-  .map(Number);
+const only = arg("items", "").split(",").filter(Boolean).map(Number);
 
 const load = (name: string) => JSON.parse(readFileSync(`${dataDir}/${name}`, "utf8"));
 const mod = (p: string) => import(`${root}/src/${p}`);
@@ -116,6 +113,14 @@ for (const id of ids) {
 
 writeFileSync(
   out,
-  JSON.stringify({ root, maxPasses: MAX_PASSES ?? 8, fetchedAt: snapshot.fetchedAt, qtys, marginalRuns, ms: Date.now() - started, items }),
+  JSON.stringify({
+    root,
+    maxPasses: MAX_PASSES ?? 8,
+    fetchedAt: snapshot.fetchedAt,
+    qtys,
+    marginalRuns,
+    ms: Date.now() - started,
+    items,
+  }),
 );
 process.stderr.write(`  ${ids.length} items in ${((Date.now() - started) / 1000).toFixed(1)} s → ${out}\n`);

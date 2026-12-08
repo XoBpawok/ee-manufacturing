@@ -1,17 +1,4 @@
-import {
-  UA,
-  GB,
-  CN,
-  ES,
-  DE,
-  FR,
-  PL,
-  PT,
-  JP,
-  IT,
-  KR,
-  TR,
-} from "country-flag-icons/react/3x2";
+import { UA, GB, CN, ES, DE, FR, PL, PT, JP, IT, KR, TR } from "country-flag-icons/react/3x2";
 
 // SVG flags render identically on every OS (unlike emoji flags, which Windows
 // shows as bare letter codes). Keyed by ISO 3166-1 alpha-2 country code.

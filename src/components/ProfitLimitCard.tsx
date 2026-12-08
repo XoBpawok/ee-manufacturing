@@ -76,7 +76,11 @@ export function ProfitLimitCard({
       render: (q: number) => formatQuantity(q),
     },
     {
-      title: <Tooltip title={t("limit.maxPriceHint")}>{t("limit.maxPrice")} <QuestionCircleOutlined /></Tooltip>,
+      title: (
+        <Tooltip title={t("limit.maxPriceHint")}>
+          {t("limit.maxPrice")} <QuestionCircleOutlined />
+        </Tooltip>
+      ),
       key: "maxPrice",
       align: "right",
       render: (_, r) => <Text strong>{price(r.maxPrice)}</Text>,
@@ -88,7 +92,11 @@ export function ProfitLimitCard({
       render: (_, r) => <Text type="secondary">{price(r.avgPrice)}</Text>,
     },
     {
-      title: <Tooltip title={t("limit.nextPriceHint")}>{t("limit.nextPrice")} <QuestionCircleOutlined /></Tooltip>,
+      title: (
+        <Tooltip title={t("limit.nextPriceHint")}>
+          {t("limit.nextPrice")} <QuestionCircleOutlined />
+        </Tooltip>
+      ),
       key: "nextPrice",
       align: "right",
       render: (_, r) =>
@@ -103,7 +111,11 @@ export function ProfitLimitCard({
   let headline: React.ReactNode;
   let explain: React.ReactNode = null;
   if (limit.status === "none") {
-    headline = <Text type="danger" strong style={{ fontSize: 16 }}>{t("limit.none")}</Text>;
+    headline = (
+      <Text type="danger" strong style={{ fontSize: 16 }}>
+        {t("limit.none")}
+      </Text>
+    );
     explain =
       limit.firstUnitCost != null
         ? t("limit.noneExplain", { cost: formatISK(limit.firstUnitCost), sell })
@@ -158,11 +170,13 @@ export function ProfitLimitCard({
       }
     >
       <Space direction="vertical" size="small" style={{ width: "100%" }}>
-        {loadingMore && (
-          <Alert type="info" showIcon icon={<Spin size="small" />} message={t("limit.loadingMore")} />
-        )}
+        {loadingMore && <Alert type="info" showIcon icon={<Spin size="small" />} message={t("limit.loadingMore")} />}
         <div>{headline}</div>
-        {explain && <Paragraph type="secondary" style={{ marginBottom: 0 }}>{explain}</Paragraph>}
+        {explain && (
+          <Paragraph type="secondary" style={{ marginBottom: 0 }}>
+            {explain}
+          </Paragraph>
+        )}
         {limit.curve.length >= 3 && (
           <ProfitCurve
             curve={limit.curve}
@@ -179,7 +193,9 @@ export function ProfitLimitCard({
           />
         )}
         {limit.curve.length >= 3 && (
-          <Text type="secondary" style={{ fontSize: 12 }}>{t("limit.curveHint")}</Text>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {t("limit.curveHint")}
+          </Text>
         )}
         {overBy > 0 && overLoss != null && overLoss > 0 && (
           <Alert

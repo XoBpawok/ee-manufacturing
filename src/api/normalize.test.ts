@@ -5,25 +5,47 @@ const raw: RawBundle = {
   blueprints: {
     blueprints: [
       {
-        blueprint_type_id: 60701000201, product_type_id: 10701000201, icon_id: 10701000411,
-        category_id: 1000, group_id: 1000070, output_num: 1, base_money: 2500000000, base_time: 2400000,
-        material_amend_att: 1224, facility_buff_type: 2,
+        blueprint_type_id: 60701000201,
+        product_type_id: 10701000201,
+        icon_id: 10701000411,
+        category_id: 1000,
+        group_id: 1000070,
+        output_num: 1,
+        base_money: 2500000000,
+        base_time: 2400000,
+        material_amend_att: 1224,
+        facility_buff_type: 2,
         groups: [
-          { key: "component", materials: [
-            { type_id: 27011000000, icon_id: 27011000000, base_qty: 5 },
-            { type_id: 99, icon_id: 99, base_qty: 2 },
-          ] },
+          {
+            key: "component",
+            materials: [
+              { type_id: 27011000000, icon_id: 27011000000, base_qty: 5 },
+              { type_id: 99, icon_id: 99, base_qty: 2 },
+            ],
+          },
         ],
       },
       {
-        blueprint_type_id: 67011000000, product_type_id: 27011000000, icon_id: 27011000000,
-        category_id: 1200, group_id: 1200050, output_num: 1, base_money: 1000, base_time: 60,
+        blueprint_type_id: 67011000000,
+        product_type_id: 27011000000,
+        icon_id: 27011000000,
+        category_id: 1200,
+        group_id: 1200050,
+        output_num: 1,
+        base_money: 1000,
+        base_time: 60,
         material_amend_att: 1220,
         groups: [{ key: "minerals", materials: [{ type_id: 41000000000, icon_id: 41000000000, base_qty: 100 }] }],
       },
       {
-        blueprint_type_id: 63203000000, product_type_id: 23203000000, icon_id: 1,
-        category_id: 1200, group_id: 1, output_num: 10, base_money: 5, base_time: 6,
+        blueprint_type_id: 63203000000,
+        product_type_id: 23203000000,
+        icon_id: 1,
+        category_id: 1200,
+        group_id: 1,
+        output_num: 10,
+        base_money: 5,
+        base_time: 6,
         material_amend_att: 1200,
         groups: [],
       },
@@ -32,33 +54,67 @@ const raw: RawBundle = {
   reRecipes: {
     recipes: [
       {
-        product_type_id: 60701000201, icon_id: 60701000201, category_id: 1701, group_id: 1700008,
-        relic_type_id: 44030000011, relic_num: 64, modules: [], components: [],
+        product_type_id: 60701000201,
+        icon_id: 60701000201,
+        category_id: 1701,
+        group_id: 1700008,
+        relic_type_id: 44030000011,
+        relic_num: 64,
+        modules: [],
+        components: [],
         datacores: [
           { type_id: 27021000016, num: 100, icon_id: 27021000016 },
           { type_id: 27021000010, num: 100, icon_id: 27000000012 },
         ],
-        pass_rate: 0.4, channel: "blueprint", output_num: 1, base_money: 10000000, base_time: 72000,
+        pass_rate: 0.4,
+        channel: "blueprint",
+        output_num: 1,
+        base_money: 10000000,
+        base_time: 72000,
       },
     ],
   },
   skills: {
     material_floor: 75,
     by_material_attr: {
-      "1224": { material_base: 150, skills: [
-        { skill_id: 49510000032, material_reduction_per_level: [4, 8, 12, 16, 20], time_fraction_per_level: [0, -0.05, -0.1, -0.15, -0.2] },
-        { skill_id: 49599999999, material_reduction_per_level: [1, 2, 3, 4, 5], time_fraction_per_level: [0, 0, 0, 0, 0] },
-      ] },
-      "1220": { material_base: 150, skills: [
-        { skill_id: 49510000032, material_reduction_per_level: [4, 8, 12, 16, 20], time_fraction_per_level: [0, -0.05, -0.1, -0.15, -0.2] },
-      ] },
+      "1224": {
+        material_base: 150,
+        skills: [
+          {
+            skill_id: 49510000032,
+            material_reduction_per_level: [4, 8, 12, 16, 20],
+            time_fraction_per_level: [0, -0.05, -0.1, -0.15, -0.2],
+          },
+          {
+            skill_id: 49599999999,
+            material_reduction_per_level: [1, 2, 3, 4, 5],
+            time_fraction_per_level: [0, 0, 0, 0, 0],
+          },
+        ],
+      },
+      "1220": {
+        material_base: 150,
+        skills: [
+          {
+            skill_id: 49510000032,
+            material_reduction_per_level: [4, 8, 12, 16, 20],
+            time_fraction_per_level: [0, -0.05, -0.1, -0.15, -0.2],
+          },
+        ],
+      },
     },
   },
   names: {
     items: {
-      "10701000201": "Naglfar", "27011000000": "Capital Ship Maintenance Bay", "23203000000": "Calibration Kit",
-      "41000000000": "Tritanium", "60701000201": "Naglfar Blueprint", "44030000011": "Minmatar Dreadnought Debris",
-      "27021000016": "Datacore A", "27021000010": "Datacore B", "49510000032": "Dreadnought Manufacture",
+      "10701000201": "Naglfar",
+      "27011000000": "Capital Ship Maintenance Bay",
+      "23203000000": "Calibration Kit",
+      "41000000000": "Tritanium",
+      "60701000201": "Naglfar Blueprint",
+      "44030000011": "Minmatar Dreadnought Debris",
+      "27021000016": "Datacore A",
+      "27021000010": "Datacore B",
+      "49510000032": "Dreadnought Manufacture",
     },
     categories: { "1000": "Ships", "1200": "Materials", "1701": "Ship Blueprints" },
     groups: { "1000070": "Dreadnoughts", "1200050": "Capital Ship Components", "1700008": "Dreadnought Blueprints" },
@@ -80,9 +136,18 @@ describe("normalizeGameData", () => {
   it("maps a manufacture blueprint to a Recipe", () => {
     const r = data.recipeByItemId.get(10701000201)!;
     expect(r).toMatchObject({
-      blueprintId: 60701000201, name: "Naglfar", categoryName: "Ships", groupName: "Dreadnoughts",
-      groupId: 1000070, kind: "manufacture", outputNumber: 1, manufactureCost: 2500000000,
-      manufactureTime: 2400000, passRate: 1, materialBase: 150, materialFloor: 75,
+      blueprintId: 60701000201,
+      name: "Naglfar",
+      categoryName: "Ships",
+      groupName: "Dreadnoughts",
+      groupId: 1000070,
+      kind: "manufacture",
+      outputNumber: 1,
+      manufactureCost: 2500000000,
+      manufactureTime: 2400000,
+      passRate: 1,
+      materialBase: 150,
+      materialFloor: 75,
     });
     expect(r.skills).toEqual(["Dreadnought Manufacture"]); // unnamed skill id skipped
     expect(r.materials).toEqual([
@@ -109,9 +174,7 @@ describe("normalizeGameData", () => {
   });
 
   it("craftables: one per recipe, sorted by name, ids = product ids", () => {
-    expect(data.craftables.map((c) => c.id)).toEqual([
-      23203000000, 27011000000, 10701000201, 60701000201,
-    ]);
+    expect(data.craftables.map((c) => c.id)).toEqual([23203000000, 27011000000, 10701000201, 60701000201]);
   });
 
   it("skills: a skill shared by several attributes is defined once, by name", () => {

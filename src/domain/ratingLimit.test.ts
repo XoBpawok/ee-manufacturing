@@ -5,18 +5,43 @@ import type { Books, Book } from "./orderbook";
 import { profitableRuns } from "./ratingLimit";
 
 const mk = (over: Partial<Recipe> & Pick<Recipe, "itemId" | "materials">): Recipe => ({
-  name: `Item ${over.itemId}`, categoryName: "Cat", groupName: "G", groupId: 0, materialBase: 100, materialFloor: 75, kind: "manufacture",
-  outputNumber: 1, manufactureCost: 0, manufactureTime: 0, passRate: 1, blueprintId: 0, skills: [],
+  name: `Item ${over.itemId}`,
+  categoryName: "Cat",
+  groupName: "G",
+  groupId: 0,
+  materialBase: 100,
+  materialFloor: 75,
+  kind: "manufacture",
+  outputNumber: 1,
+  manufactureCost: 0,
+  manufactureTime: 0,
+  passRate: 1,
+  blueprintId: 0,
+  skills: [],
   ...over,
 });
 
 function data(recipe: Recipe, books: Books): TestData {
-  return { craftables: [], recipeByItemId: new Map([[recipe.itemId, recipe]]), books, iconByItemId: new Map(), skillByName: new Map() };
+  return {
+    craftables: [],
+    recipeByItemId: new Map([[recipe.itemId, recipe]]),
+    books,
+    iconByItemId: new Map(),
+    skillByName: new Map(),
+  };
 }
 const raw = { id: 2, name: "Raw", type: "Mineral", quantity: 1 };
 const widget = mk({ itemId: 1, materials: [raw] });
 const run = (d: TestData, netSellPrice: number, cap?: number) =>
-  profitableRuns({ data: d, books: d.books, priceOverrides: new Map(), levels: new Map(), itemId: 1, netSellPrice, cap });
+  profitableRuns({
+    data: d,
+    books: d.books,
+    priceOverrides: new Map(),
+    levels: new Map(),
+    itemId: 1,
+    netSellPrice,
+    cap,
+  });
 const book = (orders: Book["orders"], hasMore = false): Book => ({ orders, hasMore });
 
 describe("profitableRuns", () => {

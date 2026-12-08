@@ -25,7 +25,9 @@ describe("saleFeeFraction with undercut", () => {
   });
 
   it("works alone when fees are zero", () => {
-    expect(saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: true, channel: "contract", contractPct: 0, undercutPct: 5 })).toBeCloseTo(0.05);
+    expect(
+      saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: true, channel: "contract", contractPct: 0, undercutPct: 5 }),
+    ).toBeCloseTo(0.05);
   });
 
   it("is ignored while the switch is off", () => {

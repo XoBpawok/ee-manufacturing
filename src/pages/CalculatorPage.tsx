@@ -1,17 +1,4 @@
-import {
-  Alert,
-  Button,
-  Card,
-  Col,
-  Collapse,
-  InputNumber,
-  Row,
-  Space,
-  Spin,
-  Switch,
-  Tooltip,
-  Typography,
-} from "antd";
+import { Alert, Button, Card, Col, Collapse, InputNumber, Row, Space, Spin, Switch, Tooltip, Typography } from "antd";
 import { CloseOutlined, ExperimentOutlined, ReloadOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import { ItemSelector } from "../components/ItemSelector";
 import { SkillsPanel } from "../components/SkillsPanel";
@@ -104,11 +91,7 @@ export function CalculatorPage() {
             <Space wrap align="center" size="large">
               <Space direction="vertical" size={2}>
                 <Text type="secondary">{t("calc.item")}</Text>
-                <ItemSelector
-                  data={calc.data}
-                  value={calc.rootItemId}
-                  onChange={calc.setRootItemId}
-                />
+                <ItemSelector data={calc.data} value={calc.rootItemId} onChange={calc.setRootItemId} />
               </Space>
               <Space direction="vertical" size={2}>
                 <Text type="secondary">{t("calc.quantity")}</Text>
@@ -212,33 +195,33 @@ export function CalculatorPage() {
           ) : (
             <Row gutter={[16, 16]}>
               {skillsOpen && (
-              <Col xs={{ span: 24, order: 2 }} xl={{ span: 5, order: 1 }}>
-                <Card
-                  title={t("calc.skillsTitle")}
-                  size="small"
-                  extra={
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<CloseOutlined />}
-                      aria-label={t("calc.skillsHide")}
-                      onClick={() => setSkillsOpen(false)}
+                <Col xs={{ span: 24, order: 2 }} xl={{ span: 5, order: 1 }}>
+                  <Card
+                    title={t("calc.skillsTitle")}
+                    size="small"
+                    extra={
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<CloseOutlined />}
+                        aria-label={t("calc.skillsHide")}
+                        onClick={() => setSkillsOpen(false)}
+                      />
+                    }
+                  >
+                    <SkillsPanel
+                      data={calc.data}
+                      relevantSkills={calc.summary.relevantSkills}
+                      skillLevels={calc.skillLevels}
+                      onChange={calc.setSkillLevel}
+                      customSkills={calc.customSkills}
+                      onMax={calc.maxSkills}
+                      onUseProfile={calc.useProfileSkills}
+                      materialEfficiency={calc.materialEfficiency}
+                      onMaterialEfficiencyChange={calc.setMaterialEfficiency}
                     />
-                  }
-                >
-                  <SkillsPanel
-                    data={calc.data}
-                    relevantSkills={calc.summary.relevantSkills}
-                    skillLevels={calc.skillLevels}
-                    onChange={calc.setSkillLevel}
-                    customSkills={calc.customSkills}
-                    onMax={calc.maxSkills}
-                    onUseProfile={calc.useProfileSkills}
-                    materialEfficiency={calc.materialEfficiency}
-                    onMaterialEfficiencyChange={calc.setMaterialEfficiency}
-                  />
-                </Card>
-              </Col>
+                  </Card>
+                </Col>
               )}
               <Col xs={{ span: 24, order: 1 }} xl={{ span: skillsOpen ? 19 : 24, order: 2 }}>
                 <Space direction="vertical" size="large" style={{ width: "100%" }}>

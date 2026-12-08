@@ -87,7 +87,7 @@ export function RatingPriceDrawer({
               <div style={{ display: "inline-flex", flexDirection: "column" }}>
                 <Text type="secondary">{t("drawer.yourSellPrice")}</Text>
                 {editable ? (
-                <InputNumber
+                  <InputNumber
                     value={sellOverride ?? market ?? 0}
                     min={0}
                     disabled={pricesLoading}
@@ -135,9 +135,7 @@ export function RatingPriceDrawer({
             </Row>
           </Card>
 
-          <Text type="secondary">
-            {t("drawer.ingredientsNote", { cost: formatISK(craftCost) })}
-          </Text>
+          <Text type="secondary">{t("drawer.ingredientsNote", { cost: formatISK(craftCost) })}</Text>
 
           <SummaryPanel
             summary={summary}

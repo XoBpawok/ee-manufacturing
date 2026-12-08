@@ -106,9 +106,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function fetchPageRaw(typeId: number, page: number): Promise<OrderBookPage> {
   for (let attempt = 0; ; attempt++) {
-    const res = await limited(() =>
-      fetch(ORDERBOOK_URL(typeId, page), { headers: { Accept: "application/json" } }),
-    );
+    const res = await limited(() => fetch(ORDERBOOK_URL(typeId, page), { headers: { Accept: "application/json" } }));
     if (res.status === 429) {
       if (attempt >= MAX_RETRIES) throw new RateLimitedError();
       const retryAfter = Number(res.headers.get("Retry-After"));

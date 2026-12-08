@@ -43,7 +43,14 @@ export function TipBox({
     <g pointerEvents="none">
       <rect x={bx} y={by} width={boxW} height={boxH} rx={4} fill="#fff" stroke="rgba(0,0,0,0.15)" />
       {lines.map((l, i) => (
-        <text key={i} x={bx + 8} y={by + 15 + i * 13} fontSize={i === 0 ? 11 : 10} fill={INK} fontWeight={i === 0 ? 600 : 400}>
+        <text
+          key={i}
+          x={bx + 8}
+          y={by + 15 + i * 13}
+          fontSize={i === 0 ? 11 : 10}
+          fill={INK}
+          fontWeight={i === 0 ? 600 : 400}
+        >
           {l}
         </text>
       ))}

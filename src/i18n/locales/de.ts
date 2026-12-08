@@ -7,7 +7,8 @@ const de: Resource = {
     cheap: "Günstige Orders",
     skills: "Skills",
     settings: "Einstellungen",
-    manualPricesHint: "An — eigene Preise eingeben (für alle geteilt); sie ersetzen Marktpreise. Aus — alle Preise aus Live-Marktaufträgen.",
+    manualPricesHint:
+      "An — eigene Preise eingeben (für alle geteilt); sie ersetzen Marktpreise. Aus — alle Preise aus Live-Marktaufträgen.",
     manualPrices: "Manuelle Preise",
     calculator: "Rechner",
     rating: "Top-Profitabel",
@@ -28,15 +29,19 @@ const de: Resource = {
     profitHint: "Verkaufspreis minus Gebühren ({{pct}}%) minus Herstellungskosten.",
     saleProfit: "Verkaufsgewinn",
     saleProfitAfterFees: "Verkaufsgewinn (−{{pct}}%)",
-    saleProfitHint: "Was du verdienst, wenn du die gewünschte Menge herstellst und zum günstigsten Marktauftrag verkaufst (nach Gebühren, falls im Kopfbereich aktiviert).",
+    saleProfitHint:
+      "Was du verdienst, wenn du die gewünschte Menge herstellst und zum günstigsten Marktauftrag verkaufst (nach Gebühren, falls im Kopfbereich aktiviert).",
     realProfit: "zum realen Preis: {{value}}",
-    realProfitHint: "Beim Verkauf zum realen Preis {{price}} — dem niedrigeren aus günstigster Order und Deal-Durchschnitt der letzten 7 Tage.",
+    realProfitHint:
+      "Beim Verkauf zum realen Preis {{price}} — dem niedrigeren aus günstigster Order und Deal-Durchschnitt der letzten 7 Tage.",
     undercut: "Günstiger verkaufen um",
-    undercutHint: "Um wirklich zu verkaufen, stellst du unter dem günstigsten Auftrag ein. Dieser Abschlag wird vom Verkaufspreis abgezogen (gilt, wenn Gebühren aktiv sind).",
+    undercutHint:
+      "Um wirklich zu verkaufen, stellst du unter dem günstigsten Auftrag ein. Dieser Abschlag wird vom Verkaufspreis abgezogen (gilt, wenn Gebühren aktiv sind).",
   },
   production: {
     lines: "Produktionslinien",
-    linesHint: "Wie viele Produktionslinien du hast. Die Jobs werden gleichmäßig verteilt, die echte Zeit ≈ Gesamtzeit / Linien (ungefähr).",
+    linesHint:
+      "Wie viele Produktionslinien du hast. Die Jobs werden gleichmäßig verteilt, die echte Zeit ≈ Gesamtzeit / Linien (ungefähr).",
     onLines: "auf {{n}} Linien ≈ {{time}}",
     sellDays: "{{qty}} Stk. verkaufst du in ≈ {{days}} T.",
     runLine: "Produktion von {{qty}} Stk.: ≈ {{time}} auf {{lines}} Linien, Gewinn ≈ {{perDay}}/Tag",
@@ -56,7 +61,8 @@ const de: Resource = {
     marketValue: "Markt ab: {{value}}",
   },
   calc: {
-    ordersFailed: "Live-Aufträge für {{count}} Items fehlgeschlagen — Markt-Snapshot verwendet (oder gelten als nicht am Markt).",
+    ordersFailed:
+      "Live-Aufträge für {{count}} Items fehlgeschlagen — Markt-Snapshot verwendet (oder gelten als nicht am Markt).",
     ordersMore: "Lade tiefere Aufträge für {{count}} Items…",
     ordersLoading: "Lade Marktaufträge: {{done}}/{{total}}",
     loading: "Spieldaten werden geladen…",
@@ -96,8 +102,10 @@ const de: Resource = {
   },
   facility: {
     total: "Gesamt",
-    rateExample: "z. B. Erfolg {{from}} % → {{to}} % (×{{mult}}): Der RE-Bonus multipliziert die Rate, er wird nicht addiert",
-    buildingHint: "Neben jeder Struktur ihr eigener Bonus; Module und Corp-Technologie kommen hinzu. Unter jeder Stufe steht, was sie bringt.",
+    rateExample:
+      "z. B. Erfolg {{from}} % → {{to}} % (×{{mult}}): Der RE-Bonus multipliziert die Rate, er wird nicht addiert",
+    buildingHint:
+      "Neben jeder Struktur ihr eigener Bonus; Module und Corp-Technologie kommen hinzu. Unter jeder Stufe steht, was sie bringt.",
     noBonus: "kein Bonus",
     buildingOption: "Fertigung −{{m}} P. · RE +{{r}} %",
     title: "Struktur, Module & Corp-Technologie",
@@ -214,48 +222,60 @@ const de: Resource = {
     yours: "eigener",
     byMarketValue: "zum Markt: {{value}}",
     mixedPlan: "teils gekauft",
-    mixedPlanHint: "Der Markt hat nicht genug Rohstoffe für einen Lauf der ganzen Kette, daher folgt der Preis dem Auto-Plan des Rechners: einige Zwischenprodukte werden fertig gekauft.",
+    mixedPlanHint:
+      "Der Markt hat nicht genug Rohstoffe für einen Lauf der ganzen Kette, daher folgt der Preis dem Auto-Plan des Rechners: einige Zwischenprodukte werden fertig gekauft.",
     hideInfeasible: "Derzeit nicht herstellbare ausblenden",
-    hideInfeasibleHint: "Gegenstände ausblenden, die der Rechner derzeit nicht herstellen kann: ein Rohstoff ohne Rezept fehlt am Markt, oder die Blaupause ist nicht am Markt und derzeit nicht per Reverse Engineering herstellbar.",
+    hideInfeasibleHint:
+      "Gegenstände ausblenden, die der Rechner derzeit nicht herstellen kann: ein Rohstoff ohne Rezept fehlt am Markt, oder die Blaupause ist nicht am Markt und derzeit nicht per Reverse Engineering herstellbar.",
     infeasibleNow: "derzeit nicht herstellbar",
-    infeasibleNowHint: "Der Rechner findet derzeit keinen Plan: am Markt fehlt ein Rohstoff ohne Rezept (oder einer für das Reverse Engineering einer Blaupause, die nicht am Markt ist). Das Ranking bewertet die Lücke zum Preis der letzten Order (Schätzung).",
+    infeasibleNowHint:
+      "Der Rechner findet derzeit keinen Plan: am Markt fehlt ein Rohstoff ohne Rezept (oder einer für das Reverse Engineering einer Blaupause, die nicht am Markt ist). Das Ranking bewertet die Lücke zum Preis der letzten Order (Schätzung).",
     openInCalculator: "Im Rechner öffnen",
     loading: "Ranking wird berechnet…",
     title: "Am profitabelsten zum Herstellen",
     titleSelected: "Am profitabelsten — ausgewählte Kategorien ({{enabled}}/{{total}})",
     salesPerDay: "Verkäufe/Tag",
-    salesPerDayHint: "Schätzung der pro Tag gekauften Einheiten — verkauft aus gelisteten Aufträgen über deren Alter. Untergrenze: vollständig verkaufte Aufträge sind bereits verschwunden.",
+    salesPerDayHint:
+      "Schätzung der pro Tag gekauften Einheiten — verkauft aus gelisteten Aufträgen über deren Alter. Untergrenze: vollständig verkaufte Aufträge sind bereits verschwunden.",
     sold: "Verkauft",
     soldWindows: "24 Std / 7 T / 30 T",
-    soldHint: "Aus Verkaufsaufträgen verkaufte Einheiten in den letzten 24 Stunden, 7 und 30 Tagen — gezählt zwischen Markt-Snapshots (alle 6 Std). Untergrenze: Aufträge, die zwischen Snapshots ausverkauft werden, sind nicht sichtbar.",
+    soldHint:
+      "Aus Verkaufsaufträgen verkaufte Einheiten in den letzten 24 Stunden, 7 und 30 Tagen — gezählt zwischen Markt-Snapshots (alle 6 Std). Untergrenze: Aufträge, die zwischen Snapshots ausverkauft werden, sind nicht sichtbar.",
     soldNoHistory: "Noch keine Historie gesammelt.",
     soldHistory: "Historie seit {{since}} ({{days}} T) — längere Zeiträume sind noch unvollständig.",
     profitPerDay: "Gewinn/Tag",
-    profitPerDayHint: "Gewinn × tatsächlich pro Tag verkaufte Einheiten (höchstens so viel wie eine Produktionslinie herstellt).",
+    profitPerDayHint:
+      "Gewinn × tatsächlich pro Tag verkaufte Einheiten (höchstens so viel wie eine Produktionslinie herstellt).",
     total: "Gesamt: {{count}}",
-    description: "Herstellkosten bis zu Rohstoffen mit deinen Skills: Rohstoffe und Blaupausen werden für einen Durchlauf aus Marktaufträgen gekauft (zu wenig → einige Zwischenprodukte werden nach dem Plan des Rechners fertig gekauft, Markierung „teils gekauft“; sonst fällt das Item raus); Verkaufspreis = real (der niedrigere aus günstigstem Auftrag und Durchschnittspreis der Deals der letzten 7 Tage; ohne Deals — günstigster Auftrag) oder günstigster Auftrag, je nach Schalter. Zeile anklicken für Details.",
+    description:
+      "Herstellkosten bis zu Rohstoffen mit deinen Skills: Rohstoffe und Blaupausen werden für einen Durchlauf aus Marktaufträgen gekauft (zu wenig → einige Zwischenprodukte werden nach dem Plan des Rechners fertig gekauft, Markierung „teils gekauft“; sonst fällt das Item raus); Verkaufspreis = real (der niedrigere aus günstigstem Auftrag und Durchschnittspreis der Deals der letzten 7 Tage; ohne Deals — günstigster Auftrag) oder günstigster Auftrag, je nach Schalter. Zeile anklicken für Details.",
     categories: "Kategorien:",
     worthUntil: "Lohnt sich bis, Stk.",
-    worthUntilHint: "Wie viele Stück sich noch lohnen, bevor steigende Rohstoffpreise (aus den Marktaufträgen) den Gewinn auffressen: solange jeder weitere Durchlauf nicht mehr kostet, als er einbringt. Der Verkaufspreis gilt als unveränderlich. Nur für die Zeilen der aktuellen Seite berechnet, daher nicht sortierbar. „—“ heißt Verlust schon beim ersten Durchlauf; „≥“ heißt, die Grenze liegt über der Berechnungsobergrenze.",
-    worthUntilApprox: "Ungefähr: jenseits der geladenen ersten Auftragsseite wird der Rohstoffpreis am letzten bekannten Auftrag geschätzt.",
+    worthUntilHint:
+      "Wie viele Stück sich noch lohnen, bevor steigende Rohstoffpreise (aus den Marktaufträgen) den Gewinn auffressen: solange jeder weitere Durchlauf nicht mehr kostet, als er einbringt. Der Verkaufspreis gilt als unveränderlich. Nur für die Zeilen der aktuellen Seite berechnet, daher nicht sortierbar. „—“ heißt Verlust schon beim ersten Durchlauf; „≥“ heißt, die Grenze liegt über der Berechnungsobergrenze.",
+    worthUntilApprox:
+      "Ungefähr: jenseits der geladenen ersten Auftragsseite wird der Rohstoffpreis am letzten bekannten Auftrag geschätzt.",
     sellBasis: "Verkaufspreis:",
     sellBasisReal: "Real (Deals 7 T.)",
     sellBasisAsk: "Günstigste Order",
     sellPriceReal: "Verkaufspreis (real)",
     noDeals: "keine Deals",
     noDealsHint: "In 7 Tagen keine Deals erfasst — die günstigste Order wird verwendet.",
-    realHint: "Günstigste Order {{ask}} · Deals 7 T. {{vwap}} ({{units}} Stk.) · Differenz {{diff}}. Der reale Preis ist der niedrigere: Zum Verkaufen muss man höchstens zur günstigsten Order anbieten, und der Markt zahlte den Durchschnittspreis der Deals.",
+    realHint:
+      "Günstigste Order {{ask}} · Deals 7 T. {{vwap}} ({{units}} Stk.) · Differenz {{diff}}. Der reale Preis ist der niedrigere: Zum Verkaufen muss man höchstens zur günstigsten Order anbieten, und der Markt zahlte den Durchschnittspreis der Deals.",
   },
   cheap: {
     title: "Auffällig günstige Orders",
     loading: "Suche günstige Orders…",
-    description: "Verkaufsorders weit unter dem üblichen Preis (Fehleingabe oder Schnellverkauf). Man kann sie aufkaufen und weiterverkaufen – und sie verzerren das Ranking, solange sie bestehen. Üblicher Preis = der niedrigere aus Median der übrigen Orders der ersten Seite und dem Wochendurchschnitt von echoes.mobi. Prüfe die Station in 🛒 vor dem Kauf.",
+    description:
+      "Verkaufsorders weit unter dem üblichen Preis (Fehleingabe oder Schnellverkauf). Man kann sie aufkaufen und weiterverkaufen – und sie verzerren das Ranking, solange sie bestehen. Üblicher Preis = der niedrigere aus Median der übrigen Orders der ersten Seite und dem Wochendurchschnitt von echoes.mobi. Prüfe die Station in 🛒 vor dem Kauf.",
     item: "Gegenstand",
     price: "Günstiger Preis",
     orders: "{{count}} Orders, ab {{from}}",
     units: "Stk.",
     normal: "Üblicher Preis",
-    normalHint: "Der niedrigere von zwei Werten: Median der übrigen Orders der ersten Seite („Orderbuch“) und Wochendurchschnitt ohne Ausreißer („Woche“). Fahre über das Label, um beide zu sehen.",
+    normalHint:
+      "Der niedrigere von zwei Werten: Median der übrigen Orders der ersten Seite („Orderbuch“) und Wochendurchschnitt ohne Ausreißer („Woche“). Fahre über das Label, um beide zu sehen.",
     bookRef: "Orderbuch (Median der übrigen Orders): {{value}}",
     weeklyRef: "Wochendurchschnitt: {{value}}",
     sourceBook: "Orderbuch",
@@ -264,9 +284,11 @@ const de: Resource = {
     cost: "Alles kaufen",
     profit: "Wiederverkaufsgewinn",
     profitAfterFees: "Wiederverkaufsgewinn (−{{pct}} %)",
-    profitHint: "Alle günstigen Einheiten kaufen und zum üblichen Preis verkaufen (nach Gebühren, falls aktiviert). Obergrenze – ob so viel verkauft wird, zeigt „Verkäufe/Tag“.",
+    profitHint:
+      "Alle günstigen Einheiten kaufen und zum üblichen Preis verkaufen (nach Gebühren, falls aktiviert). Obergrenze – ob so viel verkauft wird, zeigt „Verkäufe/Tag“.",
     listed: "Eingestellt",
-    staleHint: "Dies ist ein Markt-Snapshot (alle 6 Std. aktualisiert) – günstige Orders sind evtl. schon weg. „Live aktualisieren“ drücken oder 🛒 öffnen.",
+    staleHint:
+      "Dies ist ein Markt-Snapshot (alle 6 Std. aktualisiert) – günstige Orders sind evtl. schon weg. „Live aktualisieren“ drücken oder 🛒 öffnen.",
     minDiscount: "Rabatt ab",
     search: "Nach Name suchen",
   },
@@ -279,7 +301,8 @@ const de: Resource = {
     craftCost: "Herstellungskosten",
     profit: "Gewinn",
     margin: "Marge",
-    ingredientsNote: "Preise für Zutaten und Blaupausen aus Marktaufträgen (mit „Manuelle Preise“ Ihre). {{cost}} — aktuelle Herstellkosten.",
+    ingredientsNote:
+      "Preise für Zutaten und Blaupausen aus Marktaufträgen (mit „Manuelle Preise“ Ihre). {{cost}} — aktuelle Herstellkosten.",
   },
   freshness: {
     today: "heute aktualisiert",
@@ -316,7 +339,8 @@ const de: Resource = {
     heatmap: "Wann es sich verkauft (Wochentag × 6 Std., Ihre Zeit)",
     heatmapSoon: "Erscheint nach dem {{date}} — braucht 14 Tage Historie.",
     missing: "Für diesen Gegenstand gibt es noch keine Markthistorie — sie wird alle 6 Std. gesammelt.",
-    probableHint: "„Wahrscheinlich“ — die Order verschwand, bevor sie ablaufen konnte (Orders laufen 7 Tage): aufgekauft oder storniert — nicht unterscheidbar.",
+    probableHint:
+      "„Wahrscheinlich“ — die Order verschwand, bevor sie ablaufen konnte (Orders laufen 7 Tage): aufgekauft oder storniert — nicht unterscheidbar.",
   },
   deals: {
     summary: "{{deals}} Abschlüsse, {{units}} Stk., Ø {{avg}}, gesamt {{total}}",
@@ -346,7 +370,8 @@ const de: Resource = {
     salesPerDay: "Verkäufe ≈ {{value}} Stk./Tag",
     sold30: "Verkauft: 24 Std — {{day}}, 7 T — {{week}}, 30 T — {{month}}",
     soldPrices: "Verkaufspreise",
-    soldPricesHint: "Zu welchen Preisen die erfassten Einheiten verkauft wurden (ein Auftrag verkauft zu seinem eigenen Preis): Durchschnitt und niedrigster bis höchster.",
+    soldPricesHint:
+      "Zu welchen Preisen die erfassten Einheiten verkauft wurden (ein Auftrag verkauft zu seinem eigenen Preis): Durchschnitt und niedrigster bis höchster.",
     soldPriceAvg: "{{window}} — Ø {{avg}}",
     soldPriceRange: "{{window}} — Ø {{avg}} ({{min}} – {{max}})",
     soldVsSellBelow: "Durchschnitt {{window}} liegt {{pct}} % unter dem günstigsten Auftrag jetzt",
@@ -360,7 +385,8 @@ const de: Resource = {
   },
   limit: {
     title: "Wie viel sich herzustellen lohnt",
-    titleHint: "Günstige Zutatenaufträge gehen aus, daher kostet jede weitere Einheit mehr. Hier siehst du, ab welcher Menge sich die Herstellung nicht mehr lohnt und bis zu welchem Preis sich jede Zutat lohnt.",
+    titleHint:
+      "Günstige Zutatenaufträge gehen aus, daher kostet jede weitere Einheit mehr. Hier siehst du, ab welcher Menge sich die Herstellung nicht mehr lohnt und bis zu welchem Preis sich jede Zutat lohnt.",
     ok: "Lohnt sich bis zu {{qty}} Stk.",
     capped: "Lohnt sich auch für {{qty}} Stk. und mehr.",
     profit: "Gewinn: {{profit}}",
@@ -373,7 +399,8 @@ const de: Resource = {
     marketEnds: "Danach gehen dem Markt die Zutaten aus.",
     cappedExplain: "Die Zutatenpreise steigen kaum — begrenzt nur dadurch, wie viel der Markt kauft.",
     demand: "Der Markt kauft ≈ {{n}} Stk./Tag.",
-    demandHint: "Geschätzt aus den Aufträgen des Endprodukts (Untergrenze). Stellst du mehr her, verkaufst du länger oder musst den Preis senken.",
+    demandHint:
+      "Geschätzt aus den Aufträgen des Endprodukts (Untergrenze). Stellst du mehr her, verkaufst du länger oder musst den Preis senken.",
     loadingMore: "Lade teurere Aufträge — die Zahl kann sich ändern.",
     apply: "Für {{qty}} Stk. berechnen",
     tableIntro: "Was du für diese Menge kaufen solltest:",
@@ -385,8 +412,10 @@ const de: Resource = {
     nextPrice: "Nächster Auftrag",
     nextPriceHint: "Der nächste, teurere Preis am Markt: dazu musst du nicht mehr kaufen.",
     noNext: "—",
-    skillsUnset: "Industrie-Skills sind nicht gesetzt — bis zu 50 % mehr Material wird verbraucht, das Herstellen wirkt teurer, als es ist.",
-    overLimit: "Du rechnest mit {{qty}} Stk., aber nur {{limit}} lohnen sich — die letzten {{extra}} Stk. bringen etwa {{loss}} Verlust.",
+    skillsUnset:
+      "Industrie-Skills sind nicht gesetzt — bis zu 50 % mehr Material wird verbraucht, das Herstellen wirkt teurer, als es ist.",
+    overLimit:
+      "Du rechnest mit {{qty}} Stk., aber nur {{limit}} lohnen sich — die letzten {{extra}} Stk. bringen etwa {{loss}} Verlust.",
     copyList: "Liste kopieren",
     copied: "Liste kopiert",
     copyFailed: "Kopieren fehlgeschlagen",

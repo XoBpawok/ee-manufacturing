@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { Button, ConfigProvider, Drawer, Grid, Layout, Menu, Space, Switch, Tooltip, Typography, theme } from "antd";
-import { BankOutlined, CalculatorOutlined, CloseOutlined, ExperimentOutlined, FallOutlined, MenuOutlined, TrophyOutlined } from "@ant-design/icons";
+import {
+  BankOutlined,
+  CalculatorOutlined,
+  CloseOutlined,
+  ExperimentOutlined,
+  FallOutlined,
+  MenuOutlined,
+  TrophyOutlined,
+} from "@ant-design/icons";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { antdLocaleFor } from "./i18n/languages";
@@ -16,7 +24,9 @@ const { Title } = Typography;
 const NAV_HEIGHT = 56;
 
 function navKey(pathname: string): string {
-  return pathname === "/rating" || pathname === "/cheap" || pathname === "/skills" || pathname === "/facility" ? pathname : "/";
+  return pathname === "/rating" || pathname === "/cheap" || pathname === "/skills" || pathname === "/facility"
+    ? pathname
+    : "/";
 }
 
 export default function App() {
@@ -39,7 +49,16 @@ export default function App() {
   ];
   const manualSwitch = (
     <Tooltip title={t("nav.manualPricesHint")}>
-      <label style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "rgba(255,255,255,0.85)", whiteSpace: "nowrap", cursor: "pointer" }}>
+      <label
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+          color: "rgba(255,255,255,0.85)",
+          whiteSpace: "nowrap",
+          cursor: "pointer",
+        }}
+      >
         <Switch size="small" checked={manual} onChange={setManual} />
         {t("nav.manualPrices")}
       </label>
@@ -147,7 +166,9 @@ export default function App() {
                     }}
                   >
                     <span style={{ fontSize: 20, lineHeight: 1 }}>{it.icon}</span>
-                    <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+                    <span
+                      style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}
+                    >
                       {it.label}
                     </span>
                   </button>

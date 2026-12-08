@@ -136,7 +136,11 @@ export function normalizeFacilities(raw: RawFacilities): Facilities {
   const upgrades: FacilityUpgrade[] = [];
   const add = (list: RawFacilityUpgrade[] | undefined, kind: FacilityUpgrade["kind"], reverse: boolean) => {
     for (const u of list ?? []) {
-      const channel = reverse ? REVERSE_CHANNEL[u.channel] : MANUFACTURE_CHANNEL.has(u.channel) ? (u.channel as FacilityChannel) : undefined;
+      const channel = reverse
+        ? REVERSE_CHANNEL[u.channel]
+        : MANUFACTURE_CHANNEL.has(u.channel)
+          ? (u.channel as FacilityChannel)
+          : undefined;
       if (!channel || !Array.isArray(u.values)) continue;
       upgrades.push({ key: u.key, names: u.names, kind, channel, values: u.values });
     }
@@ -264,10 +268,12 @@ export function normalizeGameData(raw: RawBundle): GameData {
   }
 
   for (const r of raw.reRecipes.recipes) {
-    const input = (type: string) => (m: RawReInput): Material => {
-      noteIcon(m.type_id, m.icon_id);
-      return { id: m.type_id, name: nameOf(m.type_id), type, quantity: m.num };
-    };
+    const input =
+      (type: string) =>
+      (m: RawReInput): Material => {
+        noteIcon(m.type_id, m.icon_id);
+        return { id: m.type_id, name: nameOf(m.type_id), type, quantity: m.num };
+      };
     const materials: Material[] = [
       { id: r.relic_type_id, name: nameOf(r.relic_type_id), type: "Relic", quantity: r.relic_num },
       ...r.modules.map(input(names.species.module ?? "Module")),

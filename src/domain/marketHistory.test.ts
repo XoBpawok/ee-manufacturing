@@ -23,7 +23,12 @@ describe("dailyUnits", () => {
   });
 
   it("splits confirmed and probable units by local day", () => {
-    const days = dailyUnits([deal(MON + 5 * H, 3, 10), deal(MON + 6 * H, 2, 10, true), deal(MON + D + 4 * H, 1, 10)], MON, MON + 2 * D, 0);
+    const days = dailyUnits(
+      [deal(MON + 5 * H, 3, 10), deal(MON + 6 * H, 2, 10, true), deal(MON + D + 4 * H, 1, 10)],
+      MON,
+      MON + 2 * D,
+      0,
+    );
     expect(days).toEqual([
       { day: MON, confirmed: 3, probable: 2 },
       { day: MON + D, confirmed: 1, probable: 0 },

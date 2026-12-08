@@ -25,11 +25,21 @@ export function DailyUnitsChart({ days, locale, labels }: Props) {
   const hd = hover != null ? days[hover] : null;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={labels.units} style={{ maxWidth: W, userSelect: "none" }}>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      role="img"
+      aria-label={labels.units}
+      style={{ maxWidth: W, userSelect: "none" }}
+    >
       <line x1={M.l} x2={W - M.r} y1={base} y2={base} stroke={GRID} />
       <line x1={M.l} x2={W - M.r} y1={M.t} y2={M.t} stroke={GRID} />
-      <text x={M.l - 6} y={M.t + 4} fontSize={10} fill={GREY} textAnchor="end">{formatQuantity(max)}</text>
-      <text x={M.l - 6} y={base + 4} fontSize={10} fill={GREY} textAnchor="end">0</text>
+      <text x={M.l - 6} y={M.t + 4} fontSize={10} fill={GREY} textAnchor="end">
+        {formatQuantity(max)}
+      </text>
+      <text x={M.l - 6} y={base + 4} fontSize={10} fill={GREY} textAnchor="end">
+        0
+      </text>
       {days.map((d, i) => {
         const cx = M.l + slot * i + slot / 2;
         const hc = h(d.confirmed);
@@ -38,7 +48,9 @@ export function DailyUnitsChart({ days, locale, labels }: Props) {
           <g key={d.day} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
             {/* hit target: the whole column */}
             <rect x={M.l + slot * i} y={M.t} width={slot} height={base - M.t} fill="transparent" />
-            {hc > 0 && <rect x={cx - barW / 2} y={base - hc} width={barW} height={hc} rx={Math.min(2, barW / 4)} fill={GREEN} />}
+            {hc > 0 && (
+              <rect x={cx - barW / 2} y={base - hc} width={barW} height={hc} rx={Math.min(2, barW / 4)} fill={GREEN} />
+            )}
             {hp > 0 && (
               <rect
                 x={cx - barW / 2}

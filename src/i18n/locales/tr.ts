@@ -7,7 +7,8 @@ const tr: Resource = {
     cheap: "Ucuz emirler",
     skills: "Beceriler",
     settings: "Ayarlar",
-    manualPricesHint: "Açık — kendi fiyatlarınızı girebilirsiniz (herkesle ortak); pazar fiyatlarının yerine geçer. Kapalı — tüm fiyatlar canlı emirlerden.",
+    manualPricesHint:
+      "Açık — kendi fiyatlarınızı girebilirsiniz (herkesle ortak); pazar fiyatlarının yerine geçer. Kapalı — tüm fiyatlar canlı emirlerden.",
     manualPrices: "Elle fiyatlar",
     calculator: "Hesaplayıcı",
     rating: "En kârlılar",
@@ -28,15 +29,19 @@ const tr: Resource = {
     profitHint: "Satış fiyatı eksi ücretler (%{{pct}}) eksi üretim maliyeti.",
     saleProfit: "Satış kârı",
     saleProfitAfterFees: "Satış kârı (−%{{pct}})",
-    saleProfitHint: "İstenen miktarı üretip pazardaki en ucuz emirden sattığınızda kazancınız (başlıkta açıksa ücretler düşülerek).",
+    saleProfitHint:
+      "İstenen miktarı üretip pazardaki en ucuz emirden sattığınızda kazancınız (başlıkta açıksa ücretler düşülerek).",
     realProfit: "gerçek fiyatla: {{value}}",
-    realProfitHint: "Gerçek fiyat {{price}} ile satılırsa — en ucuz emir ile 7 günlük işlem ortalamasından düşük olanı.",
+    realProfitHint:
+      "Gerçek fiyat {{price}} ile satılırsa — en ucuz emir ile 7 günlük işlem ortalamasından düşük olanı.",
     undercut: "Şu kadar ucuza sat",
-    undercutHint: "Gerçekten satmak için en ucuz emrin altında listelersin. Bu indirim satış fiyatından düşülür (ücretler açıkken geçerli).",
+    undercutHint:
+      "Gerçekten satmak için en ucuz emrin altında listelersin. Bu indirim satış fiyatından düşülür (ücretler açıkken geçerli).",
   },
   production: {
     lines: "Üretim hatları",
-    linesHint: "Kaç üretim hattın var. İşler eşit paylaştırılır, yani gerçek süre ≈ toplam süre / hat sayısı (yaklaşık).",
+    linesHint:
+      "Kaç üretim hattın var. İşler eşit paylaştırılır, yani gerçek süre ≈ toplam süre / hat sayısı (yaklaşık).",
     onLines: "{{n}} hatta ≈ {{time}}",
     sellDays: "{{qty}} adedi ≈ {{days}} günde satarsın",
     runLine: "{{qty}} adet üretim: {{lines}} hatta ≈ {{time}}, kâr ≈ {{perDay}}/gün",
@@ -56,7 +61,8 @@ const tr: Resource = {
     marketValue: "pazarda en düşük: {{value}}",
   },
   calc: {
-    ordersFailed: "{{count}} öğe için canlı emirler yüklenemedi — pazar anlık görüntüsü kullanıldı (ya da pazarda yok sayıldı).",
+    ordersFailed:
+      "{{count}} öğe için canlı emirler yüklenemedi — pazar anlık görüntüsü kullanıldı (ya da pazarda yok sayıldı).",
     ordersMore: "{{count}} öğe için daha derin emirler yükleniyor…",
     ordersLoading: "Pazar emirleri yükleniyor: {{done}}/{{total}}",
     loading: "Oyun verileri yükleniyor…",
@@ -97,7 +103,8 @@ const tr: Resource = {
   facility: {
     total: "Toplam",
     rateExample: "örn. başarı %{{from}} → %{{to}} (×{{mult}}): TM bonusu oranı çarpar, ona eklenmez",
-    buildingHint: "Her yapının yanında kendi bonusu; modüller ve şirket teknolojisi buna eklenir. Her seviyenin altında ne kazandırdığı.",
+    buildingHint:
+      "Her yapının yanında kendi bonusu; modüller ve şirket teknolojisi buna eklenir. Her seviyenin altında ne kazandırdığı.",
     noBonus: "bonus yok",
     buildingOption: "üretim −{{m}} puan · TM +%{{r}}",
     title: "Yapı, modüller ve şirket teknolojisi",
@@ -214,48 +221,59 @@ const tr: Resource = {
     yours: "sizin",
     byMarketValue: "piyasada: {{value}}",
     mixedPlan: "kısmen satın alınır",
-    mixedPlanHint: "Pazarda tüm zincirin bir çalışması için yeterli ham madde yok; maliyet hesaplayıcının otomatik planına göre: bazı ara ürünler hazır alınır.",
+    mixedPlanHint:
+      "Pazarda tüm zincirin bir çalışması için yeterli ham madde yok; maliyet hesaplayıcının otomatik planına göre: bazı ara ürünler hazır alınır.",
     hideInfeasible: "Şu an üretilemeyenleri gizle",
-    hideInfeasibleHint: "Hesaplayıcının şu an üretemediği öğeleri gizler: tarifi olmayan bir hammadde pazarda eksik, ya da plan pazarda yok ve şu an tersine mühendislikle de elde edilemiyor.",
+    hideInfeasibleHint:
+      "Hesaplayıcının şu an üretemediği öğeleri gizler: tarifi olmayan bir hammadde pazarda eksik, ya da plan pazarda yok ve şu an tersine mühendislikle de elde edilemiyor.",
     infeasibleNow: "şu an üretilemez",
-    infeasibleNowHint: "Hesaplayıcı şu an plan kuramaz: pazarda tarifi olmayan bir hammadde eksik (ya da pazarda olmayan bir planın tersine mühendisliği için gereken). Sıralama eksiği son emrin fiyatıyla tahmin eder.",
+    infeasibleNowHint:
+      "Hesaplayıcı şu an plan kuramaz: pazarda tarifi olmayan bir hammadde eksik (ya da pazarda olmayan bir planın tersine mühendisliği için gereken). Sıralama eksiği son emrin fiyatıyla tahmin eder.",
     openInCalculator: "Hesaplayıcıda aç",
     loading: "Sıralama hesaplanıyor…",
     title: "Üretimi en kârlı olanlar",
     titleSelected: "En kârlı — seçili kategoriler ({{enabled}}/{{total}})",
     salesPerDay: "Satış/gün",
-    salesPerDayHint: "Günde satın alınan adet tahmini — listelenen emirlerden satılanın emir yaşına oranı. Alt sınır: tamamen satılan emirler artık görünmüyor.",
+    salesPerDayHint:
+      "Günde satın alınan adet tahmini — listelenen emirlerden satılanın emir yaşına oranı. Alt sınır: tamamen satılan emirler artık görünmüyor.",
     sold: "Satılan",
     soldWindows: "24 sa / 7 g / 30 g",
-    soldHint: "Son 24 saat, 7 ve 30 günde satış emirlerinden satılan adet — piyasa anlık görüntüleri arasında (6 saatte bir) sayılır. Alt sınır: görüntüler arasında tükenen emirler görünmez.",
+    soldHint:
+      "Son 24 saat, 7 ve 30 günde satış emirlerinden satılan adet — piyasa anlık görüntüleri arasında (6 saatte bir) sayılır. Alt sınır: görüntüler arasında tükenen emirler görünmez.",
     soldNoHistory: "Henüz geçmiş yok.",
     soldHistory: "{{since}} tarihinden beri geçmiş ({{days}} g) — daha uzun dönemler henüz eksik.",
     profitPerDay: "Kâr/gün",
     profitPerDayHint: "Kâr × günde gerçekten satılan adet (en fazla bir üretim hattının ürettiği kadar).",
     total: "Toplam: {{count}}",
-    description: "Üretim maliyeti becerilerinizle ham maddeye kadar: ham maddeler ve planlar bir çalıştırma için emirlerden alınır (yetmezse hesaplayıcının planına göre bazı ara ürünler hazır alınır, «kısmen satın alınır» işaretiyle; yine olmazsa öğe çıkar); satış fiyatı = gerçek fiyat (en ucuz emir ile 7 günlük ortalama işlem fiyatından düşük olanı; işlem yoksa en ucuz emir) ya da en ucuz emir, seçiciye göre. Ayrıntı için satıra tıklayın.",
+    description:
+      "Üretim maliyeti becerilerinizle ham maddeye kadar: ham maddeler ve planlar bir çalıştırma için emirlerden alınır (yetmezse hesaplayıcının planına göre bazı ara ürünler hazır alınır, «kısmen satın alınır» işaretiyle; yine olmazsa öğe çıkar); satış fiyatı = gerçek fiyat (en ucuz emir ile 7 günlük ortalama işlem fiyatından düşük olanı; işlem yoksa en ucuz emir) ya da en ucuz emir, seçiciye göre. Ayrıntı için satıra tıklayın.",
     categories: "Kategoriler:",
     worthUntil: "Şuna kadar kârlı, adet",
-    worthUntilHint: "Hammadde fiyatlarının artışı (piyasa emirlerine göre) kârı yemeden önce kaç adet üretmenin hâlâ kârlı olduğu: her ek üretim, satışta getirdiğinden fazlaya mal olmadığı sürece. Satış fiyatı sabit kabul edilir. Yalnızca geçerli sayfadaki satırlar için hesaplanır, bu yüzden bu sütun sıralanamaz. «—» ilk üretimde bile zarar demektir; «≥» sınırın hesaplama tavanının üzerinde olduğu anlamına gelir.",
-    worthUntilApprox: "Yaklaşık: yüklenen ilk emir sayfasının ötesinde hammadde fiyatı bilinen son emre göre tahmin edilir.",
+    worthUntilHint:
+      "Hammadde fiyatlarının artışı (piyasa emirlerine göre) kârı yemeden önce kaç adet üretmenin hâlâ kârlı olduğu: her ek üretim, satışta getirdiğinden fazlaya mal olmadığı sürece. Satış fiyatı sabit kabul edilir. Yalnızca geçerli sayfadaki satırlar için hesaplanır, bu yüzden bu sütun sıralanamaz. «—» ilk üretimde bile zarar demektir; «≥» sınırın hesaplama tavanının üzerinde olduğu anlamına gelir.",
+    worthUntilApprox:
+      "Yaklaşık: yüklenen ilk emir sayfasının ötesinde hammadde fiyatı bilinen son emre göre tahmin edilir.",
     sellBasis: "Satış fiyatı:",
     sellBasisReal: "Gerçek (7 günlük işlemler)",
     sellBasisAsk: "En ucuz emir",
     sellPriceReal: "Satış fiyatı (gerçek)",
     noDeals: "işlem yok",
     noDealsHint: "7 günde izlenen işlem yok — en ucuz emir kullanılır.",
-    realHint: "En ucuz emir {{ask}} · 7 günlük işlemler {{vwap}} ({{units}} adet) · fark {{diff}}. Gerçek fiyat ikisinden düşük olanıdır: satmak için en ucuz emirden pahalı olmamalısınız ve piyasa ortalama işlem fiyatını ödedi.",
+    realHint:
+      "En ucuz emir {{ask}} · 7 günlük işlemler {{vwap}} ({{units}} adet) · fark {{diff}}. Gerçek fiyat ikisinden düşük olanıdır: satmak için en ucuz emirden pahalı olmamalısınız ve piyasa ortalama işlem fiyatını ödedi.",
   },
   cheap: {
     title: "Anormal derecede ucuz emirler",
     loading: "Ucuz emirler aranıyor…",
-    description: "Olağan fiyatın çok altında verilmiş satış emirleri (yanlışlık ya da hızlı elden çıkarma). Satın alıp yeniden satabilirsiniz — ve durdukları sürece sıralamayı bozarlar. Olağan fiyat = ilk sayfadaki diğer emirlerin medyanı ile echoes.mobi haftalık ortalama işlem fiyatından düşük olanı. Almadan önce 🛒 içinde istasyonu kontrol edin.",
+    description:
+      "Olağan fiyatın çok altında verilmiş satış emirleri (yanlışlık ya da hızlı elden çıkarma). Satın alıp yeniden satabilirsiniz — ve durdukları sürece sıralamayı bozarlar. Olağan fiyat = ilk sayfadaki diğer emirlerin medyanı ile echoes.mobi haftalık ortalama işlem fiyatından düşük olanı. Almadan önce 🛒 içinde istasyonu kontrol edin.",
     item: "Eşya",
     price: "Ucuz fiyat",
     orders: "{{count}} emir, {{from}} itibaren",
     units: "Adet",
     normal: "Olağan fiyat",
-    normalHint: "İki tahminden düşük olanı: ilk sayfadaki diğer emirlerin medyanı (\"defter\") ve aykırı değerler hariç haftalık ortalama (\"haftalık\"). İkisini görmek için etiketin üzerine gelin.",
+    normalHint:
+      'İki tahminden düşük olanı: ilk sayfadaki diğer emirlerin medyanı ("defter") ve aykırı değerler hariç haftalık ortalama ("haftalık"). İkisini görmek için etiketin üzerine gelin.',
     bookRef: "Defter (diğer emirlerin medyanı): {{value}}",
     weeklyRef: "Haftalık ortalama: {{value}}",
     sourceBook: "defter",
@@ -264,9 +282,11 @@ const tr: Resource = {
     cost: "Hepsini al",
     profit: "Yeniden satış kârı",
     profitAfterFees: "Yeniden satış kârı (−%{{pct}})",
-    profitHint: "Tüm ucuz birimleri alıp olağan fiyattan satmak (açıksa ücretler düşülerek). Üst sınır — bu kadarının satılıp satılmayacağını \"Satış/gün\" gösterir.",
+    profitHint:
+      'Tüm ucuz birimleri alıp olağan fiyattan satmak (açıksa ücretler düşülerek). Üst sınır — bu kadarının satılıp satılmayacağını "Satış/gün" gösterir.',
     listed: "Verildi",
-    staleHint: "Bu bir piyasa anlık görüntüsü (6 saatte bir) — ucuz emirler gitmiş olabilir. \"Canlı yenile\"ye basın veya 🛒 açın.",
+    staleHint:
+      'Bu bir piyasa anlık görüntüsü (6 saatte bir) — ucuz emirler gitmiş olabilir. "Canlı yenile"ye basın veya 🛒 açın.',
     minDiscount: "İndirim en az",
     search: "Ada göre ara",
   },
@@ -279,7 +299,8 @@ const tr: Resource = {
     craftCost: "Üretim maliyeti",
     profit: "Kâr",
     margin: "Marj",
-    ingredientsNote: "Malzeme ve plan fiyatları pazar emirlerinden («Elle fiyatlar» açıkken sizinkiler). {{cost}} — güncel maliyet.",
+    ingredientsNote:
+      "Malzeme ve plan fiyatları pazar emirlerinden («Elle fiyatlar» açıkken sizinkiler). {{cost}} — güncel maliyet.",
   },
   freshness: {
     today: "bugün güncellendi",
@@ -316,7 +337,8 @@ const tr: Resource = {
     heatmap: "Ne zaman satılıyor (gün × 6 sa, yerel saat)",
     heatmapSoon: "{{date}} sonrasında görünür — 14 günlük geçmiş gerekir.",
     missing: "Bu eşya için henüz piyasa geçmişi yok — her 6 saatte bir toplanır.",
-    probableHint: "“Muhtemel” — emir süresi dolmadan kayboldu (emirler 7 gün yaşar): satın alındı ya da iptal edildi — ayırt edilemez.",
+    probableHint:
+      "“Muhtemel” — emir süresi dolmadan kayboldu (emirler 7 gün yaşar): satın alındı ya da iptal edildi — ayırt edilemez.",
   },
   deals: {
     summary: "{{deals}} satış, {{units}} adet, ort. {{avg}}, toplam {{total}}",
@@ -341,12 +363,14 @@ const tr: Resource = {
     error: "Emirler yüklenemedi",
     fillOk: "{{needed}} adet al: {{cost}} (ort. {{avg}}/adet, {{orders}} emir)",
     fillPartial: "{{needed}} adet alınamaz: yalnızca {{filled}} adet, {{cost}}",
-    fillPartialMore: "İlk sayfa {{needed}} adedin yalnızca {{filled}} adedini karşılıyor ({{cost}}), sonrası daha pahalı",
+    fillPartialMore:
+      "İlk sayfa {{needed}} adedin yalnızca {{filled}} adedini karşılıyor ({{cost}}), sonrası daha pahalı",
     vsCalcOverride: "Hesaplama {{price}}/adet kullanır — elle girilen fiyat · emir defteri {{diff}}",
     salesPerDay: "Satış ≈ {{value}} adet/gün",
     sold30: "Satılan: 24 sa — {{day}}, 7 g — {{week}}, 30 g — {{month}}",
     soldPrices: "Satış fiyatları",
-    soldPricesHint: "Takip edilen adetlerin satıldığı fiyatlar (emir kendi fiyatından satılır): ortalama ve en düşükten en yükseğe.",
+    soldPricesHint:
+      "Takip edilen adetlerin satıldığı fiyatlar (emir kendi fiyatından satılır): ortalama ve en düşükten en yükseğe.",
     soldPriceAvg: "{{window}} — ort. {{avg}}",
     soldPriceRange: "{{window}} — ort. {{avg}} ({{min}} – {{max}})",
     soldVsSellBelow: "{{window}} ortalaması şu anki en ucuz emrin %{{pct}} altında",
@@ -360,7 +384,8 @@ const tr: Resource = {
   },
   limit: {
     title: "Ne kadar üretmek kârlı",
-    titleHint: "Ucuz malzeme emirleri tükenir, bu yüzden her sonraki birim daha pahalıya gelir. Burada üretimin hangi miktarda kâr etmeyi bıraktığını ve her malzemeyi hangi fiyata kadar almaya değdiğini görürsünüz.",
+    titleHint:
+      "Ucuz malzeme emirleri tükenir, bu yüzden her sonraki birim daha pahalıya gelir. Burada üretimin hangi miktarda kâr etmeyi bıraktığını ve her malzemeyi hangi fiyata kadar almaya değdiğini görürsünüz.",
     ok: "{{qty}} adede kadar üretmek kârlı.",
     capped: "{{qty}} adet ve fazlası bile kârlı.",
     profit: "Kâr: {{profit}}",
@@ -373,7 +398,8 @@ const tr: Resource = {
     marketEnds: "Bundan sonra pazarda malzeme kalmıyor.",
     cappedExplain: "Malzeme fiyatları neredeyse artmıyor — tek sınır pazarın ne kadar alacağı.",
     demand: "Pazar günde ≈ {{n}} adet alıyor.",
-    demandHint: "Bitmiş ürünün emirlerinden tahmin (alt sınır). Daha fazla üretirseniz satış uzar ya da fiyatı düşürmeniz gerekir.",
+    demandHint:
+      "Bitmiş ürünün emirlerinden tahmin (alt sınır). Daha fazla üretirseniz satış uzar ya da fiyatı düşürmeniz gerekir.",
     loadingMore: "Daha pahalı emirler yükleniyor — sayı değişebilir.",
     apply: "{{qty}} adet için hesapla",
     tableIntro: "Bu miktar için ne almalı:",
@@ -385,8 +411,10 @@ const tr: Resource = {
     nextPrice: "Sonraki emir",
     nextPriceHint: "Pazardaki bir sonraki, daha pahalı fiyat: bundan almanıza gerek yok.",
     noNext: "—",
-    skillsUnset: "Endüstri yetenekleri ayarlanmamış — %50'ye kadar fazla malzeme gider ve üretim olduğundan pahalı görünür.",
-    overLimit: "{{qty}} adet hesaplıyorsun, ama yalnızca {{limit}} adet kârlı — son {{extra}} adet yaklaşık {{loss}} zarar ettirir.",
+    skillsUnset:
+      "Endüstri yetenekleri ayarlanmamış — %50'ye kadar fazla malzeme gider ve üretim olduğundan pahalı görünür.",
+    overLimit:
+      "{{qty}} adet hesaplıyorsun, ama yalnızca {{limit}} adet kârlı — son {{extra}} adet yaklaşık {{loss}} zarar ettirir.",
     copyList: "Listeyi kopyala",
     copied: "Liste kopyalandı",
     copyFailed: "Kopyalanamadı",

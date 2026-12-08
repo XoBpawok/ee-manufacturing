@@ -184,7 +184,18 @@ function makeTime(data: GameData, books: Books, overrides: Map<number, number>, 
  * Sales/day and profit/day come from the sell orders' sold counts (see salesPerDay).
  */
 export function rankCraftProfits(params: RatingParams): CraftProfit[] {
-  const { data, books, priceOverrides, levels, limit, enabledCategories, asOf = Date.now(), sales, saleFee = 0, sellBasis = "ask" } = params;
+  const {
+    data,
+    books,
+    priceOverrides,
+    levels,
+    limit,
+    enabledCategories,
+    asOf = Date.now(),
+    sales,
+    saleFee = 0,
+    sellBasis = "ask",
+  } = params;
   const time = makeTime(data, books, priceOverrides, levels);
   // Cost per unit of one run: the chain flattened to raw materials, each bought off the
   // book for its total quantity (as «Вигідно до» prices run 1); null = cannot be made.
@@ -217,7 +228,11 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
     if (seen.has(itemId)) return false;
     seen.add(itemId);
     const recipe = data.recipeByItemId.get(itemId)!;
-    if (recipe.kind === "manufacture" && recipe.blueprintId !== 0 && !buyCost(books, priceOverrides, recipe.blueprintId, 1).known)
+    if (
+      recipe.kind === "manufacture" &&
+      recipe.blueprintId !== 0 &&
+      !buyCost(books, priceOverrides, recipe.blueprintId, 1).known
+    )
       return true;
     return recipe.materials.some((m) => data.recipeByItemId.has(m.id) && craftsBlueprint(m.id, seen));
   };
@@ -297,8 +312,7 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
   }
   // Profit/day first (what the market actually pays), unknown sales last, then ISK/h.
   out.sort(
-    (a, b) =>
-      (b.profitPerDay ?? -Infinity) - (a.profitPerDay ?? -Infinity) || b.profitPerHour - a.profitPerHour,
+    (a, b) => (b.profitPerDay ?? -Infinity) - (a.profitPerDay ?? -Infinity) || b.profitPerHour - a.profitPerHour,
   );
   return limit == null ? out : out.slice(0, limit);
 }

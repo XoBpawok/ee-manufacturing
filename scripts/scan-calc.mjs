@@ -68,7 +68,13 @@ function scan(ref, name) {
 }
 
 const fmt = (x) =>
-  x == null ? "—" : Math.abs(x) >= 1e9 ? `${(x / 1e9).toFixed(2)}B` : Math.abs(x) >= 1e6 ? `${(x / 1e6).toFixed(2)}M` : x.toFixed(0);
+  x == null
+    ? "—"
+    : Math.abs(x) >= 1e9
+      ? `${(x / 1e9).toFixed(2)}B`
+      : Math.abs(x) >= 1e6
+        ? `${(x / 1e6).toFixed(2)}M`
+        : x.toFixed(0);
 const pct = (a, b) => (a ? `${(((b - a) / a) * 100).toFixed(2)}%` : "");
 
 /**
@@ -80,7 +86,14 @@ const RUN_FALL_TOLERANCE = 0.05;
 
 /** Invariants one scan breaks, as {kind → [lines]}. */
 function invariants(s) {
-  const bad = { cycled: [], nonConverged: [], totalFalls: [], runCostFalls: [], ratingProfitNoRuns: [], ratingLossWithRuns: [] };
+  const bad = {
+    cycled: [],
+    nonConverged: [],
+    totalFalls: [],
+    runCostFalls: [],
+    ratingProfitNoRuns: [],
+    ratingLossWithRuns: [],
+  };
   for (const [id, it] of Object.entries(s.items)) {
     const tag = `${it.name} (${id})`;
     // Old code may not report passes (null): only a run that used every pass counts.
@@ -137,7 +150,10 @@ try {
     const baseBad = invariants(base);
     console.log(`\n=== ${base.label} → ${head.label} (orderbook ${head.fetchedAt}) ===`);
 
-    const fixed = [], broke = [], cost = [], unpriced = [];
+    const fixed = [],
+      broke = [],
+      cost = [],
+      unpriced = [];
     let cases = 0;
     for (const [id, h] of Object.entries(head.items)) {
       const b = base.items[id];
@@ -148,7 +164,8 @@ try {
         cases++;
         const tag = `${h.name} (${id}) ×${q}`;
         if (!br.feasible && hr.feasible) fixed.push(`${tag}: ${fmt(hr.total)}`);
-        else if (br.feasible && !hr.feasible) broke.push(`${tag}: was ${fmt(br.total)}, missing ${hr.unpriced.join(",")}`);
+        else if (br.feasible && !hr.feasible)
+          broke.push(`${tag}: was ${fmt(br.total)}, missing ${hr.unpriced.join(",")}`);
         else if (hr.feasible && Math.abs(hr.total - br.total) > 1e-6 * Math.max(1, br.total))
           cost.push({ tag, from: br.total, to: hr.total });
         if (!hr.feasible && !br.feasible && hr.unpriced.join() !== br.unpriced.join())
@@ -159,9 +176,11 @@ try {
     const ratingChanged = [];
     for (const [id, h] of Object.entries(head.items)) {
       const b = base.items[id];
-      const hr = h.rating, br = b?.rating;
+      const hr = h.rating,
+        br = b?.rating;
       if (!hr && !br) continue;
-      if (!hr || !br) ratingChanged.push({ d: Infinity, line: `${h.name} (${id}): ${br ? "dropped from" : "added to"} the rating` });
+      if (!hr || !br)
+        ratingChanged.push({ d: Infinity, line: `${h.name} (${id}): ${br ? "dropped from" : "added to"} the rating` });
       else if (Math.abs(hr.cost - br.cost) > 1e-6 * br.cost || hr.runs !== br.runs) {
         const flip = br.profit > 0 !== hr.profit > 0 ? (hr.profit > 0 ? " — NOW PROFITABLE" : " — NOW A LOSS") : "";
         ratingChanged.push({
@@ -174,13 +193,22 @@ try {
     console.log(`${cases} calculations compared`);
     printList("now feasible (fixed)", fixed);
     printList("now infeasible (BROKEN)", broke);
-    printList("cost changed (largest first)", cost.map((c) => `${c.tag}: ${fmt(c.from)} → ${fmt(c.to)} (${pct(c.from, c.to)})`));
+    printList(
+      "cost changed (largest first)",
+      cost.map((c) => `${c.tag}: ${fmt(c.from)} → ${fmt(c.to)} (${pct(c.from, c.to)})`),
+    );
     printList("missing items changed", unpriced);
-    printList("rating rows changed (largest first)", ratingChanged.sort((a, b) => b.d - a.d).map((r) => r.line));
+    printList(
+      "rating rows changed (largest first)",
+      ratingChanged.sort((a, b) => b.d - a.d).map((r) => r.line),
+    );
 
-    console.log(`\ninfo: auto-mode cycles resolved by pricing each plan: ${baseBad.cycled.length} → ${headBad.cycled.length} items`);
+    console.log(
+      `\ninfo: auto-mode cycles resolved by pricing each plan: ${baseBad.cycled.length} → ${headBad.cycled.length} items`,
+    );
     console.log("\n--- invariants: base → head ---");
-    for (const k of Object.keys(LABELS)) console.log(`${String(baseBad[k].length).padStart(5)} → ${String(headBad[k].length).padEnd(5)} ${LABELS[k]}`);
+    for (const k of Object.keys(LABELS))
+      console.log(`${String(baseBad[k].length).padStart(5)} → ${String(headBad[k].length).padEnd(5)} ${LABELS[k]}`);
     const newly = (k) => headBad[k].filter((l) => !baseBad[k].some((x) => x.split(":")[0] === l.split(":")[0]));
     for (const k of Object.keys(LABELS)) {
       const n = newly(k);

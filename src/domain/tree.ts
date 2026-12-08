@@ -91,7 +91,12 @@ function partialTake(
 }
 
 /** Planned partial buy of a build-mode item (params.partialBuy): this position's share. */
-function plannedTake(itemId: number, nodeQty: number, params: TreeParams, ctx: PriceCtx): { take: number; price: number } {
+function plannedTake(
+  itemId: number,
+  nodeQty: number,
+  params: TreeParams,
+  ctx: PriceCtx,
+): { take: number; price: number } {
   const total = params.partialBuy?.get(itemId) ?? 0;
   if (!(total > 0) || !ctx.left) return { take: 0, price: 0 };
   const left = ctx.left.get(itemId) ?? total;
@@ -144,10 +149,29 @@ function buildNode(
     // The share handed to this position covers it in full: a plain buy node.
     const buyCost = quantity * partial.price;
     return {
-      key: keyPath, itemId, name, type, iconUrl: icon, mode: "buy", craftable, recipeKind: null,
-      passRate: 1, quantity, runs: 0, attempts: 0, unitPrice: partial.price, priceKnown: true,
-      available: price.available, forcedBuild: false, partialBuyQty: 0, buyCost, jobCost: 0,
-      jobTime: 0, isBlueprint, nodeTotal: buyCost, children: [],
+      key: keyPath,
+      itemId,
+      name,
+      type,
+      iconUrl: icon,
+      mode: "buy",
+      craftable,
+      recipeKind: null,
+      passRate: 1,
+      quantity,
+      runs: 0,
+      attempts: 0,
+      unitPrice: partial.price,
+      priceKnown: true,
+      available: price.available,
+      forcedBuild: false,
+      partialBuyQty: 0,
+      buyCost,
+      jobCost: 0,
+      jobTime: 0,
+      isBlueprint,
+      nodeTotal: buyCost,
+      children: [],
     };
   }
 
@@ -439,8 +463,7 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
   const qty = Math.max(1, params.desiredQty);
   const finished = quote(params.books, params.priceOverrides, params.rootItemId, qty);
   const buyFinishedCost = finished.known ? finished.cost : null;
-  const sellPrice =
-    params.priceOverrides.get(params.rootItemId) ?? lowestAsk(params.books, params.rootItemId) ?? null;
+  const sellPrice = params.priceOverrides.get(params.rootItemId) ?? lowestAsk(params.books, params.rootItemId) ?? null;
   const unpricedItems = [...unpricedMap.values()].sort((a, b) => a.itemId - b.itemId);
   const rootRecipe = root.mode === "build" ? params.data.recipeByItemId.get(params.rootItemId) : undefined;
   const producedQty = rootRecipe ? root.runs * rootRecipe.outputNumber : qty;
@@ -458,9 +481,7 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
     unitCraftCost: grandTotal / producedQty,
     totalTime,
     savings:
-      buyFinishedCost != null && unpricedItems.length === 0
-        ? buyFinishedCost - (grandTotal / producedQty) * qty
-        : null,
+      buyFinishedCost != null && unpricedItems.length === 0 ? buyFinishedCost - (grandTotal / producedQty) * qty : null,
     buyFinishedCost,
     sellPrice,
     unpricedItems,

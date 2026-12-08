@@ -23,7 +23,11 @@ describe("realSellPrice", () => {
 
 describe("parseSales", () => {
   it("reads files from before probable sales and real prices were tracked", () => {
-    const s = parseSales({ updated_at: "2026-12-07T00:00:00Z", started_at: "2026-12-05T00:00:00Z", items: { 7: [1, 2, 3] } });
+    const s = parseSales({
+      updated_at: "2026-12-07T00:00:00Z",
+      started_at: "2026-12-05T00:00:00Z",
+      items: { 7: [1, 2, 3] },
+    });
     expect(s.probable.size).toBe(0);
     expect(s.real.size).toBe(0);
   });

@@ -8,7 +8,17 @@ describe("parseOrderBook", () => {
       orders: [
         { order_id: 1, bid: 0, price: 20, vol_remaining: 2, vol_entered: 4, station_id: 1 },
         { order_id: 2, bid: 1, price: 5, vol_remaining: 9, vol_entered: 9, station_id: 1 },
-        { order_id: 3, bid: 0, price: 10, vol_remaining: null, vol_remaining_unlimited: true, vol_entered: null, vol_entered_unlimited: true, station_id: 2, npc: true },
+        {
+          order_id: 3,
+          bid: 0,
+          price: 10,
+          vol_remaining: null,
+          vol_remaining_unlimited: true,
+          vol_entered: null,
+          vol_entered_unlimited: true,
+          station_id: 2,
+          npc: true,
+        },
       ],
     });
     expect(book.orders.map((o) => o.price)).toEqual([10, 20]);
@@ -19,7 +29,17 @@ describe("parseOrderBook", () => {
 
   it("reads issue_date as UTC", () => {
     const book = parseOrderBook({
-      orders: [{ order_id: 1, bid: 0, price: 1, vol_remaining: 1, vol_entered: 2, station_id: 1, issue_date: "2026-12-04T13:26:18" }],
+      orders: [
+        {
+          order_id: 1,
+          bid: 0,
+          price: 1,
+          vol_remaining: 1,
+          vol_entered: 2,
+          station_id: 1,
+          issue_date: "2026-12-04T13:26:18",
+        },
+      ],
     });
     expect(book.orders[0].issuedAt).toBe(Date.UTC(2026, 11, 4, 13, 26, 18));
   });
@@ -33,7 +53,17 @@ describe("parseSnapshot", () => {
   it("reads entered/issued, and old two-field orders without them", () => {
     const { books } = parseSnapshot({
       fetched_at: "2026-12-05T00:00:00Z",
-      books: { "7": { m: 0, o: [[10, 2, 5, 1_700_000_000], [11, 3], [12, -1], [13, 1, 1, -1]] } },
+      books: {
+        "7": {
+          m: 0,
+          o: [
+            [10, 2, 5, 1_700_000_000],
+            [11, 3],
+            [12, -1],
+            [13, 1, 1, -1],
+          ],
+        },
+      },
     });
     const [a, b, npc, undated] = books.get(7)!.orders;
     expect(a).toMatchObject({ remaining: 2, entered: 5, issuedAt: 1_700_000_000_000 });
@@ -53,7 +83,9 @@ describe("fetchAllBooks", () => {
       return {
         ok: true,
         status: 200,
-        json: async () => ({ orders: [{ order_id: id, bid: 0, price: id, vol_remaining: 1, vol_entered: 1, station_id: 1 }] }),
+        json: async () => ({
+          orders: [{ order_id: id, bid: 0, price: id, vol_remaining: 1, vol_entered: 1, station_id: 1 }],
+        }),
       } as unknown as Response;
     });
     const fallback = new Map([[102, { orders: [], hasMore: false }]]);
@@ -73,7 +105,12 @@ describe("fetchAllBooks", () => {
       return { ok: true, status: 200, json: async () => ({ orders: [] }) } as unknown as Response;
     });
     const ids = Array.from({ length: 100 }, (_, i) => 500 + i);
-    await fetchAllBooks(ids, null, () => {}, () => calls >= 10);
+    await fetchAllBooks(
+      ids,
+      null,
+      () => {},
+      () => calls >= 10,
+    );
     expect(calls).toBeLessThan(30);
   });
 });

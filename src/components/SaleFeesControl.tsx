@@ -84,7 +84,15 @@ export function SaleFeesControl() {
   );
 
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "rgba(255,255,255,0.85)", whiteSpace: "nowrap" }}>
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 8,
+        color: "rgba(255,255,255,0.85)",
+        whiteSpace: "nowrap",
+      }}
+    >
       <Switch size="small" checked={fees.enabled} onChange={(on) => setFees({ enabled: on })} />
       <Popover title={t("fees.title")} content={content} trigger="click" placement="bottomRight">
         <span style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>

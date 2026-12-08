@@ -103,7 +103,13 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
       const r = computeCalculation({ ...calc, desiredQty: k * out });
       const needsMore = new Set(r.needsMore);
       needsMore.delete(calc.rootItemId); // the finished item's depth does not matter here
-      p = { cost: r.summary.grandTotal, feasible: r.summary.feasible, time: r.summary.totalTime, tree: r.tree, needsMore };
+      p = {
+        cost: r.summary.grandTotal,
+        feasible: r.summary.feasible,
+        time: r.summary.totalTime,
+        tree: r.tree,
+        needsMore,
+      };
       probes.set(k, p);
     }
     return p;
@@ -193,11 +199,7 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
 }
 
 /** Bought items of a tree (blueprints included), with the dearest order each one takes. */
-export function ingredientLimits(
-  root: BuildNode,
-  books: Books,
-  overrides: Map<number, number>,
-): IngredientLimit[] {
+export function ingredientLimits(root: BuildNode, books: Books, overrides: Map<number, number>): IngredientLimit[] {
   const byId = new Map<number, IngredientLimit>();
   const add = (n: BuildNode, quantity: number): void => {
     const acc = byId.get(n.itemId);

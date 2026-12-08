@@ -77,7 +77,12 @@ export function FacilityCard({
   const upgradeRow = (u: FacilityUpgrade) => {
     const level = Math.min(setup.levels[u.key] ?? 0, u.values.length);
     const options = Array.from({ length: u.values.length + 1 }, (_, i) => ({
-      label: <BonusOption top={u.kind === "module" ? ROMAN[i] : String(i)} lines={i > 0 ? [short(u.channel, u.values[i - 1])] : []} />,
+      label: (
+        <BonusOption
+          top={u.kind === "module" ? ROMAN[i] : String(i)}
+          lines={i > 0 ? [short(u.channel, u.values[i - 1])] : []}
+        />
+      ),
       value: i,
     }));
     return (
@@ -100,7 +105,12 @@ export function FacilityCard({
     const total = bonuses.get(ch) ?? 0;
     const parts = facilityBreakdown(facilities, setup, ch);
     const partLabel = (p: (typeof parts)[number]) => {
-      const level = p.kind === "module" ? ` ${ROMAN[p.level]}` : p.kind === "corptech" ? ` (${t("skills.levelShort", { level: p.level })})` : "";
+      const level =
+        p.kind === "module"
+          ? ` ${ROMAN[p.level]}`
+          : p.kind === "corptech"
+            ? ` (${t("skills.levelShort", { level: p.level })})`
+            : "";
       return `${name(p.names)}${level} ${short(ch, p.points)}`;
     };
     const base = typicalPassRate[ch];
@@ -118,7 +128,11 @@ export function FacilityCard({
         {total > 0 && base != null && REVERSE_CHANNELS.includes(ch) && (
           <div>
             <Text type="secondary" style={{ fontSize: 12 }}>
-              {t("facility.rateExample", { from: pct(base), to: pct(boostedPassRate(base, total)), mult: fmt(1 + total / 100) })}
+              {t("facility.rateExample", {
+                from: pct(base),
+                to: pct(boostedPassRate(base, total)),
+                mult: fmt(1 + total / 100),
+              })}
             </Text>
           </div>
         )}
@@ -165,7 +179,10 @@ export function FacilityCard({
             onChange={setBuilding}
             style={{ minWidth: 320 }}
             popupMatchSelectWidth={false}
-            options={facilities.buildings.map((b) => ({ value: b.key, label: `${name(b.names)} — ${buildingBonus(b.base)}` }))}
+            options={facilities.buildings.map((b) => ({
+              value: b.key,
+              label: `${name(b.names)} — ${buildingBonus(b.base)}`,
+            }))}
           />
         </Space>
         <Text type="secondary" style={{ fontSize: 12 }}>

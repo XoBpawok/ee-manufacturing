@@ -1,5 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Button, Card, Input, InputNumber, Progress, Space, Spin, Table, Tag, Tooltip, Typography, message } from "antd";
+import {
+  Alert,
+  Button,
+  Card,
+  Input,
+  InputNumber,
+  Progress,
+  Space,
+  Spin,
+  Table,
+  Tag,
+  Tooltip,
+  Typography,
+  message,
+} from "antd";
 import { CloudDownloadOutlined, ReloadOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -43,7 +57,11 @@ interface Row extends Anomaly {
   perDay: number | null;
 }
 
-function nullsLast(a: number | null | undefined, b: number | null | undefined, order?: "ascend" | "descend" | null): number {
+function nullsLast(
+  a: number | null | undefined,
+  b: number | null | undefined,
+  order?: "ascend" | "descend" | null,
+): number {
   if (a == null && b == null) return 0;
   if (a == null) return order === "ascend" ? 1 : -1;
   if (b == null) return order === "ascend" ? -1 : 1;
@@ -85,7 +103,9 @@ function buildColumns(t: TFunction, feeFraction: number, now: number, locale: st
       align: "right",
       render: (_, r) => (
         <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
-          <Text strong type="success">{formatISK(r.avgPrice)}</Text>
+          <Text strong type="success">
+            {formatISK(r.avgPrice)}
+          </Text>
           {r.orders.length > 1 && (
             <Text type="secondary" style={{ fontSize: 11 }}>
               {t("cheap.orders", { count: r.orders.length, from: formatISK(r.orders[0].price) })}
@@ -255,7 +275,10 @@ export function CheapOrdersPage() {
     return q ? anomalies.filter((r) => r.name.toLowerCase().includes(q)) : anomalies;
   }, [anomalies, search]);
 
-  const columns = useMemo(() => buildColumns(t, feeFraction, asOf, i18n.language), [t, feeFraction, asOf, i18n.language]);
+  const columns = useMemo(
+    () => buildColumns(t, feeFraction, asOf, i18n.language),
+    [t, feeFraction, asOf, i18n.language],
+  );
 
   if (loading) {
     return (
@@ -314,9 +337,7 @@ export function CheapOrdersPage() {
       {!snapshot && !refresh && (
         <Alert style={{ marginTop: 12 }} type="error" showIcon message={t("rating.snapshotMissing")} />
       )}
-      {snapshot && !isLive && (
-        <Alert style={{ marginTop: 12 }} type="info" showIcon message={t("cheap.staleHint")} />
-      )}
+      {snapshot && !isLive && <Alert style={{ marginTop: 12 }} type="info" showIcon message={t("cheap.staleHint")} />}
       <Space style={{ marginTop: 12 }} wrap>
         <span>
           {t("cheap.minDiscount")}{" "}

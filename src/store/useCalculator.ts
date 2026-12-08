@@ -2,12 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { loadGameData } from "../api/client";
 import type { GameData } from "../api/types";
-import {
-  computeCalculation,
-  subtreeItemIds,
-  type BuildNode,
-  type TreeSummary,
-} from "../domain/tree";
+import { computeCalculation, subtreeItemIds, type BuildNode, type TreeSummary } from "../domain/tree";
 import { lowestAsks, salesPerDay } from "../domain/orderbook";
 import { bestPerDay, observedPerDay, type SalesData } from "../domain/sales";
 import { loadSales } from "../api/sales";
@@ -157,7 +152,6 @@ export interface Calculator {
   pricesLoading: boolean;
   setPriceOverride: (itemId: number, price: number) => void;
 
-
   tree: BuildNode | null;
   summary: TreeSummary | null;
   /** How many units are still worth crafting and selling, and up to which price to buy. */
@@ -250,10 +244,7 @@ export function useCalculator(): Calculator {
   const booksReady = itemIds.length > 0 && market.pending === 0;
 
   // overrides are a fresh Map on every render of usePrices: key the memo on their content.
-  const overridesKey = useMemo(
-    () => JSON.stringify([...priceOverrides].sort((a, b) => a[0] - b[0])),
-    [priceOverrides],
-  );
+  const overridesKey = useMemo(() => JSON.stringify([...priceOverrides].sort((a, b) => a[0] - b[0])), [priceOverrides]);
 
   const calcResult = useMemo(() => {
     if (!data || !booksReady) return null;
@@ -268,7 +259,18 @@ export function useCalculator(): Calculator {
       auto,
       manualBuildSet,
     });
-  }, [data, booksReady, rootItemId, desiredQty, skillLevels, materialEfficiency, market.books, overridesKey, auto, manualBuildSet]);
+  }, [
+    data,
+    booksReady,
+    rootItemId,
+    desiredQty,
+    skillLevels,
+    materialEfficiency,
+    market.books,
+    overridesKey,
+    auto,
+    manualBuildSet,
+  ]);
 
   const { feeFraction } = useSaleFees();
   const sellPrice = calcResult?.summary.sellPrice ?? null;
@@ -306,8 +308,7 @@ export function useCalculator(): Calculator {
     void loadSales().then(setSales);
   }, []);
   const finishedSalesPerDay = useMemo(
-    () =>
-      bestPerDay(salesPerDay(market.books.get(rootItemId), Date.now()), observedPerDay(sales, rootItemId)),
+    () => bestPerDay(salesPerDay(market.books.get(rootItemId), Date.now()), observedPerDay(sales, rootItemId)),
     [market.books, rootItemId, sales],
   );
   const [productionLines, setProductionLines] = useProductionLines();

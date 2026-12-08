@@ -53,7 +53,12 @@ const naglfar: Recipe = {
 const all = (lvl: number): SkillLevels => new Map(ALL.map((n) => [n, lvl]));
 // Valid in-game combination (Advanced needs base ≥4); verified via /estimate: amend 127.
 const partial: SkillLevels = new Map([
-  [DN, 4], [ADN, 1], [EDN, 0], [CAP, 4], [ACAP, 0], [ECAP, 0],
+  [DN, 4],
+  [ADN, 1],
+  [EDN, 0],
+  [CAP, 4],
+  [ACAP, 0],
+  [ECAP, 0],
 ]);
 
 describe("materialAmend / effectiveQuantity / effectiveTime (game formula)", () => {
@@ -92,11 +97,7 @@ describe("materialAmend / effectiveQuantity / effectiveTime (game formula)", () 
 });
 
 describe("skillPrerequisite / isSkillUnlocked / effectiveSkillLevel", () => {
-  const names = [
-    "Dreadnought Manufacture",
-    "Advanced Dreadnought Manufacture",
-    "Expert Dreadnought Manufacture",
-  ];
+  const names = ["Dreadnought Manufacture", "Advanced Dreadnought Manufacture", "Expert Dreadnought Manufacture"];
 
   it("базовий скіл не має передумов", () => {
     expect(skillPrerequisite(names[0])).toBeNull();
@@ -114,7 +115,10 @@ describe("skillPrerequisite / isSkillUnlocked / effectiveSkillLevel", () => {
     expect(effectiveSkillLevel(names[1], levels)).toBe(0);
   });
   it("адвансед розблокований, якщо базовий =4", () => {
-    const levels: SkillLevels = new Map([[names[0], 4], [names[1], 3]]);
+    const levels: SkillLevels = new Map([
+      [names[0], 4],
+      [names[1], 3],
+    ]);
     expect(isSkillUnlocked(names[1], levels)).toBe(true);
     expect(effectiveSkillLevel(names[1], levels)).toBe(3);
   });
@@ -140,4 +144,3 @@ describe("skillPrerequisite / isSkillUnlocked / effectiveSkillLevel", () => {
     expect(effectiveSkillLevel(names[2], new Map())).toBe(MAX_SKILL_LEVEL);
   });
 });
-
