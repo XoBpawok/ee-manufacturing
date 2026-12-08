@@ -12,6 +12,8 @@ import { useSaleFees } from "./saleFees";
 import { useProductionLines } from "./productionLines";
 import { usePrices } from "./usePrices";
 import { useMarketBooks } from "./useMarketBooks";
+import { useCorpBooks } from "./corpStock";
+import { corpUnits } from "../domain/corpStock";
 import { NO_OVERRIDES, useManualPrices } from "./manualPrices";
 import type { PriceEntry } from "../api/prices";
 import { useSkillProfile } from "./skillProfile";
@@ -163,6 +165,8 @@ export interface Calculator {
   priceMeta: Map<number, PriceEntry>;
   /** Cheapest live sell order per item ("market value" captions). */
   marketPrices: Map<number, number>;
+  /** Units of a shopping-list item bought from the corp stock ("corp market" switch). */
+  corpTake: Map<number, number>;
   /** Order books: items still loading (first page), loaded, and loading deeper pages. */
   ordersPending: number;
   ordersTotal: number;
@@ -260,6 +264,8 @@ export function useCalculator(): Calculator {
   );
   const [wantMore, setWantMore] = useState<Set<number>>(new Set());
   const market = useMarketBooks(itemIds, wantMore);
+  // Corp market stock joins the books (when switched on): bought first at the same price.
+  const books = useCorpBooks(market.books, data);
   const booksReady = itemIds.length > 0 && market.pending === 0;
 
   // overrides are a fresh Map on every render of usePrices: key the memo on their content.
@@ -273,7 +279,7 @@ export function useCalculator(): Calculator {
       desiredQty,
       levels: skillLevels,
       materialEfficiency,
-      books: market.books,
+      books,
       priceOverrides,
       auto,
       manualBuildSet,
@@ -285,7 +291,7 @@ export function useCalculator(): Calculator {
     desiredQty,
     skillLevels,
     materialEfficiency,
-    market.books,
+    books,
     overridesKey,
     auto,
     manualBuildSet,
@@ -300,7 +306,7 @@ export function useCalculator(): Calculator {
       rootItemId,
       levels: skillLevels,
       materialEfficiency,
-      books: market.books,
+      books,
       priceOverrides,
       auto,
       manualBuildSet,
@@ -320,7 +326,17 @@ export function useCalculator(): Calculator {
   const buildSet = calcResult?.buildSet ?? manualBuildSet;
   const tree = calcResult?.tree ?? null;
   const summary = calcResult?.summary ?? null;
-  const marketPrices = useMemo(() => lowestAsks(market.books), [market.books]);
+  const marketPrices = useMemo(() => lowestAsks(books), [books]);
+  // Units of each bought material that come from the corp stock (walking the book cheapest-first).
+  const corpTake = useMemo(() => {
+    const out = new Map<number, number>();
+    for (const m of summary?.shoppingList ?? []) {
+      if (priceOverrides.has(m.itemId)) continue;
+      const n = corpUnits(books.get(m.itemId), m.quantity);
+      if (n > 0) out.set(m.itemId, n);
+    }
+    return out;
+  }, [summary, books, overridesKey]);
   // Same demand estimate as the rating: the larger of order-based and tracked 7-day sales.
   const [sales, setSales] = useState<SalesData | null>(null);
   useEffect(() => {
@@ -356,6 +372,7 @@ export function useCalculator(): Calculator {
     priceOverrides,
     priceMeta,
     marketPrices,
+    corpTake,
     ordersPending: market.pending,
     ordersTotal: itemIds.length,
     ordersLoadingMore: market.loadingMore,

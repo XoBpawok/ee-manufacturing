@@ -233,6 +233,7 @@ export function CalculatorPage() {
                     priceOverrides={calc.priceOverrides}
                     priceMeta={calc.priceMeta}
                     marketPrices={calc.marketPrices}
+                    corpTake={calc.corpTake}
                     pricesLoading={calc.pricesLoading}
                     editable={calc.manualPrices}
                     desiredQty={calc.desiredQty}
@@ -252,6 +253,7 @@ export function CalculatorPage() {
                     }
                   />
                   <Collapse
+                    defaultActiveKey={["tree"]}
                     items={[
                       {
                         key: "tree",
@@ -268,6 +270,7 @@ export function CalculatorPage() {
                             marketPrices={calc.marketPrices}
                             pricesLoading={calc.pricesLoading}
                             editable={calc.manualPrices}
+                            onOpenItem={calc.setRootItemId}
                           />
                         ),
                       },

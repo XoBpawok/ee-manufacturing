@@ -7,6 +7,7 @@ import { blockRussianFederation } from "./geo/blockRussia";
 import App from "./App";
 import { ManualPricesProvider } from "./store/manualPrices";
 import { SaleFeesProvider } from "./store/saleFees";
+import { CorpStockProvider } from "./store/corpStock";
 import { SkillProfileProvider } from "./store/skillProfile";
 import { FacilityProfileProvider } from "./store/facilityProfile";
 import { SkillsPage } from "./pages/SkillsPage";
@@ -21,23 +22,25 @@ void blockRussianFederation();
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ManualPricesProvider>
-      <SaleFeesProvider>
-        <SkillProfileProvider>
-          <FacilityProfileProvider>
-            <HashRouter>
-              <Routes>
-                <Route path="/" element={<App />}>
-                  <Route index element={<CalculatorPage />} />
-                  <Route path="rating" element={<RatingPage />} />
-                  <Route path="cheap" element={<CheapOrdersPage />} />
-                  <Route path="skills" element={<SkillsPage />} />
-                  <Route path="facility" element={<FacilityPage />} />
-                </Route>
-              </Routes>
-            </HashRouter>
-          </FacilityProfileProvider>
-        </SkillProfileProvider>
-      </SaleFeesProvider>
+      <CorpStockProvider>
+        <SaleFeesProvider>
+          <SkillProfileProvider>
+            <FacilityProfileProvider>
+              <HashRouter>
+                <Routes>
+                  <Route path="/" element={<App />}>
+                    <Route index element={<CalculatorPage />} />
+                    <Route path="rating" element={<RatingPage />} />
+                    <Route path="cheap" element={<CheapOrdersPage />} />
+                    <Route path="skills" element={<SkillsPage />} />
+                    <Route path="facility" element={<FacilityPage />} />
+                  </Route>
+                </Routes>
+              </HashRouter>
+            </FacilityProfileProvider>
+          </SkillProfileProvider>
+        </SaleFeesProvider>
+      </CorpStockProvider>
     </ManualPricesProvider>
   </React.StrictMode>,
 );

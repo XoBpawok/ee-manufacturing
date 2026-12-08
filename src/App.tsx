@@ -16,6 +16,7 @@ import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { LanguagePrompt } from "./components/LanguagePrompt";
 import { FeedbackButton } from "./components/FeedbackButton";
 import { SaleFeesControl } from "./components/SaleFeesControl";
+import { CorpStockControl } from "./components/CorpStockControl";
 import { useManualPrices } from "./store/manualPrices";
 
 const { Header, Content } = Layout;
@@ -120,6 +121,7 @@ export default function App() {
                 style={{ flex: 1, minWidth: 0 }}
               />
               {manualSwitch}
+              <CorpStockControl />
               <SaleFeesControl />
               <LanguageSwitcher />
             </>
@@ -189,6 +191,7 @@ export default function App() {
             >
               <Space direction="vertical" size="large">
                 {manualSwitch}
+                <CorpStockControl />
                 <SaleFeesControl />
                 <LanguageSwitcher />
               </Space>

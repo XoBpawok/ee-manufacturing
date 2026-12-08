@@ -1,5 +1,5 @@
 import { computeCalculation, type BuildNode, type CalcParams } from "./tree";
-import type { Books } from "./orderbook";
+import { byFillOrder, type Books } from "./orderbook";
 
 /**
  * "Up to where does crafting pay off?"
@@ -229,10 +229,11 @@ export function ingredientLimits(root: BuildNode, books: Books, overrides: Map<n
 
   for (const ing of byId.values()) {
     if (overrides.has(ing.itemId)) continue; // fixed price, any quantity
-    const orders = [...(books.get(ing.itemId)?.orders ?? [])].sort((a, b) => a.price - b.price);
+    const orders = [...(books.get(ing.itemId)?.orders ?? [])].sort(byFillOrder);
     let left = ing.quantity;
     for (let i = 0; i < orders.length && left > 1e-9; i++) {
-      ing.maxPrice = orders[i].price;
+      // max, not last: a "corp only" order is bought first whatever its price
+      ing.maxPrice = i === 0 ? orders[i].price : Math.max(ing.maxPrice, orders[i].price);
       left -= orders[i].remaining;
     }
     ing.nextPrice = orders.find((o) => o.price > ing.maxPrice)?.price ?? null;

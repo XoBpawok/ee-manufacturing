@@ -10,6 +10,15 @@ export interface SellOrder {
   npc: boolean;
   /** When the order was listed (ms since epoch); undefined when unknown. */
   issuedAt?: number;
+  /** Corp market stock (domain/corpStock.ts), not a market order: bought from, never a sell price. */
+  corp?: boolean;
+  /** Bought before every other order whatever its price ("corp market only" mode). */
+  first?: boolean;
+}
+
+/** Order in which a book is bought from: `first` orders, then cheapest first (stable). */
+export function byFillOrder(a: SellOrder, b: SellOrder): number {
+  return (b.first ? 1 : 0) - (a.first ? 1 : 0) || a.price - b.price;
 }
 
 /** Sell side of an item's order book, as far as it is loaded. */
@@ -35,11 +44,11 @@ export interface FillResult {
 }
 
 /**
- * Walks the sell orders from the cheapest and buys up to `needed` units.
- * Orders need not be pre-sorted.
+ * Walks the sell orders from the cheapest (`first` orders before all) and buys up to `needed`
+ * units. Orders need not be pre-sorted.
  */
 export function fillFromOrders(orders: SellOrder[], needed: number): FillResult {
-  const sorted = [...orders].sort((a, b) => a.price - b.price);
+  const sorted = [...orders].sort(byFillOrder);
   let left = Math.max(0, needed);
   let cost = 0;
   let ordersUsed = 0;
@@ -127,14 +136,17 @@ export function quote(books: Books, overrides: Map<number, number>, itemId: numb
   };
 }
 
-/** Cheapest live sell order — the price a seller has to match. */
+/** Cheapest live market sell order (corp stock aside) — the price a seller has to match. */
 export function lowestAsk(books: Books, itemId: number): number | undefined {
-  return books.get(itemId)?.orders[0]?.price;
+  return books.get(itemId)?.orders.find((o) => !o.corp)?.price;
 }
 
 /** Lowest asks of every loaded book, for "market value" captions. */
 export function lowestAsks(books: Books): Map<number, number> {
   const out = new Map<number, number>();
-  for (const [id, b] of books) if (b.orders.length > 0) out.set(id, b.orders[0].price);
+  for (const [id, b] of books) {
+    const p = b.orders.find((o) => !o.corp)?.price;
+    if (p != null) out.set(id, p);
+  }
   return out;
 }

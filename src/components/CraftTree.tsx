@@ -1,5 +1,6 @@
 import { InputNumber, Switch, Table, Tag, Tooltip, Typography } from "antd";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import type { ColumnsType } from "antd/es/table";
 import type { BuildNode } from "../domain/tree";
 import { formatDuration, formatISK, formatISKExact, formatQuantity } from "../domain/format";
@@ -22,6 +23,8 @@ interface Props {
   pricesLoading?: boolean;
   /** Manual prices on: unit prices are editable. */
   editable: boolean;
+  /** Opens a craftable item in the calculator (its name is a link). */
+  onOpenItem?: (itemId: number) => void;
 }
 
 export function CraftTree({
@@ -35,6 +38,7 @@ export function CraftTree({
   priceMeta,
   pricesLoading = false,
   editable,
+  onOpenItem,
 }: Props) {
   const { t } = useTranslation();
   const columns: ColumnsType<BuildNode> = [
@@ -46,9 +50,26 @@ export function CraftTree({
       render: (_, node) => (
         <Space2>
           <ItemIcon src={node.iconUrl} />
-          <Text strong={node.itemId === rootItemId} style={{ whiteSpace: "nowrap" }}>
-            {node.name}
-          </Text>
+          {node.craftable && node.itemId !== rootItemId && onOpenItem ? (
+            <Link
+              to={`/?item=${node.itemId}`}
+              title={t("tree.openInCalculator")}
+              style={{ whiteSpace: "nowrap" }}
+              onClick={(e) => {
+                // Plain click: switch the calculator in place; modified clicks open a new tab.
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onOpenItem(node.itemId);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              {node.name}
+            </Link>
+          ) : (
+            <Text strong={node.itemId === rootItemId} style={{ whiteSpace: "nowrap" }}>
+              {node.name}
+            </Text>
+          )}
           {node.isBlueprint && (
             <Tag color="gold" style={{ marginInlineEnd: 0 }}>
               {t("tree.blueprint")}

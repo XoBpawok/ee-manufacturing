@@ -25,6 +25,8 @@ interface Props {
   priceOverrides: Map<number, number>;
   priceMeta: Map<number, PriceEntry>;
   marketPrices: Map<number, number>;
+  /** Units of a shopping-list item bought from the corp stock. */
+  corpTake?: Map<number, number>;
   // While prices are still loading from the database, editing is disabled: a fresh
   // fetch replaces the whole price map, so an edit made mid-load would be lost.
   pricesLoading?: boolean;
@@ -46,6 +48,7 @@ export function SummaryPanel({
   priceOverrides,
   priceMeta,
   marketPrices,
+  corpTake,
   pricesLoading = false,
   editable,
   desiredQty = 1,
@@ -114,7 +117,20 @@ export function SummaryPanel({
       dataIndex: "quantity",
       key: "quantity",
       align: "right",
-      render: (q: number) => formatQuantity(q),
+      render: (q: number, m) => {
+        const corp = corpTake?.get(m.itemId);
+        if (!corp) return formatQuantity(q);
+        return (
+          <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+            <Tooltip title={t("corp.takeHint", { corp: formatQuantity(corp), market: formatQuantity(q - corp) })}>
+              <Tag color="green" style={{ marginInlineEnd: 0 }}>
+                {t("corp.take", { n: formatQuantity(corp) })}
+              </Tag>
+            </Tooltip>
+            {formatQuantity(q)}
+          </span>
+        );
+      },
     },
     {
       title: t("summary.unitPrice"),

@@ -25,6 +25,8 @@ import { useSkillProfile } from "../store/skillProfile";
 import { useFacilityData } from "../store/facilityProfile";
 import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
 import { pickBooks, refreshLiveBooks, useLiveBooks } from "../store/liveBooks";
+import { useCorpBooks } from "../store/corpStock";
+import type { Books } from "../domain/orderbook";
 import { loadSales } from "../api/sales";
 import { historyDays, type SalesData } from "../domain/sales";
 import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
@@ -44,11 +46,14 @@ import {
 } from "../store/useCalculator";
 import { usePrices } from "../store/usePrices";
 import { ItemIcon } from "../components/ItemIcon";
+import { MarketPopover } from "../components/MarketPopover";
 import { RatingPriceDrawer } from "../components/RatingPriceDrawer";
 import { SoldPrices } from "../components/SoldPrices";
 import { MarketHistoryModal, type MarketHistoryTarget } from "../components/MarketHistoryModal";
 import { profitableRuns, type RunLimit } from "../domain/ratingLimit";
 import { formatDuration, formatISK, formatQuantity, formatSalesPerDay } from "../domain/format";
+
+const NO_BOOKS: Books = new Map();
 
 const { Text } = Typography;
 
@@ -93,6 +98,10 @@ function buildColumns(
           <Link to={`/?item=${r.itemId}`} title={t("rating.openInCalculator")} onClick={(e) => e.stopPropagation()}>
             {r.name}
           </Link>
+          {/* React events bubble out of the popover's portal: keep its clicks off the row (drawer). */}
+          <span onClick={(e) => e.stopPropagation()}>
+            <MarketPopover itemId={r.itemId} name={r.name} />
+          </span>
           {r.kind === "reverse" && <Tag color="purple">{t("rating.reverse")}</Tag>}
         </Space>
       ),
@@ -300,7 +309,13 @@ export function RatingPage() {
   // Live orders fetched by the button (on this page or the cheap-orders one); otherwise the CI snapshot.
   const { live, progress: refresh } = useLiveBooks();
   // The saved live fetch while it is newer than the CI snapshot.
-  const { snapshot, isLive } = pickBooks(live, ciSnapshot);
+  const { snapshot: picked, isLive } = pickBooks(live, ciSnapshot);
+  // Corp market stock joins the books when switched on (bought first at the same price).
+  const corpBooks = useCorpBooks(picked?.books ?? NO_BOOKS, data);
+  const snapshot = useMemo(
+    () => picked && (corpBooks === picked.books ? picked : { ...picked, books: corpBooks }),
+    [picked, corpBooks],
+  );
   const { manual } = useManualPrices();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
