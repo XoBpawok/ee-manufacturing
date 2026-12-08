@@ -20,6 +20,7 @@ import { useMarketBooks } from "./useMarketBooks";
 import { NO_OVERRIDES, useManualPrices } from "./manualPrices";
 import type { PriceEntry } from "../api/prices";
 import { useSkillProfile } from "./skillProfile";
+import { useFacilityData } from "./facilityProfile";
 
 export const NAGLFAR_ITEM_ID = 10701000201;
 
@@ -55,6 +56,25 @@ export function loadSellBasis(): SellBasis {
     return localStorage.getItem(RATING_SELL_BASIS_KEY) === "ask" ? "ask" : "real";
   } catch {
     return "real";
+  }
+}
+
+const RATING_HIDE_INFEASIBLE_KEY = "ec-manufacturing:ratingHideInfeasible:v1";
+
+/** Rating: hide rows the calculator can't make now (infeasibleNow). Default: hidden. */
+export function loadHideInfeasible(): boolean {
+  try {
+    return localStorage.getItem(RATING_HIDE_INFEASIBLE_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+export function saveHideInfeasible(hide: boolean): void {
+  try {
+    localStorage.setItem(RATING_HIDE_INFEASIBLE_KEY, hide ? "1" : "0");
+  } catch {
+    // localStorage unavailable — ignore
   }
 }
 
@@ -149,11 +169,13 @@ export interface Calculator {
 }
 
 export function useCalculator(): Calculator {
-  const [{ data, loading, error }, setLoad] = useState<LoadState>({
+  const [{ data: rawData, loading, error }, setLoad] = useState<LoadState>({
     data: null,
     loading: true,
     error: null,
   });
+  // Recipes as they run in the player's facility (structure, modules, corp tech).
+  const data = useFacilityData(rawData);
 
   // Preselect an item passed from the rating page (#/?item=<id>); otherwise restore
   // the last-used item from localStorage so refresh/navigation keeps your place.

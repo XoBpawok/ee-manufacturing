@@ -15,10 +15,10 @@ import {
   sortSkillsByTier,
 } from "../domain/skills";
 import { useSkillProfile } from "../store/skillProfile";
+import { BonusOption, skillLevelBonus } from "../components/BonusOption";
 
 const { Text, Paragraph } = Typography;
 
-const LEVEL_OPTIONS = Array.from({ length: MAX_SKILL_LEVEL + 1 }, (_, i) => ({ label: String(i), value: i }));
 
 /** The player's industry skills (saved in this browser): the rating and the calculator use them. */
 export function SkillsPage() {
@@ -144,7 +144,10 @@ export function SkillsPage() {
                         <Segmented
                           block
                           size="small"
-                          options={LEVEL_OPTIONS}
+                          options={Array.from({ length: MAX_SKILL_LEVEL + 1 }, (_, i) => ({
+                            label: <BonusOption top={String(i)} lines={skillLevelBonus(data.skillByName.get(name), i, t)} />,
+                            value: i,
+                          }))}
                           value={effectiveSkillLevel(name, levels)}
                           disabled={!unlocked}
                           onChange={(v) => setLevel(name, Number(v))}

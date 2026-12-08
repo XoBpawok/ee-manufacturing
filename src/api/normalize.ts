@@ -1,4 +1,5 @@
 import type { CraftableItem, GameData, Material, Recipe, Skill } from "./types";
+import type { Facilities, FacilityBuilding, FacilityChannel, FacilityUpgrade } from "../domain/facility";
 
 // ---- Raw shapes of the echoes.mobi static files (https://echoes.mobi/data/*.json) ----
 // Only the fields the calculator uses are declared.
@@ -20,6 +21,8 @@ interface RawBlueprint {
   base_time: number;
   material_amend_att: number;
   money_amend_att?: number;
+  /** Facility channel: 1 ship, 2 capital, 28 intermediate, 29 chip, 30 structure; null = none. */
+  facility_buff_type?: number | null;
   groups: Array<{ key: string; materials: RawBlueprintMaterial[] }>;
 }
 
@@ -40,6 +43,8 @@ interface RawReRecipe {
   components: RawReInput[];
   datacores: RawReInput[];
   pass_rate: number;
+  /** Facility channel: "blueprint" or "module". */
+  channel?: string;
   output_num: number;
   base_money: number;
   base_time: number;
@@ -68,6 +73,79 @@ export interface RawBundle {
     species: Record<string, string>;
   };
   items: Record<string, { icon_id?: number | null }>;
+  /** Optional: without it no facility bonus can be chosen. */
+  facilities?: RawFacilities;
+}
+
+type RawNames = Record<string, string>;
+
+export interface RawFacilities {
+  default_building?: string;
+  buildings: Array<{
+    key: string;
+    names: RawNames;
+    npc?: boolean;
+    base_ship?: number;
+    base_cap?: number;
+    base_intermediate?: number;
+    base_chip?: number;
+    base_structure?: number;
+    base_re_bp?: number;
+    base_re_mod?: number;
+  }>;
+  modules?: RawFacilityUpgrade[];
+  corptech?: RawFacilityUpgrade[];
+  re_modules?: RawFacilityUpgrade[];
+  re_corptech?: RawFacilityUpgrade[];
+}
+
+interface RawFacilityUpgrade {
+  key: string;
+  names: RawNames;
+  channel: string;
+  values: number[];
+}
+
+const BUFF_TYPE_CHANNEL: Record<number, FacilityChannel> = {
+  1: "ship",
+  2: "cap",
+  28: "intermediate",
+  29: "chip",
+  30: "structure",
+};
+
+const MANUFACTURE_CHANNEL = new Set<string>(["ship", "cap", "intermediate", "chip", "structure"]);
+const REVERSE_CHANNEL: Record<string, FacilityChannel> = { blueprint: "reverse_blueprint", module: "reverse_module" };
+
+/** facilities.json → domain; unknown channels are dropped (no bonus rather than a wrong one). */
+export function normalizeFacilities(raw: RawFacilities): Facilities {
+  const buildings: FacilityBuilding[] = raw.buildings.map((b) => ({
+    key: b.key,
+    names: b.names,
+    npc: b.npc === true,
+    base: {
+      ship: b.base_ship ?? 0,
+      cap: b.base_cap ?? 0,
+      intermediate: b.base_intermediate ?? 0,
+      chip: b.base_chip ?? 0,
+      structure: b.base_structure ?? 0,
+      reverse_blueprint: b.base_re_bp ?? 0,
+      reverse_module: b.base_re_mod ?? 0,
+    },
+  }));
+  const upgrades: FacilityUpgrade[] = [];
+  const add = (list: RawFacilityUpgrade[] | undefined, kind: FacilityUpgrade["kind"], reverse: boolean) => {
+    for (const u of list ?? []) {
+      const channel = reverse ? REVERSE_CHANNEL[u.channel] : MANUFACTURE_CHANNEL.has(u.channel) ? (u.channel as FacilityChannel) : undefined;
+      if (!channel || !Array.isArray(u.values)) continue;
+      upgrades.push({ key: u.key, names: u.names, kind, channel, values: u.values });
+    }
+  };
+  add(raw.modules, "module", false);
+  add(raw.corptech, "corptech", false);
+  add(raw.re_modules, "module", true);
+  add(raw.re_corptech, "corptech", true);
+  return { defaultBuilding: raw.default_building ?? buildings[0]?.key ?? "", buildings, upgrades };
 }
 
 /** Material amend % without skills, for recipes whose amend attribute has no skill data. */
@@ -173,6 +251,8 @@ export function normalizeGameData(raw: RawBundle): GameData {
         materialBase: attr?.material_base ?? DEFAULT_MATERIAL_BASE,
         materialFloor,
         materials,
+        ...(b.facility_buff_type != null &&
+          BUFF_TYPE_CHANNEL[b.facility_buff_type] && { facilityChannel: BUFF_TYPE_CHANNEL[b.facility_buff_type] }),
         ...(moneySkills.length > 0 && {
           moneySkills,
           moneyBase: raw.skills.by_money_attr?.[moneyAttr!]?.money_base ?? 1,
@@ -211,6 +291,7 @@ export function normalizeGameData(raw: RawBundle): GameData {
         materialBase: 100, // RE inputs are not scaled by skills
         materialFloor,
         materials,
+        ...(r.channel && REVERSE_CHANNEL[r.channel] && { facilityChannel: REVERSE_CHANNEL[r.channel] }),
       },
       r.icon_id,
     );
@@ -227,5 +308,12 @@ export function normalizeGameData(raw: RawBundle): GameData {
     for (const m of r.materials) noteName(m.id);
   }
 
-  return { craftables, recipeByItemId, iconByItemId, skillByName, nameByItemId };
+  return {
+    craftables,
+    recipeByItemId,
+    iconByItemId,
+    skillByName,
+    nameByItemId,
+    ...(raw.facilities && { facilities: normalizeFacilities(raw.facilities) }),
+  };
 }

@@ -7,7 +7,7 @@ import type { TFunction } from "i18next";
 import type { ColumnsType } from "antd/es/table";
 import { loadGameData } from "../api/client";
 import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
-import { refreshLiveBooks, useLiveBooks } from "../store/liveBooks";
+import { pickBooks, refreshLiveBooks, useLiveBooks } from "../store/liveBooks";
 import { loadSales } from "../api/sales";
 import { loadWeeklyPrices, type WeeklyPrices } from "../api/weeklyPrices";
 import { iconUrl, type GameData } from "../api/types";
@@ -183,8 +183,8 @@ export function CheapOrdersPage() {
   const [ciSnapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
   // Live orders shared with the rating page (whichever page pressed the button).
   const { live, progress: refresh } = useLiveBooks();
-  const isLive = live != null;
-  const snapshot = live ?? ciSnapshot;
+  // The saved live fetch while it is newer than the CI snapshot.
+  const { snapshot, isLive } = pickBooks(live, ciSnapshot);
   const [weekly, setWeekly] = useState<WeeklyPrices | null>(null);
   const [sales, setSales] = useState<SalesData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -226,7 +226,7 @@ export function CheapOrdersPage() {
 
   const refreshLive = useCallback(async () => {
     if (!data) return;
-    const { failed } = await refreshLiveBooks(ratingItemIds(data), ciSnapshot?.books ?? null);
+    const { failed } = await refreshLiveBooks(ratingItemIds(data), ciSnapshot);
     if (failed > 0) void message.warning(t("rating.liveFailed", { count: failed }));
   }, [data, ciSnapshot, t]);
 

@@ -1,3 +1,7 @@
+import type { Facilities, FacilityChannel } from "../domain/facility";
+
+export type { Facilities };
+
 // Normalized domain types (after parsing string→number from the API).
 
 export interface Material {
@@ -33,6 +37,8 @@ export interface Recipe {
   moneySkills?: string[];
   moneyBase?: number; // job-cost factor with no skills (1)
   moneyFloor?: number; // lowest job-cost factor (0.5)
+  /** Facility bonus channel (structure, modules, corp tech); none → no facility bonus. */
+  facilityChannel?: FacilityChannel;
 }
 
 export interface Skill {
@@ -57,6 +63,8 @@ export interface GameData {
   skillByName: Map<string, Skill>; // industry skills (efficiency/time)
   /** Names of every item the recipes touch (products, materials, blueprints). */
   nameByItemId?: Map<number, string>;
+  /** Structures, facility modules and corp tech (echoes.mobi facilities.json). */
+  facilities?: Facilities;
 }
 
 /** URL of the item's small icon on echoes.mobi. */

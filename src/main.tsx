@@ -8,7 +8,9 @@ import App from "./App";
 import { ManualPricesProvider } from "./store/manualPrices";
 import { SaleFeesProvider } from "./store/saleFees";
 import { SkillProfileProvider } from "./store/skillProfile";
+import { FacilityProfileProvider } from "./store/facilityProfile";
 import { SkillsPage } from "./pages/SkillsPage";
+import { FacilityPage } from "./pages/FacilityPage";
 import { CalculatorPage } from "./pages/CalculatorPage";
 import { RatingPage } from "./pages/RatingPage";
 import { CheapOrdersPage } from "./pages/CheapOrdersPage";
@@ -21,6 +23,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <ManualPricesProvider>
     <SaleFeesProvider>
     <SkillProfileProvider>
+    <FacilityProfileProvider>
     <HashRouter>
       <Routes>
         <Route path="/" element={<App />}>
@@ -28,9 +31,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="rating" element={<RatingPage />} />
           <Route path="cheap" element={<CheapOrdersPage />} />
           <Route path="skills" element={<SkillsPage />} />
+          <Route path="facility" element={<FacilityPage />} />
         </Route>
       </Routes>
     </HashRouter>
+    </FacilityProfileProvider>
     </SkillProfileProvider>
     </SaleFeesProvider>
     </ManualPricesProvider>

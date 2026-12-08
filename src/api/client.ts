@@ -19,14 +19,15 @@ async function getJson<T>(base: string, file: string, cache: RequestCache): Prom
 }
 
 async function loadBundle(base: string, cache: RequestCache): Promise<RawBundle> {
-  const [blueprints, reRecipes, skills, names, items] = await Promise.all([
+  const [blueprints, reRecipes, skills, names, items, facilities] = await Promise.all([
     getJson<RawBundle["blueprints"]>(base, "blueprints.json", cache),
     getJson<RawBundle["reRecipes"]>(base, "re-recipes.json", cache),
     getJson<RawBundle["skills"]>(base, "skills.json", cache),
     getJson<RawBundle["names"]>(base, "names.en.json", cache),
     getJson<RawBundle["items"]>(base, "items.json", cache),
+    getJson<NonNullable<RawBundle["facilities"]>>(base, "facilities.json", cache),
   ]);
-  return { blueprints, reRecipes, skills, names, items };
+  return { blueprints, reRecipes, skills, names, items, facilities };
 }
 
 /**

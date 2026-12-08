@@ -7,8 +7,9 @@ import type { TFunction } from "i18next";
 import type { ColumnsType } from "antd/es/table";
 import { loadGameData } from "../api/client";
 import { useSkillProfile } from "../store/skillProfile";
+import { useFacilityData } from "../store/facilityProfile";
 import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
-import { refreshLiveBooks, useLiveBooks } from "../store/liveBooks";
+import { pickBooks, refreshLiveBooks, useLiveBooks } from "../store/liveBooks";
 import { loadSales } from "../api/sales";
 import { historyDays, type SalesData } from "../domain/sales";
 import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
@@ -17,8 +18,10 @@ import type { GameData } from "../api/types";
 import { rankCraftProfits, ratingItemIds, recipeCategories, type CraftProfit } from "../domain/rating";
 import {
   loadDisabledCategories,
+  loadHideInfeasible,
   loadSellBasis,
   saveDisabledCategories,
+  saveHideInfeasible,
   saveSellBasis,
   type SellBasis,
 } from "../store/useCalculator";
@@ -130,6 +133,13 @@ function buildColumns(
             <Text type="secondary" style={{ fontSize: 11 }}>
               {t("rating.byMarketValue", { value: formatISK(r.craftCostMarket) })}
             </Text>
+          )}
+          {r.infeasibleNow && (
+            <Tooltip title={t("rating.infeasibleNowHint")}>
+              <Text type="danger" style={{ fontSize: 11 }}>
+                {t("rating.infeasibleNow")}
+              </Text>
+            </Tooltip>
           )}
           {r.mixedPlan && (
             <Tooltip title={t("rating.mixedPlanHint")}>
@@ -262,12 +272,14 @@ export function RatingPage() {
   const { t, i18n } = useTranslation();
   const [sales, setSales] = useState<SalesData | null>(null);
   const { feeFraction } = useSaleFees();
-  const [data, setData] = useState<GameData | null>(null);
+  const [rawData, setData] = useState<GameData | null>(null);
+  // Recipes as they run in the player's facility (structure, modules, corp tech).
+  const data = useFacilityData(rawData);
   const [ciSnapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
   // Live orders fetched by the button (on this page or the cheap-orders one); otherwise the CI snapshot.
   const { live, progress: refresh } = useLiveBooks();
-  const isLive = live != null;
-  const snapshot = live ?? ciSnapshot;
+  // The saved live fetch while it is newer than the CI snapshot.
+  const { snapshot, isLive } = pickBooks(live, ciSnapshot);
   const { manual } = useManualPrices();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -278,6 +290,8 @@ export function RatingPage() {
   const [disabledCategories, setDisabledCategories] = useState<Set<string>>(loadDisabledCategories);
   const [sellBasis, setSellBasis] = useState<SellBasis>(loadSellBasis);
   useEffect(() => saveSellBasis(sellBasis), [sellBasis]);
+  const [hideInfeasible, setHideInfeasible] = useState<boolean>(loadHideInfeasible);
+  useEffect(() => saveHideInfeasible(hideInfeasible), [hideInfeasible]);
   const [drawerItemId, setDrawerItemId] = useState<number | null>(null);
   const [dealsTarget, setDealsTarget] = useState<MarketHistoryTarget | null>(null);
   const { levels: skillLevels, levelsKey: skillsKey } = useSkillProfile();
@@ -354,7 +368,7 @@ export function RatingPage() {
 
   const refreshLive = useCallback(async () => {
     if (!data) return;
-    const { failed } = await refreshLiveBooks(ratingItemIds(data), ciSnapshot?.books ?? null);
+    const { failed } = await refreshLiveBooks(ratingItemIds(data), ciSnapshot);
     if (failed > 0) void message.warning(t("rating.liveFailed", { count: failed }));
   }, [data, ciSnapshot, t]);
 
@@ -367,7 +381,7 @@ export function RatingPage() {
 
   const allEnabled = enabledCategories.size === categories.length;
 
-  const rows = useMemo(() => {
+  const allRows = useMemo(() => {
     if (!data || !snapshot) return [];
     return rankCraftProfits({
       data,
@@ -382,6 +396,11 @@ export function RatingPage() {
     });
     // priceOverrides is tracked by content (overridesKey): usePrices returns a new Map each render
   }, [data, snapshot, overridesKey, enabledCategories, sales, feeFraction, skillLevels, sellBasis]);
+  const infeasibleCount = useMemo(() => allRows.filter((r) => r.infeasibleNow).length, [allRows]);
+  const rows = useMemo(
+    () => (hideInfeasible ? allRows.filter((r) => !r.infeasibleNow) : allRows),
+    [allRows, hideInfeasible],
+  );
 
   if (loading) {
     return (
@@ -459,6 +478,12 @@ export function RatingPage() {
               { value: "ask", label: t("rating.sellBasisAsk") },
             ]}
           />
+          <Divider type="vertical" />
+          <Tooltip title={t("rating.hideInfeasibleHint")}>
+            <Checkbox checked={hideInfeasible} onChange={(e) => setHideInfeasible(e.target.checked)}>
+              {t("rating.hideInfeasible")} ({infeasibleCount})
+            </Checkbox>
+          </Tooltip>
         </Space>
       </div>
       <div style={{ marginTop: 12 }}>
@@ -508,7 +533,7 @@ export function RatingPage() {
           books={snapshot.books}
           editable={manual}
           itemId={drawerItemId}
-          realSellPrice={rows.find((r) => r.itemId === drawerItemId && r.realBasis === "real")?.sellPrice ?? null}
+          realSellPrice={allRows.find((r) => r.itemId === drawerItemId && r.realBasis === "real")?.sellPrice ?? null}
           priceOverrides={priceOverrides}
           priceMeta={priceMeta}
           pricesLoading={pricesLoading}

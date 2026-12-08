@@ -1,6 +1,7 @@
 import { Button, Empty, InputNumber, Slider, Space, Tooltip, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import type { GameData } from "../api/types";
+import { skillLevelBonus } from "./BonusOption";
 import { effectiveSkillLevel, isSkillUnlocked, MAX_SKILL_LEVEL, skillPrerequisite } from "../domain/skills";
 
 const { Text } = Typography;
@@ -102,6 +103,10 @@ export function SkillsPanel({
                   max={MAX_SKILL_LEVEL}
                   value={level}
                   marks={{ 0: "0", 5: "5" }}
+                  tooltip={{
+                    formatter: (v) =>
+                      `${t("skills.levelShort", { level: v })}: ${skillLevelBonus(skill, v ?? 0, t).join(" · ") || "—"}`,
+                  }}
                   disabled={!unlocked}
                   onChange={(v) => onChange(name, v)}
                 />

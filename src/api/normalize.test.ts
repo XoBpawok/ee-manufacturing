@@ -7,7 +7,7 @@ const raw: RawBundle = {
       {
         blueprint_type_id: 60701000201, product_type_id: 10701000201, icon_id: 10701000411,
         category_id: 1000, group_id: 1000070, output_num: 1, base_money: 2500000000, base_time: 2400000,
-        material_amend_att: 1224,
+        material_amend_att: 1224, facility_buff_type: 2,
         groups: [
           { key: "component", materials: [
             { type_id: 27011000000, icon_id: 27011000000, base_qty: 5 },
@@ -38,7 +38,7 @@ const raw: RawBundle = {
           { type_id: 27021000016, num: 100, icon_id: 27021000016 },
           { type_id: 27021000010, num: 100, icon_id: 27000000012 },
         ],
-        pass_rate: 0.4, output_num: 1, base_money: 10000000, base_time: 72000,
+        pass_rate: 0.4, channel: "blueprint", output_num: 1, base_money: 10000000, base_time: 72000,
       },
     ],
   },
@@ -69,6 +69,13 @@ const raw: RawBundle = {
 
 describe("normalizeGameData", () => {
   const data = normalizeGameData(raw);
+
+  it("facility channel: blueprint facility_buff_type / RE channel; none when absent", () => {
+    expect(data.recipeByItemId.get(10701000201)!.facilityChannel).toBe("cap");
+    expect(data.recipeByItemId.get(60701000201)!.facilityChannel).toBe("reverse_blueprint");
+    expect(data.recipeByItemId.get(27011000000)!.facilityChannel).toBeUndefined();
+    expect(data.facilities).toBeUndefined();
+  });
 
   it("maps a manufacture blueprint to a Recipe", () => {
     const r = data.recipeByItemId.get(10701000201)!;

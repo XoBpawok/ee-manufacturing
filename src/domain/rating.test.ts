@@ -437,3 +437,43 @@ describe("rankCraftProfits: quantities rounded up per run, as in the game", () =
     expect(row.craftCost).toBe(160);
   });
 });
+
+describe("rankCraftProfits: infeasibleNow", () => {
+  // Widget(1) ← 10× Raw(2). The loaded page has 4 Raw but more pages exist: the rating prices
+  // the other 6 at the last order's price, while the calculator cannot make it now.
+  const widget = mk({ itemId: 1, materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 10 }] });
+
+  it("flags a row priced past the loaded orders that the calculator cannot make", () => {
+    const data = gameData([widget], [[1, 1000]]);
+    data.books.set(2, { orders: [order(10, 4)], hasMore: true } as Book);
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
+    expect(row.craftCost).toBe(100);
+    expect(row.infeasibleNow).toBe(true);
+  });
+
+  it("does not flag a row with enough raw material", () => {
+    const data = gameData([widget], [[1, 1000]]);
+    data.books.set(2, { orders: [order(10, 12)], hasMore: false } as Book);
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
+    expect(row.infeasibleNow).toBe(false);
+  });
+});
+
+describe("rankCraftProfits: infeasibleNow for a blueprint to reverse engineer", () => {
+  // Widget(1) needs Blueprint(5), not on the market; it is reverse engineered from 10× Relic(6).
+  const widget = mk({ itemId: 1, blueprintId: 5, materials: [{ id: 2, name: "Raw", type: "Mineral", quantity: 1 }] });
+  const bp = mk({ itemId: 5, kind: "reverse", materials: [{ id: 6, name: "Relic", type: "Relic", quantity: 10 }] });
+
+  it("flags the row when the relics on the loaded page are short", () => {
+    const data = gameData([widget, bp], [[1, 1000], [2, 10]]);
+    data.books.set(6, { orders: [order(5, 4)], hasMore: true } as Book);
+    const [row] = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels });
+    expect(row.infeasibleNow).toBe(true);
+  });
+
+  it("keeps it when the blueprint can be reverse engineered", () => {
+    const data = gameData([widget, bp], [[1, 1000], [2, 10], [6, 5]]);
+    const row = rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels }).find((r) => r.itemId === 1)!;
+    expect(row.infeasibleNow).toBe(false);
+  });
+});

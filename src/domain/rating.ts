@@ -31,6 +31,12 @@ export interface CraftProfit {
    * calculator's auto plan instead (some intermediates bought). «Вигідно до» uses it too.
    */
   mixedPlan: boolean;
+  /**
+   * The calculator cannot make it now: some raw material without a recipe is short on the
+   * loaded orders (also for a blueprint that is not on the market and must be reverse engineered). The rating still prices it (past the first page at the last order's
+   * price), but opening it in the calculator says «неможливо». Hidden by default on the page.
+   */
+  infeasibleNow: boolean;
   profit: number; // netSellPrice − craftCost
   margin: number; // profit / craftCost (fraction; craftCost>0)
   craftTime: number; // seconds, recursively the whole chain, per unit
@@ -205,6 +211,31 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
     return { cost: summary.grandTotal / summary.producedQty, time: summary.totalTime / summary.producedQty };
   };
 
+  // A manufacture blueprint somewhere in the chain is not on the market, so it has to be
+  // reverse engineered — which the market may not supply either.
+  const craftsBlueprint = (itemId: number, seen = new Set<number>()): boolean => {
+    if (seen.has(itemId)) return false;
+    seen.add(itemId);
+    const recipe = data.recipeByItemId.get(itemId)!;
+    if (recipe.kind === "manufacture" && recipe.blueprintId !== 0 && !buyCost(books, priceOverrides, recipe.blueprintId, 1).known)
+      return true;
+    return recipe.materials.some((m) => data.recipeByItemId.has(m.id) && craftsBlueprint(m.id, seen));
+  };
+  // The cases the calculator may fail where the rating does not: a blueprint to reverse
+  // engineer, or a raw material with less than twice the needed quantity on the loaded
+  // orders (no NPC seller, no override; the rating prices the rest at the last order).
+  const rawsTight = (itemId: number): boolean => {
+    if (craftsBlueprint(itemId)) return true;
+    for (const [id, qty] of flattenRun(data, books, priceOverrides, levels, itemId).buys) {
+      if (priceOverrides.has(id)) continue;
+      const orders = books.get(id)?.orders ?? [];
+      if (orders.some((o) => o.npc)) continue;
+      const volume = orders.reduce((sum, o) => sum + o.remaining, 0);
+      if (volume < 2 * Math.ceil(qty) + 10) return true;
+    }
+    return false;
+  };
+
   const out: CraftProfit[] = [];
   for (const [itemId, recipe] of data.recipeByItemId) {
     if (enabledCategories && !enabledCategories.has(recipe.categoryName)) continue;
@@ -217,9 +248,12 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
     let craftTime = 0;
     let costMarket: number | null = null;
     const mixedPlan = cost == null;
+    let infeasibleNow = false;
     if (cost != null) {
       craftTime = time(itemId);
       costMarket = priceOverrides.size > 0 ? unitCost(itemId, new Map()) : cost;
+      // A thin raw market (priced past its loaded orders, or nearly used up): ask the calculator.
+      if (rawsTight(itemId)) infeasibleNow = mixedUnit(itemId, priceOverrides) == null;
     } else {
       const mixed = mixedUnit(itemId, priceOverrides);
       if (!mixed) continue;
@@ -250,6 +284,7 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
       craftCost: cost,
       craftCostMarket: costMarket ?? cost,
       mixedPlan,
+      infeasibleNow,
       profit,
       margin: cost > 0 ? profit / cost : 0,
       craftTime,

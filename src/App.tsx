@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, ConfigProvider, Drawer, Grid, Layout, Menu, Space, Switch, Tooltip, Typography, theme } from "antd";
-import { CalculatorOutlined, CloseOutlined, ExperimentOutlined, FallOutlined, MenuOutlined, TrophyOutlined } from "@ant-design/icons";
+import { BankOutlined, CalculatorOutlined, CloseOutlined, ExperimentOutlined, FallOutlined, MenuOutlined, TrophyOutlined } from "@ant-design/icons";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { antdLocaleFor } from "./i18n/languages";
@@ -16,7 +16,7 @@ const { Title } = Typography;
 const NAV_HEIGHT = 56;
 
 function navKey(pathname: string): string {
-  return pathname === "/rating" || pathname === "/cheap" || pathname === "/skills" ? pathname : "/";
+  return pathname === "/rating" || pathname === "/cheap" || pathname === "/skills" || pathname === "/facility" ? pathname : "/";
 }
 
 export default function App() {
@@ -35,6 +35,7 @@ export default function App() {
     { key: "/rating", icon: <TrophyOutlined />, label: t("nav.rating") },
     { key: "/cheap", icon: <FallOutlined />, label: t("nav.cheap") },
     { key: "/skills", icon: <ExperimentOutlined />, label: t("nav.skills") },
+    { key: "/facility", icon: <BankOutlined />, label: t("nav.facility") },
   ];
   const manualSwitch = (
     <Tooltip title={t("nav.manualPricesHint")}>
@@ -72,8 +73,8 @@ export default function App() {
           style={{
             display: "flex",
             alignItems: "center",
-            gap: mobile ? 12 : 24,
-            paddingInline: mobile ? 16 : 50,
+            gap: mobile ? 12 : 16,
+            paddingInline: mobile ? 16 : 24,
             position: mobile ? "sticky" : undefined,
             top: 0,
             zIndex: 10,

@@ -18,6 +18,7 @@ import { SkillsPanel } from "../components/SkillsPanel";
 import { CraftTree } from "../components/CraftTree";
 import { SummaryPanel } from "../components/SummaryPanel";
 import { ProfitLimitCard } from "../components/ProfitLimitCard";
+import { FacilityBadge } from "../components/FacilityBadge";
 import { useCalculator } from "../store/useCalculator";
 import { useTranslation } from "react-i18next";
 import { useCallback, useState } from "react";
@@ -163,6 +164,7 @@ export function CalculatorPage() {
                   {calc.customSkills && ` · ${t("calc.skillsCustomTag")}`}
                 </Button>
               </Space>
+              {calc.data && <FacilityBadge data={calc.data} itemId={calc.rootItemId} />}
             </Space>
           </Card>
 
