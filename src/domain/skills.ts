@@ -167,3 +167,27 @@ export function effectiveJobCost(recipe: Recipe, levels: SkillLevels, skillByNam
 export function effectiveTime(recipe: Recipe, levels: SkillLevels, skillByName: Map<string, Skill>): number {
   return ceilClean(recipe.manufactureTime * combineTimeMultiplier(recipe.skills, levels, skillByName));
 }
+
+/** Σ success-rate points of a recipe's reverse skills at the given levels. */
+export function combineRate(skillNames: string[], levels: SkillLevels, skillByName: Map<string, Skill>): number {
+  let total = 0;
+  for (const name of skillNames) {
+    const rate = skillByName.get(name)?.rate;
+    if (!rate) continue;
+    const level = effectiveSkillLevel(name, levels);
+    if (level > 0 && typeof rate[level - 1] === "number") total += rate[level - 1];
+  }
+  return total;
+}
+
+/**
+ * Reverse-engineering success chance as the game shows it (echoes.mobi /estimate):
+ *   min(1, pass_rate × (1 + (Σ skill points + facility points) / 100))
+ * The points add up, then scale the base rate (0.25 with +50 skills +10 facility → 0.4).
+ * Manufacturing → passRate (1).
+ */
+export function effectivePassRate(recipe: Recipe, levels: SkillLevels, skillByName: Map<string, Skill>): number {
+  if (recipe.kind !== "reverse") return recipe.passRate;
+  const points = combineRate(recipe.skills, levels, skillByName) + (recipe.facilityRatePoints ?? 0);
+  return Math.min(1, recipe.passRate * (1 + points / 100));
+}

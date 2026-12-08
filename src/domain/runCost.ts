@@ -1,5 +1,5 @@
 import type { GameData } from "../api/types";
-import { effectiveJobCost, effectiveQuantity, type SkillLevels } from "./skills";
+import { effectiveJobCost, effectivePassRate, effectiveQuantity, type SkillLevels } from "./skills";
 import { fillFromOrders, quote, type Books } from "./orderbook";
 
 /**
@@ -60,7 +60,7 @@ export function flattenRun(
   // `units` of the item are needed; they take units / (output × pass rate) attempts.
   const visit = (itemId: number, units: number) => {
     const recipe = data.recipeByItemId.get(itemId)!;
-    const attempts = units / (recipe.outputNumber * recipe.passRate);
+    const attempts = units / (recipe.outputNumber * effectivePassRate(recipe, levels, data.skillByName));
     inProgress.add(itemId);
     flat.jobs += effectiveJobCost(recipe, levels, data.skillByName) * attempts;
     for (const m of recipe.materials) {

@@ -217,6 +217,8 @@ const zh: Resource = {
     hideInfeasible: "隐藏当前无法制造的",
     hideInfeasibleHint:
       "隐藏计算器当前无法制造的物品：市场上缺少无配方的原材料，或蓝图不在市场上且当前也无法逆向工程。",
+    hideNoDeals: "隐藏无成交的物品",
+    hideNoDealsHint: "隐藏7天内没有追踪到成交的物品（没有销售历史时无效）。",
     infeasibleNow: "当前无法制造",
     infeasibleNowHint:
       "计算器当前无法制定方案：市场缺少一种无配方的原材料（或用于逆向工程市场上没有的蓝图的材料）。排行按最后一个订单的价格估算缺口。",

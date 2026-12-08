@@ -226,6 +226,8 @@ const tr: Resource = {
     hideInfeasible: "Şu an üretilemeyenleri gizle",
     hideInfeasibleHint:
       "Hesaplayıcının şu an üretemediği öğeleri gizler: tarifi olmayan bir hammadde pazarda eksik, ya da plan pazarda yok ve şu an tersine mühendislikle de elde edilemiyor.",
+    hideNoDeals: "İşlemi olmayan eşyaları gizle",
+    hideNoDealsHint: "Son 7 günde izlenen işlemi olmayan eşyaları gizler (satış geçmişi yoksa etkisiz).",
     infeasibleNow: "şu an üretilemez",
     infeasibleNowHint:
       "Hesaplayıcı şu an plan kuramaz: pazarda tarifi olmayan bir hammadde eksik (ya da pazarda olmayan bir planın tersine mühendisliği için gereken). Sıralama eksiği son emrin fiyatıyla tahmin eder.",

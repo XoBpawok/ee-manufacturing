@@ -226,6 +226,8 @@ const pl: Resource = {
     hideInfeasible: "Ukryj to, czego teraz nie da się wytworzyć",
     hideInfeasibleHint:
       "Ukrywa przedmioty, których kalkulator teraz nie wytworzy: na rynku brakuje surowca bez receptury albo blueprintu nie ma na rynku i teraz nie da się go uzyskać inżynierią wsteczną.",
+    hideNoDeals: "Ukryj przedmioty bez transakcji",
+    hideNoDealsHint: "Ukrywa przedmioty bez śledzonych transakcji z 7 dni (bez historii sprzedaży nie działa).",
     infeasibleNow: "teraz niewykonalne",
     infeasibleNowHint:
       "Kalkulator teraz nie ułoży planu: na rynku brakuje surowca bez receptury (lub potrzebnego do inżynierii wstecznej blueprintu, którego nie ma na rynku). Ranking wycenia brak po cenie ostatniego zlecenia (szacunek).",

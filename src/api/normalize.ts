@@ -48,6 +48,15 @@ interface RawReRecipe {
   output_num: number;
   base_money: number;
   base_time: number;
+  /** Key into re-skills.json by_rate_attr (success-rate and time skills). */
+  rate_amend_att?: number;
+}
+
+interface RawReSkillDef {
+  skill_id: number;
+  tier?: string;
+  rate_per_level: number[];
+  time_fraction_per_level: number[];
 }
 
 interface RawSkillDef {
@@ -73,6 +82,8 @@ export interface RawBundle {
     species: Record<string, string>;
   };
   items: Record<string, { icon_id?: number | null }>;
+  /** Reverse-engineering skills (re-skills.json); optional: without it reverse has no skills. */
+  reSkills?: { by_rate_attr: Record<string, { skills: RawReSkillDef[] }> };
   /** Optional: without it no facility bonus can be chosen. */
   facilities?: RawFacilities;
 }
@@ -208,6 +219,28 @@ export function normalizeGameData(raw: RawBundle): GameData {
     }
     moneySkillsByAttr.set(attr, list);
   }
+  // Reverse-engineering skills: success rate (relative points) and job time.
+  // echoes.mobi names a few higher tiers inconsistently ("Advanced SoE …" under "SOE …",
+  // "Expert Blood Raiders …" under "Blood Raider …"); tiers are named after their basic
+  // skill so that the name-based prerequisites and families hold.
+  const rateSkillsByAttr = new Map<string, string[]>();
+  for (const [attr, def] of Object.entries(raw.reSkills?.by_rate_attr ?? {})) {
+    const list: string[] = [];
+    let basic: string | null = null;
+    for (const s of def.skills) {
+      let name = names.items[String(s.skill_id)];
+      if (!name) continue;
+      if (s.tier === "basic") basic = name;
+      else if (basic && (s.tier === "advanced" || s.tier === "expert")) {
+        name = `${s.tier === "advanced" ? "Advanced" : "Expert"} ${basic}`;
+      }
+      list.push(name);
+      if (!skillByName.has(name)) {
+        skillByName.set(name, { name, efficiency: [], time: s.time_fraction_per_level, rate: s.rate_per_level });
+      }
+    }
+    rateSkillsByAttr.set(attr, list);
+  }
 
   const recipeByItemId = new Map<number, Recipe>();
   const craftables: CraftableItem[] = [];
@@ -293,7 +326,7 @@ export function normalizeGameData(raw: RawBundle): GameData {
         manufactureCost: r.base_money,
         manufactureTime: r.base_time,
         passRate: r.pass_rate || 1,
-        skills: [],
+        skills: r.rate_amend_att != null ? (rateSkillsByAttr.get(String(r.rate_amend_att)) ?? []) : [],
         materialBase: 100, // RE inputs are not scaled by skills
         materialFloor,
         materials,

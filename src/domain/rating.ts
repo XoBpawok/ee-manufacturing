@@ -1,6 +1,6 @@
 import type { GameData, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
-import { effectiveQuantity, effectiveTime, type SkillLevels } from "./skills";
+import { effectivePassRate, effectiveQuantity, effectiveTime, type SkillLevels } from "./skills";
 import { lowestAsk, salesPerDay, type Books } from "./orderbook";
 import { buyCost, costOfRuns, flattenRun } from "./runCost";
 import { computeCalculation, type CalcParams } from "./tree";
@@ -157,7 +157,8 @@ function makeTime(data: GameData, books: Books, overrides: Map<number, number>, 
     }
     inProgress.delete(itemId);
     const result =
-      (effectiveTime(recipe, levels, data.skillByName) + materialsTime) / (recipe.outputNumber * recipe.passRate);
+      (effectiveTime(recipe, levels, data.skillByName) + materialsTime) /
+      (recipe.outputNumber * effectivePassRate(recipe, levels, data.skillByName));
     memo.set(itemId, result);
     return result;
   };

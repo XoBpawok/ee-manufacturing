@@ -1,6 +1,13 @@
 import type { GameData, Recipe, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
-import { effectiveJobCost, effectiveQuantity, effectiveTime, sortSkillsByTier, type SkillLevels } from "./skills";
+import {
+  effectiveJobCost,
+  effectivePassRate,
+  effectiveQuantity,
+  effectiveTime,
+  sortSkillsByTier,
+  type SkillLevels,
+} from "./skills";
 import { lowestAsk, quote, type Books } from "./orderbook";
 import { computeOptimalBuildSet } from "./optimize";
 
@@ -179,7 +186,8 @@ function buildNode(
     const r = recipe as Recipe;
     const craftQty = quantity - partial.take;
     const runs = Math.ceil(craftQty / r.outputNumber);
-    const attempts = r.kind === "reverse" ? runs / r.passRate : runs;
+    const passRate = effectivePassRate(r, levels, data.skillByName);
+    const attempts = r.kind === "reverse" ? runs / passRate : runs;
     const nextVisited = new Set(visited).add(itemId);
     const children = r.materials.map((m, idx) => {
       // Manufacture: skills scale the untrained base quantity; the game rounds per
@@ -233,7 +241,7 @@ function buildNode(
       mode: "build",
       craftable,
       recipeKind: r.kind,
-      passRate: r.passRate,
+      passRate,
       quantity,
       runs,
       attempts,

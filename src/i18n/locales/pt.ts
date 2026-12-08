@@ -226,6 +226,8 @@ const pt: Resource = {
     hideInfeasible: "Ocultar o que não dá para fabricar agora",
     hideInfeasibleHint:
       "Oculta itens que a calculadora não consegue fabricar agora: falta no mercado uma matéria-prima sem receita, ou o blueprint não está no mercado e agora não dá para obtê-lo por engenharia reversa.",
+    hideNoDeals: "Ocultar itens sem negócios",
+    hideNoDealsHint: "Oculta itens sem negócios registrados nos últimos 7 dias (sem efeito sem histórico de vendas).",
     infeasibleNow: "não dá para fabricar agora",
     infeasibleNowHint:
       "A calculadora não consegue montar um plano agora: falta no mercado uma matéria-prima sem receita (ou uma para a engenharia reversa de um blueprint que não está no mercado). O ranking estima a falta pelo preço da última ordem.",

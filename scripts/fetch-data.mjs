@@ -27,6 +27,8 @@ const FILES = {
   "blueprints.json": "blueprints",
   "re-recipes.json": "recipes",
   "skills.json": "by_material_attr",
+  // Reverse-engineering skills (success rate, time).
+  "re-skills.json": "by_rate_attr",
   "names.en.json": "items",
   "items.json": null,
   // Structures, facility modules and corp tech (material / success-rate bonuses).

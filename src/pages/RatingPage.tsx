@@ -34,9 +34,11 @@ import { rankCraftProfits, ratingItemIds, recipeCategories, type CraftProfit } f
 import {
   loadDisabledCategories,
   loadHideInfeasible,
+  loadHideNoDeals,
   loadSellBasis,
   saveDisabledCategories,
   saveHideInfeasible,
+  saveHideNoDeals,
   saveSellBasis,
   type SellBasis,
 } from "../store/useCalculator";
@@ -311,6 +313,8 @@ export function RatingPage() {
   useEffect(() => saveSellBasis(sellBasis), [sellBasis]);
   const [hideInfeasible, setHideInfeasible] = useState<boolean>(loadHideInfeasible);
   useEffect(() => saveHideInfeasible(hideInfeasible), [hideInfeasible]);
+  const [hideNoDeals, setHideNoDeals] = useState<boolean>(loadHideNoDeals);
+  useEffect(() => saveHideNoDeals(hideNoDeals), [hideNoDeals]);
   const [drawerItemId, setDrawerItemId] = useState<number | null>(null);
   const [dealsTarget, setDealsTarget] = useState<MarketHistoryTarget | null>(null);
   const { levels: skillLevels, levelsKey: skillsKey } = useSkillProfile();
@@ -416,10 +420,16 @@ export function RatingPage() {
     // priceOverrides is tracked by content (overridesKey): usePrices returns a new Map each render
   }, [data, snapshot, overridesKey, enabledCategories, sales, feeFraction, skillLevels, sellBasis]);
   const infeasibleCount = useMemo(() => allRows.filter((r) => r.infeasibleNow).length, [allRows]);
-  const rows = useMemo(
-    () => (hideInfeasible ? allRows.filter((r) => !r.infeasibleNow) : allRows),
-    [allRows, hideInfeasible],
+  // No sales.json at all (no history) → the filter has no effect rather than hiding everything.
+  const noDealsCount = useMemo(
+    () => (sales ? allRows.filter((r) => !sales.real.has(r.itemId)).length : 0),
+    [allRows, sales],
   );
+  const rows = useMemo(() => {
+    let out = hideInfeasible ? allRows.filter((r) => !r.infeasibleNow) : allRows;
+    if (hideNoDeals && sales) out = out.filter((r) => sales.real.has(r.itemId));
+    return out;
+  }, [allRows, hideInfeasible, hideNoDeals, sales]);
 
   if (loading) {
     return (
@@ -500,6 +510,11 @@ export function RatingPage() {
           <Tooltip title={t("rating.hideInfeasibleHint")}>
             <Checkbox checked={hideInfeasible} onChange={(e) => setHideInfeasible(e.target.checked)}>
               {t("rating.hideInfeasible")} ({infeasibleCount})
+            </Checkbox>
+          </Tooltip>
+          <Tooltip title={t("rating.hideNoDealsHint")}>
+            <Checkbox checked={hideNoDeals} disabled={!sales} onChange={(e) => setHideNoDeals(e.target.checked)}>
+              {t("rating.hideNoDeals")} ({noDealsCount})
             </Checkbox>
           </Tooltip>
         </Space>

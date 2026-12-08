@@ -7,6 +7,7 @@ import type { GameData } from "../api/types";
 import {
   baseSkillName,
   combineEfficiency,
+  combineRate,
   combineTimeMultiplier,
   effectiveSkillLevel,
   isSkillUnlocked,
@@ -49,6 +50,8 @@ export function SkillsPage() {
     }
     return [...byFamily];
   }, [data]);
+  // Reverse-engineering families (success-rate skills) get their own section.
+  const isReverse = (names: string[]) => names.some((n) => data?.skillByName.get(n)?.rate);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -102,83 +105,94 @@ export function SkillsPage() {
         </Space>
       </Card>
 
-      <Row gutter={[12, 12]}>
-        {shown.map(([base, names]) => {
-          const reduction = combineEfficiency(names, levels, data.skillByName);
-          const isMoney = names.some((n) => data.skillByName.get(n)?.money?.length);
-          const moneyPct = Math.round(
-            names.reduce((sum, n) => {
-              const lv = effectiveSkillLevel(n, levels);
-              return sum + (lv > 0 ? (data.skillByName.get(n)?.money?.[lv - 1] ?? 0) : 0);
-            }, 0) * 100,
-          );
-          const timeMult = combineTimeMultiplier(names, levels, data.skillByName);
-          return (
-            <Col key={base} xs={24} md={12} xl={8} xxl={6}>
-              <Card
-                size="small"
-                title={base}
-                extra={
-                  <Button
-                    size="small"
-                    type="link"
-                    onClick={() => {
-                      const next = new Map(levels);
-                      for (const n of names) next.set(n, MAX_SKILL_LEVEL);
-                      setLevels(next);
-                    }}
-                  >
-                    {t("skillsPage.familyMax")}
-                  </Button>
-                }
-              >
-                <Space direction="vertical" size={10} style={{ width: "100%" }}>
-                  {names.map((name) => {
-                    const unlocked = isSkillUnlocked(name, levels);
-                    const prereq = skillPrerequisite(name);
-                    const row = (
-                      <div key={name} style={{ opacity: unlocked ? 1 : 0.5 }}>
-                        <Text style={{ fontSize: 13 }}>{name}</Text>
-                        <Segmented
-                          block
+      {([false, true] as const).map((reverse) => {
+        const section = shown.filter(([, names]) => isReverse(names) === reverse);
+        if (section.length === 0) return null;
+        return (
+          <Card key={String(reverse)} size="small" title={t(reverse ? "facility.reverse" : "facility.manufacturing")}>
+            <Row gutter={[12, 12]}>
+              {section.map(([base, names]) => {
+                const reduction = combineEfficiency(names, levels, data.skillByName);
+                const isMoney = names.some((n) => data.skillByName.get(n)?.money?.length);
+                const moneyPct = Math.round(
+                  names.reduce((sum, n) => {
+                    const lv = effectiveSkillLevel(n, levels);
+                    return sum + (lv > 0 ? (data.skillByName.get(n)?.money?.[lv - 1] ?? 0) : 0);
+                  }, 0) * 100,
+                );
+                const timeMult = combineTimeMultiplier(names, levels, data.skillByName);
+                const timePct = Math.round((1 - timeMult) * 100);
+                return (
+                  <Col key={base} xs={24} md={12} xl={8} xxl={6}>
+                    <Card
+                      size="small"
+                      title={base}
+                      extra={
+                        <Button
                           size="small"
-                          options={Array.from({ length: MAX_SKILL_LEVEL + 1 }, (_, i) => ({
-                            label: (
-                              <BonusOption top={String(i)} lines={skillLevelBonus(data.skillByName.get(name), i, t)} />
-                            ),
-                            value: i,
-                          }))}
-                          value={effectiveSkillLevel(name, levels)}
-                          disabled={!unlocked}
-                          onChange={(v) => setLevel(name, Number(v))}
-                        />
-                      </div>
-                    );
-                    return prereq && !unlocked ? (
-                      <Tooltip
-                        key={name}
-                        title={t("skills.lockedTooltip", { skill: prereq.name, level: prereq.minLevel })}
-                      >
-                        {row}
-                      </Tooltip>
-                    ) : (
-                      row
-                    );
-                  })}
-                  <Text type="secondary" style={{ fontSize: 12 }}>
-                    {isMoney
-                      ? t("skillsPage.effectMoney", { pct: moneyPct })
-                      : t("skillsPage.effect", {
-                          eff: reduction,
-                          time: Math.round((1 - timeMult) * 100),
+                          type="link"
+                          onClick={() => {
+                            const next = new Map(levels);
+                            for (const n of names) next.set(n, MAX_SKILL_LEVEL);
+                            setLevels(next);
+                          }}
+                        >
+                          {t("skillsPage.familyMax")}
+                        </Button>
+                      }
+                    >
+                      <Space direction="vertical" size={10} style={{ width: "100%" }}>
+                        {names.map((name) => {
+                          const unlocked = isSkillUnlocked(name, levels);
+                          const prereq = skillPrerequisite(name);
+                          const row = (
+                            <div key={name} style={{ opacity: unlocked ? 1 : 0.5 }}>
+                              <Text style={{ fontSize: 13 }}>{name}</Text>
+                              <Segmented
+                                block
+                                size="small"
+                                options={Array.from({ length: MAX_SKILL_LEVEL + 1 }, (_, i) => ({
+                                  label: (
+                                    <BonusOption
+                                      top={String(i)}
+                                      lines={skillLevelBonus(data.skillByName.get(name), i, t)}
+                                    />
+                                  ),
+                                  value: i,
+                                }))}
+                                value={effectiveSkillLevel(name, levels)}
+                                disabled={!unlocked}
+                                onChange={(v) => setLevel(name, Number(v))}
+                              />
+                            </div>
+                          );
+                          return prereq && !unlocked ? (
+                            <Tooltip
+                              key={name}
+                              title={t("skills.lockedTooltip", { skill: prereq.name, level: prereq.minLevel })}
+                            >
+                              {row}
+                            </Tooltip>
+                          ) : (
+                            row
+                          );
                         })}
-                  </Text>
-                </Space>
-              </Card>
-            </Col>
-          );
-        })}
-      </Row>
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          {reverse
+                            ? `${t("facility.effectRate", { pct: combineRate(names, levels, data.skillByName) })} · ${t("bonus.time", { v: timePct })}`
+                            : isMoney
+                              ? t("skillsPage.effectMoney", { pct: moneyPct })
+                              : t("skillsPage.effect", { eff: reduction, time: timePct })}
+                        </Text>
+                      </Space>
+                    </Card>
+                  </Col>
+                );
+              })}
+            </Row>
+          </Card>
+        );
+      })}
     </Space>
   );
 }

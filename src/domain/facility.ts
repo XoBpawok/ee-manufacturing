@@ -141,14 +141,15 @@ export function applyFacilityToRecipe(recipe: Recipe, bonuses: FacilityBonuses):
   const points = recipe.facilityChannel ? (bonuses.get(recipe.facilityChannel) ?? 0) : 0;
   if (points === 0) return recipe;
   if (recipe.kind === "reverse") {
-    return { ...recipe, passRate: boostedPassRate(recipe.passRate, points) };
+    // Added to the skills' points in effectivePassRate (the game sums them before scaling).
+    return { ...recipe, facilityRatePoints: (recipe.facilityRatePoints ?? 0) + points };
   }
   return { ...recipe, materialBase: recipe.materialBase - points };
 }
 
 /**
  * Game data with every recipe adjusted for the facility. Everything downstream (tree,
- * optimizer, rating, limits) reads `materialBase` / `passRate`, so nothing else changes.
+ * optimizer, rating, limits) reads `materialBase` / `facilityRatePoints` (via effectivePassRate), so nothing else changes.
  * Returns `data` itself when the setup gives no bonus.
  */
 export function applyFacility(data: GameData, setup: FacilitySetup): GameData {

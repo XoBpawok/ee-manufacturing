@@ -6,6 +6,7 @@
 ## Стек
 
 - Vite + React + TypeScript
+- Форматування — **Prettier** (`npm run format`, `.prettierrc.json`, ширина 120): не вирівнювати код руками
 - Ant Design (UI)
 - Дані з echoes.mobi `/data/*.json` наживо, снапшот у CI як запасний варіант
 - Ціни — **живі ордери ринку** (ордербук echoes.mobi), не середні ціни
@@ -18,7 +19,7 @@
 
 ### Завантаження: наживо + снапшот як запасний варіант
 
-`src/api/client.ts` вантажить 6 файлів (з `facilities.json`) **наживо** з echoes.mobi (`cache: "no-cache"` — дешева ревалідація, ~700 KB gzip,
+`src/api/client.ts` вантажить 7 файлів (з `facilities.json` і `re-skills.json`) **наживо** з echoes.mobi (`cache: "no-cache"` — дешева ревалідація, ~700 KB gzip,
 ~0.4 с). Якщо хоч один не вантажиться — бере **увесь** набір із same-origin снапшота `public/data/`
 (ніколи не змішує джерела). `localStorage`-кешу даних немає (7 MB не влазять у квоту); старий ключ
 `ec-manufacturing:gamedata:v3` видаляється при завантаженні.
@@ -40,6 +41,7 @@
 | `skills.json` | `material_floor` (75), `by_material_attr{attr: {material_base (150), skills[{skill_id, tier, material_reduction_per_level, time_fraction_per_level}]}}`; `money_floor` (0.5), `by_money_attr{attr: {money_base (1), skills[{…, money_reduction_per_level}]}}` |
 | `names.en.json` | `items` (назви предметів **і скілів**), `categories`, `groups`, `species` (назви груп матеріалів: Components, Mineral…) |
 | `items.json` | `{id: {icon_id}}` |
+| `re-skills.json` | `by_rate_attr{attr: {skills[{skill_id, tier, rate_per_level, time_fraction_per_level}]}}` — скіли реверсу (шанс, час); ключ — `rate_amend_att` рецепта реверсу |
 | `facilities.json` | `buildings[]` (база за каналами `base_ship…base_re_mod`), `modules`/`corptech`/`re_modules`/`re_corptech` (`channel`, `values` за тирами) — див. «Станція» |
 | `prices.json` | тижневі середні ціни угод — **лише** як еталон для «Дешевих ордерів» (не для вартості) |
 
@@ -52,8 +54,13 @@
 Предмет виробляється (`blueprints.json`) **або** реверсом (`re-recipes.json`), ніколи обома (0 спільних `product_type_id`).
 В коді — одна мапа `recipeByItemId` з `kind: 'manufacture' | 'reverse'`.
 
-Реверс має `pass_rate` (напр. 0.4) — ймовірність успіху. Очікувана кількість спроб = `runs / pass_rate`; матеріали,
-вартість job і час множаться на `attempts`. Скіли реверсу поки не моделюються; бонус станції до pass_rate — див. «Станція».
+Реверс має `pass_rate` (напр. 0.4) — ймовірність успіху. Очікувана кількість спроб = `runs / шанс`; матеріали,
+вартість job і час множаться на `attempts`. **Шанс** (`effectivePassRate`, звірено з `/api/v1/reverse-engineering/{id}/estimate`
+2026-12-08) = `min(1, pass_rate × (1 + (Σ rate скілів + бонус станції)/100))` — очки скілів і станції **сумуються**, потім
+множать (документація каже «additive» — неправда). `Recipe.passRate` — база; станція кладе очки в `facilityRatePoints`.
+Скіли реверсу (`re-skills.json`, 96 шт., `Skill.rate`) — у `Recipe.skills`, час множиться як у виробництва. echoes.mobi
+називає кілька тирів інакше («Advanced SoE …» під «SOE …», «Expert Blood Raiders …») — `normalize` перейменовує тири
+за базовим скілом, щоб працювали передумови й сімейства. Сторінка «Скіли» — розділи «Виробництво» / «Реверс».
 
 ### Іконки
 
@@ -134,6 +141,8 @@ Naglfar → 13 Capital Ship Components → кожен компонент — з 
   (`CraftProfit.infeasibleNow`: сировини без рецепта на завантажених ордерах < 2× потрібного **або** в ланцюгу є
   блюпрінт, якого немає на ринку (реверс) → перевірка `computeCalculation`; мітка «зараз не виготовити»). Перемикач «Сховати те, що зараз не виготовити»
   (`ec-manufacturing:ratingHideInfeasible:v1`, за замовч. **увімкнено**, 2026-12-08) — лише фільтр показу. Ціна продажу — реальна або найдешевший ордер (див. «Реальна ціна продажу»); немає ордерів → не в рейтингу.
+  Перемикач «Сховати предмети без угод» (`ec-manufacturing:ratingHideNoDeals:v1`, за замовч. **вимкнено**) — лише фільтр показу:
+  ховає предмети без угод за 7 днів (немає в `sales.real`; ті, що мають тег «немає угод»); без `sales.json` — неактивний.
   Рейтинг показує **всі** предмети з пагінацією (50/стор., без фіксованого топу).
   Колонка **«Вигідно до, шт.»** (`profitableRuns`, `domain/ratingLimit.ts`): рецепт розгортається в сировину на прогін,
   сировина на k прогонів купується стаканом зі знімка (як рейтинг), шукається найбільше k, де k-й прогін коштує ≤
@@ -305,7 +314,7 @@ Manufacture-job споживає блюпрінт (один на спробу, �
 
 ## Профіль скілів і мобільна навігація (рішення користувача 2026-12-07)
 
-- Сторінка **«Скіли»** (`#/skills`, `pages/SkillsPage.tsx`): рівні всіх 69 скілів (23 сімейства × base/Advanced/Expert),
+- Сторінка **«Скіли»** (`#/skills`, `pages/SkillsPage.tsx`): рівні всіх скілів (69 виробництва + 96 реверсу, сімейства base/Advanced/Expert),
   `SkillProfileProvider` (`store/skillProfile.tsx`, `localStorage` `ec-manufacturing:skillLevels:v1` — той самий ключ,
   що раніше мав калькулятор; немає скіла = рівень 5). **Рейтинг**, «Вигідно до» і шухляда цін рахуються з профілем
   (раніше — завжди макс., тож рейтинг і калькулятор розходилися).
@@ -364,9 +373,9 @@ Structure Assembly Factory III, Analytical Computer IV, Space Lab IV, без Chi
   Канал рецепта — `Recipe.facilityChannel`: блюпрінт `facility_buff_type` 1 ship, 2 cap, 28 intermediate, 29 chip,
   30 structure (null → без бонусу: модулі, ріги, імпланти, боєприпаси); реверс — `channel` → `reverse_blueprint`/`reverse_module`.
 - Формули (звірено з `/estimate` 2026-12-08, `facility_material_bonus` / `facility_rate_bonus`): виробництво —
-  `amend = max(75, 150 − скіли − бонус)`; реверс — `pass_rate × (1 + бонус/100)`, ≤ 1 (**множення**, хоч документація
+  `amend = max(75, 150 − скіли − бонус)`; реверс — `pass_rate × (1 + (скіли + бонус)/100)`, ≤ 1 (**множення**, хоч документація
   каже «additive»). Час і вартість job бонус не змінює.
-- `applyFacility(data, setup)` повертає `GameData` з підправленими рецептами (`materialBase −= бонус` / `passRate`),
+- `applyFacility(data, setup)` повертає `GameData` з підправленими рецептами (`materialBase −= бонус` / `facilityRatePoints`),
   тож дерево, оптимізатор, рейтинг і «Вигідно до» не змінювались; `useFacilityData` у `useCalculator` і `RatingPage`.
   Ручне поле «Ефективність матеріалів» перекриває й бонус станції. `scan-calc` вантажить дані **без** `facilities.json`
   (порівняння коду без бонусу). Engineering rig («Alliance Construction Management Module») не моделюється — його

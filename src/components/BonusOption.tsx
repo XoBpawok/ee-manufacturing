@@ -9,13 +9,15 @@ export function fmtBonus(n: number): string {
 
 /**
  * What a skill gives at a level (the total for that level, as the game applies it):
- * material points, job time %, job ISK %. Level 0 / nothing → [].
+ * material points, reverse success %, job time %, job ISK %. Level 0 / nothing → [].
  */
 export function skillLevelBonus(skill: Skill | undefined, level: number, t: TFunction): string[] {
   if (!skill || level <= 0) return [];
   const out: string[] = [];
   const eff = skill.efficiency[level - 1];
   if (typeof eff === "number" && eff !== 0) out.push(t("bonus.material", { v: fmtBonus(eff) }));
+  const rate = skill.rate?.[level - 1];
+  if (typeof rate === "number" && rate !== 0) out.push(t("facility.effectRate", { pct: fmtBonus(rate) }));
   const time = skill.time[level - 1];
   if (typeof time === "number" && time !== 0) out.push(t("bonus.time", { v: fmtBonus(-time * 100) }));
   const money = skill.money?.[level - 1];

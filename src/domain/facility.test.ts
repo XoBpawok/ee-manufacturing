@@ -10,7 +10,7 @@ import {
   NO_FACILITY,
   typicalPassRates,
 } from "./facility";
-import { materialAmend } from "./skills";
+import { materialAmend, effectivePassRate } from "./skills";
 
 // Excerpt of echoes.mobi /data/facilities.json (2026-12-08).
 const raw: RawFacilities = {
@@ -129,6 +129,7 @@ describe("applyFacility", () => {
   });
 
   it("raises reverse success multiplicatively, capped at 100% (0.25 + 15 pts → 0.2875)", () => {
+    const none = new Map();
     const re = recipe({
       itemId: 1,
       kind: "reverse",
@@ -144,9 +145,10 @@ describe("applyFacility", () => {
       facilityChannel: "reverse_module",
     });
     const d = applyFacility(data([re, sure]), { building: "npc_station", levels: { space_lab: 2 } });
-    expect(d.recipeByItemId.get(1)!.passRate).toBeCloseTo(0.2875);
+    expect(d.recipeByItemId.get(1)!.facilityRatePoints).toBe(15);
+    expect(effectivePassRate(d.recipeByItemId.get(1)!, none, none)).toBeCloseTo(0.2875);
     expect(d.recipeByItemId.get(1)!.materialBase).toBe(100);
-    expect(d.recipeByItemId.get(2)!.passRate).toBe(1);
+    expect(effectivePassRate(d.recipeByItemId.get(2)!, none, none)).toBe(1);
   });
 
   it("leaves recipes without a channel (or another channel) untouched", () => {

@@ -7,7 +7,7 @@
  *
  *   npx vite-node scripts/scan-calc/run.ts -- --root . --data public/data --out scan.json
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const args = process.argv.slice(2);
@@ -39,6 +39,8 @@ const data = normalizeGameData({
   skills: load("skills.json"),
   names: load("names.en.json"),
   items: load("items.json"),
+  // Reverse skills (success rate, time); older refs ignore the key.
+  ...(existsSync(`${dataDir}/re-skills.json`) && { reSkills: load("re-skills.json") }),
 });
 const snapshot = parseSnapshot(load("orderbook.json"));
 const books = snapshot.books;

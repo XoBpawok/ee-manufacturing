@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Recipe, Skill } from "../api/types";
 import {
   combineEfficiency,
+  effectivePassRate,
   effectiveQuantity,
   effectiveSkillLevel,
   effectiveTime,
@@ -143,4 +144,49 @@ describe("skillPrerequisite / isSkillUnlocked / effectiveSkillLevel", () => {
   it("без записів у мапі (дефолт = макс) усе розблоковано", () => {
     expect(effectiveSkillLevel(names[2], new Map())).toBe(MAX_SKILL_LEVEL);
   });
+});
+
+// Real data: re-skills.json by_rate_attr 1380, verified via
+// /api/v1/reverse-engineering/11000020028/estimate (pass_rate 0.25).
+describe("effectivePassRate (reverse, game formula)", () => {
+  const P = "Module Invention Principles",
+    AP = "Advanced Module Invention Principles",
+    EP = "Expert Module Invention Principles";
+  const S = "Module Invention Specialization",
+    AS = "Advanced Module Invention Specialization",
+    ES = "Expert Module Invention Specialization";
+  const tm = [-0.05, -0.1, -0.15, -0.2, -0.25];
+  const byName = new Map<string, Skill>([
+    [P, { name: P, efficiency: [], time: tm, rate: [0, 6, 12, 18, 25] }],
+    [AP, { name: AP, efficiency: [], time: tm, rate: [0, 0, 5, 10, 15] }],
+    [EP, { name: EP, efficiency: [], time: tm, rate: [0, 0, 3, 6, 10] }],
+    [S, { name: S, efficiency: [], time: tm, rate: [3, 6, 9, 12, 15] }],
+    [AS, { name: AS, efficiency: [], time: tm, rate: [3, 6, 9, 12, 15] }],
+    [ES, { name: ES, efficiency: [], time: tm, rate: [4, 8, 12, 16, 20] }],
+  ]);
+  const re: Recipe = {
+    ...naglfar,
+    kind: "reverse",
+    passRate: 0.25,
+    skills: [P, AP, EP, S, AS, ES],
+    manufactureTime: 3600,
+    materialBase: 100,
+  };
+  const lv = (m: Record<string, number>): SkillLevels => new Map([P, AP, EP, S, AS, ES].map((n) => [n, m[n] ?? 0]));
+
+  it("untrained → base rate", () => expect(effectivePassRate(re, lv({}), byName)).toBe(0.25));
+  it("Principles 5 → ×1.25", () => expect(effectivePassRate(re, lv({ [P]: 5 }), byName)).toBeCloseTo(0.3125));
+  it("Principles ×3 tiers at 5 → ×1.5", () =>
+    expect(effectivePassRate(re, lv({ [P]: 5, [AP]: 5, [EP]: 5 }), byName)).toBeCloseTo(0.375));
+  it("all six at 5 → ×2, time × 0.75^3 per family pair", () => {
+    const all5 = lv({ [P]: 5, [AP]: 5, [EP]: 5, [S]: 5, [AS]: 5, [ES]: 5 });
+    expect(effectivePassRate(re, all5, byName)).toBeCloseTo(0.5);
+    expect(effectiveTime(re, all5, byName)).toBe(641);
+  });
+  it("facility points add to skill points before scaling (+10 → 0.525), capped at 1", () => {
+    const all5 = lv({ [P]: 5, [AP]: 5, [EP]: 5, [S]: 5, [AS]: 5, [ES]: 5 });
+    expect(effectivePassRate({ ...re, facilityRatePoints: 10 }, all5, byName)).toBeCloseTo(0.525);
+    expect(effectivePassRate({ ...re, passRate: 0.8 }, all5, byName)).toBe(1);
+  });
+  it("manufacturing → passRate untouched", () => expect(effectivePassRate(naglfar, all(5), skillByName)).toBe(1));
 });

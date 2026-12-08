@@ -28,8 +28,8 @@ export interface Recipe {
   outputNumber: number;
   manufactureCost: number;
   manufactureTime: number; // seconds, UNTRAINED base (skills reduce it)
-  passRate: number; // success probability (1 for manufacturing, <1 for reverse)
-  skills: string[]; // names of relevant skills
+  passRate: number; // BASE success probability (1 for manufacturing, <1 for reverse); see effectivePassRate
+  skills: string[]; // names of relevant skills (reverse: success-rate/time skills)
   materialBase: number; // material amend % with no skills (150)
   materialFloor: number; // lowest possible material amend % (75)
   materials: Material[]; // quantity = UNTRAINED base per run (amend 100%)
@@ -39,6 +39,8 @@ export interface Recipe {
   moneyFloor?: number; // lowest job-cost factor (0.5)
   /** Facility bonus channel (structure, modules, corp tech); none → no facility bonus. */
   facilityChannel?: FacilityChannel;
+  /** Reverse only: facility success-rate points, added to the skills' points (applyFacility). */
+  facilityRatePoints?: number;
 }
 
 export interface Skill {
@@ -46,6 +48,7 @@ export interface Skill {
   efficiency: number[]; // % quantity reduction, index 0..4 = level 1..5
   time: number[]; // time-reduction multiplier, index 0..4 = level 1..5
   money?: number[]; // job ISK cost reduction (fraction), index 0..4 = level 1..5
+  rate?: number[]; // reverse success-rate points (relative %), index 0..4 = level 1..5
 }
 
 /** Item for the selector — a craftable item (derived from recipes). */

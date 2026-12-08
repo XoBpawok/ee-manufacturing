@@ -73,6 +73,25 @@ export function saveHideInfeasible(hide: boolean): void {
   }
 }
 
+const RATING_HIDE_NO_DEALS_KEY = "ec-manufacturing:ratingHideNoDeals:v1";
+
+/** Rating: hide items without tracked deals in 7 days. Default: shown. */
+export function loadHideNoDeals(): boolean {
+  try {
+    return localStorage.getItem(RATING_HIDE_NO_DEALS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveHideNoDeals(hide: boolean): void {
+  try {
+    localStorage.setItem(RATING_HIDE_NO_DEALS_KEY, hide ? "1" : "0");
+  } catch {
+    // localStorage unavailable — ignore
+  }
+}
+
 export function saveSellBasis(basis: SellBasis): void {
   try {
     localStorage.setItem(RATING_SELL_BASIS_KEY, basis);

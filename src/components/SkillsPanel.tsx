@@ -87,6 +87,7 @@ export function SkillsPanel({
             const unlocked = isSkillUnlocked(name, skillLevels);
             const level = effectiveSkillLevel(name, skillLevels);
             const isMoney = !!skill?.money?.length && !skill.efficiency.length;
+            const ratePts = skill?.rate && level > 0 ? (skill.rate[level - 1] ?? 0) : 0;
             const eff = skill && level > 0 ? (skill.efficiency[level - 1] ?? 0) : 0;
             const moneyPct = skill?.money && level > 0 ? Math.round(skill.money[level - 1] * 100) : 0;
             const prereq = skillPrerequisite(name);
@@ -95,9 +96,11 @@ export function SkillsPanel({
                 <Space style={{ justifyContent: "space-between", width: "100%" }}>
                   <Text>{name}</Text>
                   <Text type="secondary">
-                    {isMoney
-                      ? t("skills.levelInfoMoney", { level, pct: moneyPct })
-                      : t("skills.levelInfo", { level, eff })}
+                    {skill?.rate
+                      ? `${t("skills.levelShort", { level })} · ${t("facility.effectRate", { pct: ratePts })}`
+                      : isMoney
+                        ? t("skills.levelInfoMoney", { level, pct: moneyPct })
+                        : t("skills.levelInfo", { level, eff })}
                   </Text>
                 </Space>
                 <Slider

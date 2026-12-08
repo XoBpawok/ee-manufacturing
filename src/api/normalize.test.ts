@@ -71,6 +71,7 @@ const raw: RawBundle = {
         output_num: 1,
         base_money: 10000000,
         base_time: 72000,
+        rate_amend_att: 1380,
       },
     ],
   },
@@ -104,8 +105,30 @@ const raw: RawBundle = {
       },
     },
   },
+  reSkills: {
+    by_rate_attr: {
+      "1380": {
+        skills: [
+          {
+            skill_id: 49720000001,
+            tier: "basic",
+            rate_per_level: [0, 12, 24, 36, 50],
+            time_fraction_per_level: [-0.05, -0.1, -0.15, -0.2, -0.25],
+          },
+          {
+            skill_id: 49720000002,
+            tier: "advanced",
+            rate_per_level: [0, 0, 10, 20, 30],
+            time_fraction_per_level: [-0.05, -0.1, -0.15, -0.2, -0.25],
+          },
+        ],
+      },
+    },
+  },
   names: {
     items: {
+      "49720000001": "SOE Invention",
+      "49720000002": "Advanced SoE Invention",
       "10701000201": "Naglfar",
       "27011000000": "Capital Ship Maintenance Bay",
       "23203000000": "Calibration Kit",
@@ -165,7 +188,10 @@ describe("normalizeGameData", () => {
 
   it("maps a reverse-engineering recipe with the relic first", () => {
     const r = data.recipeByItemId.get(60701000201)!;
-    expect(r).toMatchObject({ kind: "reverse", passRate: 0.4, blueprintId: 0, skills: [], name: "Naglfar Blueprint" });
+    expect(r).toMatchObject({ kind: "reverse", passRate: 0.4, blueprintId: 0, name: "Naglfar Blueprint" });
+    // Higher tiers are renamed after the basic one ("Advanced SoE …" → "Advanced SOE …").
+    expect(r.skills).toEqual(["SOE Invention", "Advanced SOE Invention"]);
+    expect(data.skillByName.get("Advanced SOE Invention")).toMatchObject({ efficiency: [], rate: [0, 0, 10, 20, 30] });
     expect(r.materials).toEqual([
       { id: 44030000011, name: "Minmatar Dreadnought Debris", type: "Relic", quantity: 64 },
       { id: 27021000016, name: "Datacore A", type: "Datacore", quantity: 100 },
@@ -178,7 +204,7 @@ describe("normalizeGameData", () => {
   });
 
   it("skills: a skill shared by several attributes is defined once, by name", () => {
-    expect(data.skillByName.size).toBe(1);
+    expect(data.skillByName.size).toBe(3); // + two reverse skills
     expect(data.skillByName.get("Dreadnought Manufacture")!.efficiency).toEqual([4, 8, 12, 16, 20]);
     expect(data.recipeByItemId.get(27011000000)!.skills).toEqual(["Dreadnought Manufacture"]);
   });
