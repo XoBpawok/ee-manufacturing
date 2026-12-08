@@ -1,0 +1,570 @@
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -242,6 +242,14 @@
+ («купувати до» в межі — максимум узятих ордерів, не останній). Корп-ордер ніколи не є ціною продажу (`lowestAsk`/`lowestAsks`
+ його пропускають). Діє в калькуляторі (дерево, оптимізатор, «Вигідно до») і в рейтингу; не діє в «Дешевих ордерах» і
+ попапі 🛒. Список покупок — тег «корп. N» (`corpUnits`: скільки з потрібного береться з корпи).
++
++### Обʼєм «Привезти, m³» (рішення користувача 2026-12-08)
++
++echoes.mobi **не має** обʼєму для матеріалів (атрибут dogma 106 `volume` є лише в `ships.json`/`modules.json`;
++`volume` в ордербуку — кількість штук). Тому обʼєм за штуку вписується вручну: таблиця Supabase `item_volumes`
++(`item_id`, `volume` m³/шт; anon read/insert/update, як `prices`; `api/volumes.ts`, `store/useVolumes.ts`).
++Редагування — поле m³/шт у «Списку покупок», лише з «Ручними цінами». Колонка «Привезти, m³» = (кількість − куплене
++в корпі, `corpTake`) × m³/шт (`domain/haul.ts`), підсумок «Привезти: N m³ + K без обʼєму»; те саме за категоріями.
+ 
+ ### Комісії продажу (глобальний перемикач, рішення користувача 2026-12-06)
+ 
+--- a/supabase/schema.sql
++++ b/supabase/schema.sql
+@@ -33,3 +33,17 @@
+ );
+ 
+ alter table public.sales_state enable row level security;
++
++-- Unit volume (m³) of items, entered by hand on the site (echoes.mobi has none for materials).
++-- Shared by everyone like `prices`: anon may read, add and change rows.
++create table if not exists public.item_volumes (
++  item_id    bigint primary key,
++  volume     double precision not null check (volume >= 0),
++  updated_at timestamptz not null default now()
++);
++
++alter table public.item_volumes enable row level security;
++
++create policy "anon read item_volumes"   on public.item_volumes for select to anon using (true);
++create policy "anon insert item_volumes" on public.item_volumes for insert to anon with check (true);
++create policy "anon update item_volumes" on public.item_volumes for update to anon using (true) with check (true);
+--- a/src/components/SummaryPanel.tsx
++++ b/src/components/SummaryPanel.tsx
+@@ -3,14 +3,16 @@
+ import { useTranslation } from "react-i18next";
+ import type { ColumnsType } from "antd/es/table";
+ import type { AggregatedMaterial, CategorySubtotal, JobRow, TreeSummary } from "../domain/tree";
+-import { formatDuration, formatISK, formatISKExact, formatQuantity } from "../domain/format";
++import { formatDuration, formatISK, formatISKExact, formatQuantity, formatVolume } from "../domain/format";
+ import { ItemIcon } from "./ItemIcon";
+ import { FreshnessDot } from "./FreshnessDot";
+ import { MarketPopover } from "./MarketPopover";
+ import type { PriceEntry } from "../api/prices";
+ import { saleProfit } from "../domain/fees";
+ import { useSaleFees } from "../store/saleFees";
+-import { useEffect, useState } from "react";
++import { useEffect, useMemo, useState } from "react";
++import { useVolumes } from "../store/useVolumes";
++import { haulTotal, haulUnits } from "../domain/haul";
+ import { loadSales } from "../api/sales";
+ import { realSellPrice, type SalesData } from "../domain/sales";
+ 
+@@ -87,6 +89,29 @@
+   const showFinishedTotal =
+     summary.buyFinishedCost != null && Math.round(summary.buyFinishedCost) !== Math.round(finishedUnitPrice);
+ 
++  // m³ to haul: units bought outside the corp × unit volume (Supabase `item_volumes`).
++  const { volumes, setVolume } = useVolumes();
++  const haul = useMemo(() => haulTotal(summary.shoppingList, corpTake, volumes), [summary, corpTake, volumes]);
++  const haulByType = useMemo(() => {
++    const out = new Map<string, ReturnType<typeof haulTotal>>();
++    const groups = new Map<string, AggregatedMaterial[]>();
++    for (const m of summary.shoppingList) groups.set(m.type, [...(groups.get(m.type) ?? []), m]);
++    for (const [type, items] of groups) out.set(type, haulTotal(items, corpTake, volumes));
++    return out;
++  }, [summary, corpTake, volumes]);
++  const haulCaption = (h: { volume: number; unknown: number }) => (
++    <>
++      {formatVolume(h.volume)}
++      {h.unknown > 0 && (
++        <Tooltip title={t("volume.unknownHint")}>
++          <Text type="warning" style={{ fontSize: 12, marginInlineStart: 6 }}>
++            {t("volume.unknown", { count: h.unknown })}
++          </Text>
++        </Tooltip>
++      )}
++    </>
++  );
++
+   const materialColumns: ColumnsType<AggregatedMaterial> = [
+     {
+       title: t("summary.material"),
+@@ -129,6 +154,37 @@
+             </Tooltip>
+             {formatQuantity(q)}
+           </span>
++        );
++      },
++    },
++    {
++      title: <Tooltip title={t("volume.columnHint")}>{t("volume.column")}</Tooltip>,
++      key: "volume",
++      align: "right",
++      render: (_, m) => {
++        const units = haulUnits(m.quantity, corpTake?.get(m.itemId));
++        const unit = volumes.get(m.itemId);
++        const total = unit != null ? units > 0 ? formatVolume(units * unit) : "—" : <Text type="secondary">?</Text>;
++        if (!editable) {
++          return unit != null ? <Tooltip title={t("volume.perUnit", { v: unit })}>{total}</Tooltip> : total;
++        }
++        return (
++          <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
++            <InputNumber
++              size="small"
++              value={unit ?? null}
++              placeholder={t("volume.perUnitPlaceholder")}
++              min={0}
++              step={0.01}
++              suffix="m³"
++              style={{ width: 130 }}
++              status={unit == null ? "warning" : undefined}
++              onChange={(v) => v != null && setVolume(m.itemId, Number(v))}
++            />
++            <Text type="secondary" style={{ fontSize: 11 }}>
++              {total}
++            </Text>
++          </div>
+         );
+       },
+     },
+@@ -185,6 +241,15 @@
+       render: (q: number) => formatQuantity(q),
+     },
+     {
++      title: <Tooltip title={t("volume.columnHint")}>{t("volume.column")}</Tooltip>,
++      key: "volume",
++      align: "right",
++      render: (_, c) => {
++        const h = haulByType.get(c.type);
++        return h ? haulCaption(h) : "—";
++      },
++    },
++    {
+       title: t("summary.sum"),
+       dataIndex: "total",
+       key: "total",
+@@ -438,10 +503,17 @@
+                 scroll={{ x: "max-content" }}
+                 summary={() => (
+                   <Table.Summary.Row>
+-                    <Table.Summary.Cell index={0} colSpan={4}>
++                    <Table.Summary.Cell index={0} colSpan={3}>
+                       <Text strong>{t("summary.totalMaterials")}</Text>
+                     </Table.Summary.Cell>
+-                    <Table.Summary.Cell index={4} align="right">
++                    <Table.Summary.Cell index={3} align="right">
++                      <Tooltip title={t("volume.columnHint")}>
++                        <Text strong>{t("volume.total")} </Text>
++                        <Text strong>{haulCaption(haul)}</Text>
++                      </Tooltip>
++                    </Table.Summary.Cell>
++                    <Table.Summary.Cell index={4} />
++                    <Table.Summary.Cell index={5} align="right">
+                       <Text strong>{formatISK(summary.totalBuyCost)}</Text>
+                     </Table.Summary.Cell>
+                   </Table.Summary.Row>
+--- a/src/api/prices.ts
++++ b/src/api/prices.ts
+@@ -20,7 +20,8 @@
+ }
+ 
+ let client: SupabaseClient | null = null;
+-function getClient(): SupabaseClient {
++/** Shared Supabase client (anon key); only when pricesConfigured(). */
++export function getClient(): SupabaseClient {
+   if (!client) client = createClient(url()!, anon()!);
+   return client;
+ }
+--- /dev/null
++++ b/src/api/volumes.ts
+@@ -0,0 +1,28 @@
++import { getClient, pricesConfigured } from "./prices";
++
++// Unit volumes (m³ per unit), table `item_volumes` in Supabase — entered by hand on the site
++// (echoes.mobi has no volume for materials). Without Supabase there are none.
++const TABLE = "item_volumes";
++
++export async function fetchVolumes(): Promise<Map<number, number>> {
++  if (!pricesConfigured()) return new Map();
++  try {
++    const { data, error } = await getClient().from(TABLE).select("item_id, volume");
++    if (error) throw new Error(error.message);
++    const map = new Map<number, number>();
++    for (const row of (data ?? []) as Array<{ item_id: number; volume: number }>) {
++      map.set(Number(row.item_id), Number(row.volume));
++    }
++    return map;
++  } catch {
++    return new Map(); // table missing / network error: volumes unknown
++  }
++}
++
++export async function upsertVolume(itemId: number, volume: number): Promise<void> {
++  if (!pricesConfigured()) throw new Error("Supabase is not configured");
++  const { error } = await getClient()
++    .from(TABLE)
++    .upsert({ item_id: itemId, volume, updated_at: new Date().toISOString() }, { onConflict: "item_id" });
++  if (error) throw new Error(error.message);
++}
+--- /dev/null
++++ b/src/domain/haul.test.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, it } from "vitest";
++import { haulTotal, haulUnits } from "./haul";
++
++describe("haul", () => {
++  it("counts only units bought outside the corp", () => {
++    expect(haulUnits(100, 30)).toBe(70);
++    expect(haulUnits(100, undefined)).toBe(100);
++    expect(haulUnits(10, 30)).toBe(0);
++  });
++
++  it("sums known volumes and counts unknown items", () => {
++    const total = haulTotal(
++      [
++        { itemId: 1, quantity: 1000 },
++        { itemId: 2, quantity: 50 },
++        { itemId: 3, quantity: 5 },
++        { itemId: 4, quantity: 7 },
++      ],
++      new Map([
++        [1, 400],
++        [4, 7],
++      ]),
++      new Map([
++        [1, 0.01],
++        [2, 2],
++      ]),
++    );
++    expect(total.volume).toBeCloseTo(600 * 0.01 + 50 * 2);
++    expect(total.unknown).toBe(1); // item 3; item 4 all from corp
++  });
++});
+--- /dev/null
++++ b/src/domain/haul.ts
+@@ -0,0 +1,29 @@
++/** Units bought outside the corp (they have to be hauled in). */
++export function haulUnits(quantity: number, corpUnits: number | undefined): number {
++  return Math.max(0, quantity - (corpUnits ?? 0));
++}
++
++export interface HaulTotal {
++  /** m³ over the items whose unit volume is known. */
++  volume: number;
++  /** Items to haul whose unit volume is unknown. */
++  unknown: number;
++}
++
++/** Total m³ to haul: units bought outside the corp × unit volume. */
++export function haulTotal(
++  items: Array<{ itemId: number; quantity: number }>,
++  corpTake: Map<number, number> | undefined,
++  volumes: Map<number, number>,
++): HaulTotal {
++  let volume = 0;
++  let unknown = 0;
++  for (const m of items) {
++    const units = haulUnits(m.quantity, corpTake?.get(m.itemId));
++    if (units <= 0) continue;
++    const v = volumes.get(m.itemId);
++    if (v == null) unknown++;
++    else volume += units * v;
++  }
++  return { volume, unknown };
++}
+--- a/src/domain/format.ts
++++ b/src/domain/format.ts
+@@ -17,6 +17,11 @@
+   return numberFmt.format(value);
+ }
+ 
++/** Volume in m³, at most 2 decimals. */
++export function formatVolume(m3: number): string {
++  return `${numberFmt.format(Math.round(m3 * 100) / 100)} m³`;
++}
++
+ /** Formats a duration in seconds, e.g. "3d 12h 05m" with localized unit suffixes. */
+ export function formatDuration(seconds: number): string {
+   const t = i18n.t.bind(i18n);
+--- /dev/null
++++ b/src/store/useVolumes.ts
+@@ -0,0 +1,42 @@
++import { useCallback, useEffect, useRef, useState } from "react";
++import { message } from "antd";
++import { useTranslation } from "react-i18next";
++import { fetchVolumes, upsertVolume } from "../api/volumes";
++
++const UPSERT_DEBOUNCE_MS = 500;
++
++/** Unit volumes (m³) from Supabase, editable (optimistic, debounced writes like prices). */
++export function useVolumes(): { volumes: Map<number, number>; setVolume: (itemId: number, volume: number) => void } {
++  const { t } = useTranslation();
++  const [volumes, setVolumes] = useState<Map<number, number>>(new Map());
++  const timers = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
++
++  useEffect(() => {
++    let active = true;
++    void fetchVolumes().then((m) => active && setVolumes(m));
++    const pending = timers.current;
++    return () => {
++      active = false;
++      for (const timer of pending.values()) clearTimeout(timer);
++      pending.clear();
++    };
++  }, []);
++
++  const setVolume = useCallback(
++    (itemId: number, volume: number) => {
++      setVolumes((prev) => new Map(prev).set(itemId, volume));
++      const existing = timers.current.get(itemId);
++      if (existing) clearTimeout(existing);
++      timers.current.set(
++        itemId,
++        setTimeout(() => {
++          timers.current.delete(itemId);
++          upsertVolume(itemId, volume).catch(() => void message.warning(t("volume.saveFailed")));
++        }, UPSERT_DEBOUNCE_MS),
++      );
++    },
++    [t],
++  );
++
++  return { volumes, setVolume };
++}
+--- a/src/i18n/locales/de.ts
++++ b/src/i18n/locales/de.ts
+@@ -446,6 +446,18 @@
+     modeTieHint: "Billigere Marktorders kommen weiterhin vor der Corp.",
+     modeAlways: "Nur Corp (ganzer Bestand zuerst)",
+     modeAlwaysHint: "Corp zuerst, egal zu welchem Preis; was fehlt, wird am Markt gekauft.",
++  },
++  volume: {
++    column: "Zu transportieren, m³",
++    columnHint:
++      "Volumen dessen, was nicht bei der Corporation gekauft wird (muss hergebracht werden): Stück × m³/Stück. Das Stückvolumen wird bei aktiven „Manuellen Preisen“ von Hand eingetragen und ist für alle gleich.",
++    perUnit: "{{v}} m³/Stück",
++    perUnitPlaceholder: "m³/Stück",
++    total: "Zu transportieren:",
++    unknown: "+ {{count}} ohne Volumen",
++    unknownHint:
++      "Für diese Artikel ist kein Stückvolumen eingetragen — „Manuelle Preise“ einschalten und m³/Stück ausfüllen.",
++    saveFailed: "Volumen konnte nicht gespeichert werden",
+   },
+   feedback: {
+     button: "Feedback geben",
+--- a/src/i18n/locales/it.ts
++++ b/src/i18n/locales/it.ts
+@@ -446,6 +446,17 @@
+     modeAlways: "Solo corp (prima tutto lo stock)",
+     modeAlwaysHint: "Prima la corp, qualunque sia il prezzo; ciò che manca si compra sul mercato.",
+   },
++  volume: {
++    column: "Da trasportare, m³",
++    columnHint:
++      "Volume di ciò che si compra fuori dalla corporazione (va trasportato): unità × m³/unità. Il volume unitario si inserisce a mano con «Prezzi manuali» attivo ed è condiviso.",
++    perUnit: "{{v}} m³/u",
++    perUnitPlaceholder: "m³/u",
++    total: "Da trasportare:",
++    unknown: "+ {{count}} senza volume",
++    unknownHint: "Nessun volume unitario per questi articoli: attiva «Prezzi manuali» e compila m³/u.",
++    saveFailed: "Impossibile salvare il volume",
++  },
+   feedback: {
+     button: "Lascia un feedback",
+     title: "Feedback",
+--- a/src/i18n/locales/es.ts
++++ b/src/i18n/locales/es.ts
+@@ -445,6 +445,17 @@
+     modeAlways: "Solo corp (todo el stock primero)",
+     modeAlwaysHint: "Corp primero sea cual sea el precio; lo que falte se compra en el mercado.",
+   },
++  volume: {
++    column: "A transportar, m³",
++    columnHint:
++      "Volumen de lo que se compra fuera de la corporación (hay que transportarlo): unidades × m³/unidad. El volumen por unidad se introduce a mano con «Precios manuales» activado y es compartido.",
++    perUnit: "{{v}} m³/ud.",
++    perUnitPlaceholder: "m³/ud.",
++    total: "A transportar:",
++    unknown: "+ {{count}} sin volumen",
++    unknownHint: "Sin volumen por unidad para estos artículos: activa «Precios manuales» y rellena m³/ud.",
++    saveFailed: "No se pudo guardar el volumen",
++  },
+   feedback: {
+     button: "Dejar comentario",
+     title: "Comentarios",
+--- a/src/i18n/locales/tr.ts
++++ b/src/i18n/locales/tr.ts
+@@ -446,6 +446,17 @@
+     modeAlways: "Yalnız corp (önce tüm stok)",
+     modeAlwaysHint: "Fiyattan bağımsız önce corp; eksik kalan pazardan alınır.",
+   },
++  volume: {
++    column: "Taşınacak, m³",
++    columnHint:
++      "Corp dışından alınanın hacmi (taşınması gerekir): adet × m³/adet. Birim hacim «Elle fiyatlar» açıkken elle girilir ve herkesle paylaşılır.",
++    perUnit: "{{v}} m³/adet",
++    perUnitPlaceholder: "m³/adet",
++    total: "Taşınacak:",
++    unknown: "+ hacimsiz {{count}}",
++    unknownHint: "Bu ürünler için birim hacim yok — «Elle fiyatlar»ı açıp m³/adet girin.",
++    saveFailed: "Hacim kaydedilemedi",
++  },
+   feedback: {
+     button: "Geri bildirim bırak",
+     title: "Geri bildirim",
+--- a/src/i18n/locales/en.ts
++++ b/src/i18n/locales/en.ts
+@@ -445,6 +445,17 @@
+     modeAlways: "Corp only (whole stock first)",
+     modeAlwaysHint: "Corp first whatever the price; whatever is short is bought on the market.",
+   },
++  volume: {
++    column: "To haul, m³",
++    columnHint:
++      "Volume of what is bought outside the corporation (it has to be hauled in): units × m³/unit. The unit volume is entered by hand with “Manual prices” on and is shared by everyone.",
++    perUnit: "{{v}} m³/unit",
++    perUnitPlaceholder: "m³/unit",
++    total: "To haul:",
++    unknown: "+ {{count}} without volume",
++    unknownHint: "No unit volume entered for these items — turn on “Manual prices” and fill in m³/unit.",
++    saveFailed: "Could not save the volume",
++  },
+   feedback: {
+     button: "Leave feedback",
+     title: "Feedback",
+--- a/src/i18n/locales/uk.ts
++++ b/src/i18n/locales/uk.ts
+@@ -443,6 +443,17 @@
+     modeAlways: "Лише корпа (спершу весь склад)",
+     modeAlwaysHint: "Корпа — першою незалежно від ціни; чого не вистачає — докуповується на ринку.",
+   },
++  volume: {
++    column: "Привезти, m³",
++    columnHint:
++      "Обʼєм того, що купується не в корпорації (його треба привезти): штук × m³/шт. Обʼєм за штуку вписується вручну з «Ручними цінами» і спільний для всіх.",
++    perUnit: "{{v}} m³/шт",
++    perUnitPlaceholder: "m³/шт",
++    total: "Привезти:",
++    unknown: "+ {{count}} без обʼєму",
++    unknownHint: "Для цих позицій не вписано обʼєм за штуку — увімкніть «Ручні ціни» і заповніть m³/шт.",
++    saveFailed: "Не вдалося зберегти обʼєм у базі",
++  },
+   feedback: {
+     button: "Залишити відгук",
+     title: "Зворотний зв'язок",
+--- a/src/i18n/locales/zh.ts
++++ b/src/i18n/locales/zh.ts
+@@ -425,6 +425,16 @@
+     modeTieHint: "更便宜的市场订单仍在军团之前。",
+     modeAlways: "仅军团（先用完全部库存）",
+     modeAlwaysHint: "无论价格军团优先；不足部分在市场购买。",
++  },
++  volume: {
++    column: "需运输, m³",
++    columnHint: "非军团购买部分的体积（需要运输）：数量 × m³/个。单件体积在开启“手动价格”时手动填写，所有人共享。",
++    perUnit: "{{v}} m³/个",
++    perUnitPlaceholder: "m³/个",
++    total: "需运输：",
++    unknown: "+ {{count}} 项无体积",
++    unknownHint: "这些物品未填写单件体积 — 开启“手动价格”并填写 m³/个。",
++    saveFailed: "无法保存体积",
+   },
+   feedback: {
+     button: "留下反馈",
+--- a/src/i18n/locales/fr.ts
++++ b/src/i18n/locales/fr.ts
+@@ -446,6 +446,17 @@
+     modeAlways: "Corpo seule (tout le stock d'abord)",
+     modeAlwaysHint: "Corpo d'abord quel que soit le prix ; le manque est acheté sur le marché.",
+   },
++  volume: {
++    column: "À transporter, m³",
++    columnHint:
++      "Volume de ce qui est acheté hors de la corporation (à transporter) : unités × m³/unité. Le volume unitaire se saisit à la main avec « Prix manuels » activé et est partagé par tous.",
++    perUnit: "{{v}} m³/u",
++    perUnitPlaceholder: "m³/u",
++    total: "À transporter :",
++    unknown: "+ {{count}} sans volume",
++    unknownHint: "Aucun volume unitaire saisi pour ces articles — activez « Prix manuels » et remplissez m³/u.",
++    saveFailed: "Impossible d'enregistrer le volume",
++  },
+   feedback: {
+     button: "Laisser un avis",
+     title: "Retour",
+--- a/src/i18n/locales/pt.ts
++++ b/src/i18n/locales/pt.ts
+@@ -445,6 +445,17 @@
+     modeAlways: "Só corp (todo o estoque primeiro)",
+     modeAlwaysHint: "Corp primeiro seja qual for o preço; o que faltar é comprado no mercado.",
+   },
++  volume: {
++    column: "A transportar, m³",
++    columnHint:
++      "Volume do que é comprado fora da corporação (precisa ser transportado): unidades × m³/un. O volume por unidade é inserido à mão com «Preços manuais» ligado e é compartilhado.",
++    perUnit: "{{v}} m³/un.",
++    perUnitPlaceholder: "m³/un.",
++    total: "A transportar:",
++    unknown: "+ {{count}} sem volume",
++    unknownHint: "Sem volume por unidade para estes itens — ligue «Preços manuais» e preencha m³/un.",
++    saveFailed: "Não foi possível salvar o volume",
++  },
+   feedback: {
+     button: "Deixar feedback",
+     title: "Feedback",
+--- a/src/i18n/locales/pl.ts
++++ b/src/i18n/locales/pl.ts
+@@ -444,6 +444,17 @@
+     modeAlways: "Tylko korp. (najpierw cały zapas)",
+     modeAlwaysHint: "Korporacja najpierw bez względu na cenę; brakujące kupowane na rynku.",
+   },
++  volume: {
++    column: "Do przewiezienia, m³",
++    columnHint:
++      "Objętość tego, co kupowane jest poza korporacją (trzeba przewieźć): sztuki × m³/szt. Objętość sztuki wpisuje się ręcznie przy włączonych „Cenach ręcznych”, wspólna dla wszystkich.",
++    perUnit: "{{v}} m³/szt.",
++    perUnitPlaceholder: "m³/szt.",
++    total: "Do przewiezienia:",
++    unknown: "+ {{count}} bez objętości",
++    unknownHint: "Brak objętości sztuki dla tych pozycji — włącz „Ceny ręczne” i uzupełnij m³/szt.",
++    saveFailed: "Nie udało się zapisać objętości",
++  },
+   feedback: {
+     button: "Zostaw opinię",
+     title: "Opinie",
+--- a/src/i18n/locales/ko.ts
++++ b/src/i18n/locales/ko.ts
+@@ -437,6 +437,17 @@
+     modeAlways: "corp만 (재고 전체 먼저)",
+     modeAlwaysHint: "가격과 관계없이 corp 먼저; 부족분은 시장에서 구매.",
+   },
++  volume: {
++    column: "운송량, m³",
++    columnHint:
++      "corp 외에서 구매하는 양의 부피(운송 필요): 수량 × m³/개. 개당 부피는 «수동 가격»을 켜고 직접 입력하며 모두와 공유됩니다.",
++    perUnit: "{{v}} m³/개",
++    perUnitPlaceholder: "m³/개",
++    total: "운송량:",
++    unknown: "+ 부피 없음 {{count}}",
++    unknownHint: "이 품목들은 개당 부피가 없습니다 — «수동 가격»을 켜고 m³/개를 입력하세요.",
++    saveFailed: "부피를 저장하지 못했습니다",
++  },
+   feedback: {
+     button: "피드백 남기기",
+     title: "피드백",
+--- a/src/i18n/locales/ja.ts
++++ b/src/i18n/locales/ja.ts
+@@ -439,6 +439,17 @@
+     modeAlways: "コーポのみ（在庫を全て先に）",
+     modeAlwaysHint: "価格に関係なくコーポ優先。不足分は市場で購入。",
+   },
++  volume: {
++    column: "輸送量, m³",
++    columnHint:
++      "コーポ以外で購入する分の体積（運搬が必要）：個数 × m³/個。1個あたりの体積は「手動価格」オンで手入力し、全員で共有。",
++    perUnit: "{{v}} m³/個",
++    perUnitPlaceholder: "m³/個",
++    total: "輸送量:",
++    unknown: "+ 体積未入力 {{count}}",
++    unknownHint: "これらの品目は体積が未入力です —「手動価格」をオンにして m³/個 を入力してください。",
++    saveFailed: "体積を保存できませんでした",
++  },
+   feedback: {
+     button: "フィードバックを送る",
+     title: "フィードバック",
