@@ -224,6 +224,7 @@ const ko: Resource = {
     hideInfeasibleHint:
       "계산기가 지금 제작할 수 없는 아이템을 숨깁니다: 레시피 없는 원자재가 시장에 부족하거나, 블루프린트가 시장에 없고 지금 역설계도 불가능한 경우입니다.",
     hideNoDeals: "거래 없는 아이템 숨기기",
+    search: "이름으로 검색…",
     hideNoDealsHint: "최근 7일간 추적된 거래가 없는 아이템을 숨깁니다(판매 기록이 없으면 효과 없음).",
     infeasibleNow: "지금 제작 불가",
     infeasibleNowHint:

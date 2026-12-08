@@ -228,6 +228,7 @@ const en: Resource = {
     hideInfeasibleHint:
       "Hide items the calculator can't make now: a raw material without a recipe is short on the market, or the blueprint isn't on the market and can't be reverse engineered now.",
     hideNoDeals: "Hide items without deals",
+    search: "Search by name…",
     hideNoDealsHint: "Hide items with no tracked deals in the last 7 days (no effect without sales history).",
     infeasibleNow: "can't be made now",
     infeasibleNowHint:

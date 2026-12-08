@@ -229,6 +229,7 @@ const fr: Resource = {
     hideInfeasibleHint:
       "Masque les objets que le calculateur ne peut pas fabriquer maintenant : une matière première sans recette manque sur le marché, ou le plan n'est pas sur le marché et ne peut pas être obtenu par rétro-ingénierie maintenant.",
     hideNoDeals: "Masquer les objets sans vente",
+    search: "Rechercher par nom…",
     hideNoDealsHint: "Masque les objets sans vente suivie sur 7 jours (sans effet sans historique de ventes).",
     infeasibleNow: "infabricable maintenant",
     infeasibleNowHint:

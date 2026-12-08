@@ -228,6 +228,7 @@ const it: Resource = {
     hideInfeasibleHint:
       "Nasconde gli oggetti che il calcolatore ora non può produrre: manca sul mercato una materia prima senza ricetta, oppure il progetto non è sul mercato e ora non si può ottenere con il reverse engineering.",
     hideNoDeals: "Nascondi oggetti senza scambi",
+    search: "Cerca per nome…",
     hideNoDealsHint:
       "Nasconde gli oggetti senza scambi tracciati negli ultimi 7 giorni (nessun effetto senza storico vendite).",
     infeasibleNow: "ora non producibile",

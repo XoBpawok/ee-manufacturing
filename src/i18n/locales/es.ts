@@ -228,6 +228,7 @@ const es: Resource = {
     hideInfeasibleHint:
       "Oculta objetos que la calculadora no puede fabricar ahora: falta en el mercado una materia prima sin receta, o el plano no está en el mercado y ahora no se puede obtener por ingeniería inversa.",
     hideNoDeals: "Ocultar objetos sin ventas",
+    search: "Buscar por nombre…",
     hideNoDealsHint: "Oculta objetos sin operaciones registradas en 7 días (sin efecto si no hay historial de ventas).",
     infeasibleNow: "no se puede fabricar ahora",
     infeasibleNowHint:

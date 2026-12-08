@@ -229,6 +229,7 @@ const de: Resource = {
     hideInfeasibleHint:
       "Gegenstände ausblenden, die der Rechner derzeit nicht herstellen kann: ein Rohstoff ohne Rezept fehlt am Markt, oder die Blaupause ist nicht am Markt und derzeit nicht per Reverse Engineering herstellbar.",
     hideNoDeals: "Artikel ohne Deals ausblenden",
+    search: "Nach Name suchen…",
     hideNoDealsHint: "Artikel ohne erfasste Deals in 7 Tagen ausblenden (ohne Verkaufshistorie wirkungslos).",
     infeasibleNow: "derzeit nicht herstellbar",
     infeasibleNowHint:

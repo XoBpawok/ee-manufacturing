@@ -5,6 +5,7 @@ import {
   Card,
   Checkbox,
   Divider,
+  Input,
   Progress,
   Segmented,
   Space,
@@ -15,7 +16,7 @@ import {
   Typography,
   message,
 } from "antd";
-import { CloudDownloadOutlined, ReloadOutlined } from "@ant-design/icons";
+import { CloudDownloadOutlined, ReloadOutlined, SearchOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -330,6 +331,7 @@ export function RatingPage() {
   useEffect(() => saveHideInfeasible(hideInfeasible), [hideInfeasible]);
   const [hideNoDeals, setHideNoDeals] = useState<boolean>(loadHideNoDeals);
   useEffect(() => saveHideNoDeals(hideNoDeals), [hideNoDeals]);
+  const [search, setSearch] = useState("");
   const [drawerItemId, setDrawerItemId] = useState<number | null>(null);
   const [dealsTarget, setDealsTarget] = useState<MarketHistoryTarget | null>(null);
   const { levels: skillLevels, levelsKey: skillsKey } = useSkillProfile();
@@ -443,8 +445,10 @@ export function RatingPage() {
   const rows = useMemo(() => {
     let out = hideInfeasible ? allRows.filter((r) => !r.infeasibleNow) : allRows;
     if (hideNoDeals && sales) out = out.filter((r) => sales.real.has(r.itemId));
+    const q = search.trim().toLowerCase();
+    if (q) out = out.filter((r) => r.name.toLowerCase().includes(q));
     return out;
-  }, [allRows, hideInfeasible, hideNoDeals, sales]);
+  }, [allRows, hideInfeasible, hideNoDeals, sales, search]);
 
   if (loading) {
     return (
@@ -511,6 +515,16 @@ export function RatingPage() {
       )}
       <div style={{ marginTop: 12 }}>
         <Space size={8} wrap align="center">
+          <Input
+            allowClear
+            size="small"
+            style={{ width: 240 }}
+            prefix={<SearchOutlined />}
+            placeholder={t("rating.search")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <Divider type="vertical" />
           <Text strong>{t("rating.sellBasis")}</Text>
           <Segmented<SellBasis>
             size="small"

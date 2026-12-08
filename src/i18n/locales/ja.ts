@@ -225,6 +225,7 @@ const ja: Resource = {
     hideInfeasibleHint:
       "計算機が現在製造できないアイテムを非表示にします：レシピのない原材料が市場で不足している、またはブループリントが市場になく現在リバースエンジニアリングもできない場合です。",
     hideNoDeals: "取引のないアイテムを隠す",
+    search: "名前で検索…",
     hideNoDealsHint: "過去7日間に追跡された取引がないアイテムを隠します（販売履歴がない場合は無効）。",
     infeasibleNow: "現在製造不可",
     infeasibleNowHint:
