@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { decodeBook, encodeBook, fetchAllBooks, parseOrderBook, parseSnapshot } from "./orderbook";
+import { decodeBook, encodeBook, fetchAllBooks, mergePages, parseOrderBook, parseSnapshot } from "./orderbook";
 
 describe("parseOrderBook", () => {
   it("keeps sell orders sorted by price, maps unlimited/NPC volume to Infinity", () => {
@@ -154,5 +154,55 @@ describe("encodeBook / decodeBook", () => {
         { id: 2, price: 12, remaining: 4, entered: 4, stationId: 0, npc: false, issuedAt: undefined },
       ],
     });
+  });
+});
+
+describe("supply from the summary", () => {
+  const summary = {
+    swept_at: "2026-12-09T19:04:08+00:00",
+    order_count: 202,
+    volume: 184057,
+    unlimited_orders: 0,
+    npc_orders: 0,
+    npc_volume: null,
+  };
+
+  it("takes player volume and order count of all pages", () => {
+    expect(parseOrderBook({ orders: [], summary }).supply).toEqual({
+      units: 184057,
+      orders: 202,
+      at: Date.parse(summary.swept_at),
+      unlimited: false,
+    });
+  });
+
+  it("subtracts NPC orders and flags unlimited ones", () => {
+    const s = parseOrderBook({
+      orders: [],
+      summary: { ...summary, npc_volume: 50, npc_orders: 2, unlimited_orders: 1 },
+    }).supply;
+    expect(s).toMatchObject({ units: 184007, orders: 200, unlimited: true });
+  });
+
+  it("has no supply without a summary", () => {
+    expect(parseOrderBook({ orders: [] }).supply).toBeUndefined();
+  });
+
+  it("merged pages keep page 0's supply", () => {
+    const p0 = parseOrderBook({ orders: [], summary, has_more: true });
+    const p1 = parseOrderBook({ orders: [] });
+    expect(mergePages([p0, p1]).supply).toEqual(p0.supply);
+  });
+
+  it("round-trips through the snapshot format", () => {
+    const book = {
+      orders: [],
+      hasMore: false,
+      supply: { units: 10, orders: 3, at: 1_700_000_000_000, unlimited: false },
+    };
+    expect(decodeBook(encodeBook(book)).supply).toEqual(book.supply);
+    const npc = { orders: [], hasMore: false, supply: { units: 0, orders: 0, unlimited: true } };
+    expect(decodeBook(encodeBook(npc)).supply).toEqual({ units: 0, orders: 0, unlimited: true });
+    expect(decodeBook({ m: 0, o: [] }).supply).toBeUndefined();
   });
 });

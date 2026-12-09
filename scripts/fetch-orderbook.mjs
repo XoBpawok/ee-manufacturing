@@ -6,7 +6,8 @@
 // to fetch-data.mjs and ships public/data/orderbook.json: the FIRST page (cheapest ~16
 // orders) of each item's sell book. The calculator itself loads orders live.
 //
-// Format: { fetched_at, count, books: { [type_id]: { m: hasMore 0|1, o: [[price, remaining, entered, issued]] } } }
+// Format: { fetched_at, count, books: { [type_id]: { m: hasMore 0|1, o: [[price, remaining, entered, issued]],
+//   v?: [player units of all pages (−1 = unlimited NPC), orders, swept unix s] } } }
 // remaining −1 = unlimited (NPC; then only [price, −1]); issued = unix seconds (UTC), −1 if unknown.
 // entered − remaining over the order's age → the rating's sales/day estimate.
 // Items without sell orders are omitted.
@@ -77,6 +78,17 @@ async function exists(path) {
   }
 }
 
+/** Summary → [player units (−1 = unlimited NPC), orders, swept unix s (−1 unknown)] (src/api/orderbook.ts parseSupply). */
+function supplyOf(sm) {
+  if (!sm || typeof sm.volume !== "number") return null;
+  const at = sm.swept_at ? Date.parse(sm.swept_at) : NaN;
+  return [
+    (sm.unlimited_orders ?? 0) > 0 ? -1 : Math.max(0, sm.volume - (sm.npc_volume ?? 0)),
+    Math.max(0, (sm.order_count ?? 0) - (sm.npc_orders ?? 0)),
+    Number.isFinite(at) ? Math.round(at / 1000) : -1,
+  ];
+}
+
 async function allItemIds() {
   const bp = JSON.parse(await readFile(join(DATA_DIR, "blueprints.json"), "utf8")).blueprints;
   const re = JSON.parse(await readFile(join(DATA_DIR, "re-recipes.json"), "utf8")).recipes;
@@ -140,7 +152,11 @@ async function fetchBook(id) {
         const rem = o.vol_remaining ?? 0;
         return [o.price, rem, o.vol_entered ?? rem, issuedSeconds(o.issue_date)];
       });
-    return orders.length > 0 ? { m: j.has_more ? 1 : 0, o: orders } : null;
+    if (orders.length === 0) return null;
+    const book = { m: j.has_more ? 1 : 0, o: orders };
+    const v = supplyOf(j.summary);
+    if (v) book.v = v;
+    return book;
   }
 }
 

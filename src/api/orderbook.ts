@@ -1,4 +1,4 @@
-import type { Book, Books, SellOrder } from "../domain/orderbook";
+import type { Book, Books, SellOrder, Supply } from "../domain/orderbook";
 
 // Live sell orders from echoes.mobi (undocumented, CORS *, per-IP rate limit → 429 with
 // Retry-After). Pages hold ~10–16 orders, cheapest first. There is no bulk endpoint, so
@@ -23,6 +23,8 @@ export interface OrderBookPage {
   /** More orders exist beyond this page. */
   hasMore: boolean;
   fetchedAt?: string;
+  /** All pages' player volume (from the summary; page 0 carries it). */
+  supply?: Supply;
 }
 /** Page 0 — what the market popover shows. */
 export type OrderBookSnapshot = OrderBookPage;
@@ -46,8 +48,18 @@ interface RawOrder {
   issue_date?: string;
 }
 
+interface RawSummary {
+  swept_at?: string;
+  order_count?: number;
+  volume?: number;
+  unlimited_orders?: number;
+  npc_orders?: number;
+  npc_volume?: number | null;
+}
+
 interface RawResponse {
   orders?: RawOrder[];
+  summary?: RawSummary;
   has_more?: boolean;
   fetched_at?: string;
   /** When echoes.mobi swept the book (also on a stored, older copy). */
@@ -78,18 +90,37 @@ export function parseOrderBook(raw: RawResponse): OrderBookPage {
       };
     })
     .sort((a, b) => a.price - b.price);
-  // raw.summary is ignored: it is an older sweep and contradicts the live orders.
-  return { orders, hasMore: !!raw.has_more, fetchedAt: raw.fetched_at ?? raw.swept_at };
+  // raw.summary prices are ignored: it is an older sweep and contradicts the live orders.
+  // Only its volume and order count are used, for the market supply.
+  const page: OrderBookPage = { orders, hasMore: !!raw.has_more, fetchedAt: raw.fetched_at ?? raw.swept_at };
+  const supply = parseSupply(raw.summary);
+  if (supply) page.supply = supply;
+  return page;
+}
+
+/** Pure: summary → player supply of all pages; undefined without a volume. */
+export function parseSupply(s: RawSummary | undefined): Supply | undefined {
+  if (!s || typeof s.volume !== "number") return undefined;
+  const supply: Supply = {
+    units: Math.max(0, s.volume - (s.npc_volume ?? 0)),
+    orders: Math.max(0, (s.order_count ?? 0) - (s.npc_orders ?? 0)),
+    unlimited: (s.unlimited_orders ?? 0) > 0,
+  };
+  const at = s.swept_at ? Date.parse(s.swept_at) : NaN;
+  if (Number.isFinite(at)) supply.at = at;
+  return supply;
 }
 
 /** Merges pages into one book (dedupe by order id, cheapest first). */
 export function mergePages(pages: OrderBookPage[]): Book {
   const byId = new Map<number, SellOrder>();
   for (const p of pages) for (const o of p.orders) byId.set(o.id, o);
-  return {
+  const book: Book = {
     orders: [...byId.values()].sort((a, b) => a.price - b.price),
     hasMore: pages.length > 0 && pages[pages.length - 1].hasMore,
   };
+  if (pages[0]?.supply) book.supply = pages[0].supply;
+  return book;
 }
 
 // ---- Request limiter: at most MAX_CONCURRENT requests in flight ----
@@ -173,6 +204,8 @@ export function fetchSellOrders(typeId: number): Promise<OrderBookSnapshot> {
 export interface RawBook {
   m: 0 | 1;
   o: Array<[number, number, number?, number?]>;
+  /** Supply of all pages: [player units (−1 = unlimited NPC), orders, swept (unix s, −1 unknown)]. */
+  v?: [number, number, number];
 }
 
 export interface RawSnapshot {
@@ -187,7 +220,7 @@ export interface BooksSnapshot {
 
 /** Pure: snapshot-format book → book (order ids are positions, stations unknown). */
 export function decodeBook(b: RawBook): Book {
-  return {
+  const book: Book = {
     hasMore: b.m === 1,
     orders: b.o.map(([price, rem, entered, issued], i) => ({
       id: i,
@@ -199,11 +232,18 @@ export function decodeBook(b: RawBook): Book {
       issuedAt: rem >= 0 && issued != null && issued >= 0 ? issued * 1000 : undefined,
     })),
   };
+  if (b.v) {
+    const [units, orders, at] = b.v;
+    const supply: Supply = { units: Math.max(0, units), orders, unlimited: units < 0 };
+    if (at >= 0) supply.at = at * 1000;
+    book.supply = supply;
+  }
+  return book;
 }
 
 /** Pure: book → snapshot format (as scripts/fetch-orderbook.mjs writes it). */
 export function encodeBook(book: Book): RawBook {
-  return {
+  const raw: RawBook = {
     m: book.hasMore ? 1 : 0,
     o: book.orders.map((o) =>
       o.npc || o.remaining === Infinity
@@ -216,6 +256,9 @@ export function encodeBook(book: Book): RawBook {
           ],
     ),
   };
+  const s = book.supply;
+  if (s) raw.v = [s.unlimited ? -1 : s.units, s.orders, s.at != null ? Math.round(s.at / 1000) : -1];
+  return raw;
 }
 
 /** Pure: snapshot file → books. */
