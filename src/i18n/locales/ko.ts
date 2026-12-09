@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Korean
 const ko: Resource = {
   nav: {
+    stock: "창고",
     facility: "구조물",
     cheap: "저가 주문",
     skills: "스킬",
@@ -59,6 +60,9 @@ const ko: Resource = {
     marketValue: "시장 최저: {{value}}",
   },
   calc: {
+    ownedSummary: "보유분: {{count}}개 항목",
+    ownedUnused: "미사용: {{list}}",
+    ownedClear: "표시 지우기",
     ordersFailed: "{{count}}개 품목의 실시간 주문을 불러오지 못함 — 시장 스냅샷 사용(또는 시장에 없음으로 처리).",
     ordersMore: "{{count}}개 품목의 추가 주문 불러오는 중…",
     ordersLoading: "시장 주문 불러오는 중: {{done}}/{{total}}",
@@ -143,6 +147,13 @@ const ko: Resource = {
     lockedTooltip: "잠김: {{skill}} 레벨 {{level}} 필요",
   },
   tree: {
+    owned: "보유",
+    ownedHint:
+      "이미 가진 수량: 무료로 사용하고 부족분만 구매/제작합니다. 이번 계산에만 적용되며 내 창고보다 우선합니다.",
+    ownedTag: "보유분: {{qty}}",
+    shortfall: "부족: {{qty}}",
+    toggleOwned: "모두 보유 중",
+    ownedFromStock: "창고: {{qty}}",
     openInCalculator: "계산기에서 열기",
     notEnough: "시장에 {{count}}개뿐",
     item: "아이템",
@@ -455,6 +466,21 @@ const ko: Resource = {
     modeTieHint: "더 싼 시장 주문은 corp보다 먼저.",
     modeAlways: "corp만 (재고 전체 먼저)",
     modeAlwaysHint: "가격과 관계없이 corp 먼저; 부족분은 시장에서 구매.",
+  },
+  stock: {
+    switch: "내 창고",
+    switchHint: "계산기가 내 창고의 아이템을 무료로 사용합니다({{count}}개 항목). 이름을 누르면 창고가 열립니다.",
+    title: "내 창고",
+    hint: "이미 가지고 있는 아이템. 헤더의 “내 창고” 스위치가 켜져 있으면 계산기가 이를 무료로 사용하고 부족분만 구매/제작합니다. 이 브라우저에만 저장됩니다.",
+    disabled: "“내 창고” 스위치가 꺼져 있습니다 — 계산기가 창고를 사용하지 않습니다.",
+    enable: "켜기",
+    item: "아이템",
+    qty: "수량",
+    add: "추가",
+    remove: "삭제",
+    clear: "창고 비우기",
+    clearConfirm: "창고의 모든 아이템을 삭제할까요?",
+    empty: "창고가 비어 있습니다",
   },
   feedback: {
     button: "피드백 남기기",

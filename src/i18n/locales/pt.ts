@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Portuguese
 const pt: Resource = {
   nav: {
+    stock: "Estoque",
     facility: "Estrutura",
     cheap: "Ordens baratas",
     skills: "Habilidades",
@@ -61,6 +62,9 @@ const pt: Resource = {
     marketValue: "mercado a partir de: {{value}}",
   },
   calc: {
+    ownedSummary: "Em posse: {{count}} itens",
+    ownedUnused: "não usado: {{list}}",
+    ownedClear: "Limpar marcações",
     ordersFailed:
       "Falha nas ordens ao vivo de {{count}} itens — usado um instantâneo (ou considerados fora do mercado).",
     ordersMore: "Carregando ordens mais profundas para {{count}} itens…",
@@ -147,6 +151,13 @@ const pt: Resource = {
     lockedTooltip: "Bloqueado: requer {{skill}} no nível {{level}}",
   },
   tree: {
+    owned: "Tenho",
+    ownedHint:
+      "Quantos você já tem: usados de graça, só o que falta é comprado/fabricado. Só para este cálculo; substitui meu estoque.",
+    ownedTag: "em posse: {{qty}}",
+    shortfall: "faltam: {{qty}}",
+    toggleOwned: "Tudo em posse",
+    ownedFromStock: "estoque: {{qty}}",
     openInCalculator: "Abrir na calculadora",
     notEnough: "só {{count}} no mercado",
     item: "Item",
@@ -463,6 +474,22 @@ const pt: Resource = {
     modeTieHint: "Ordens de mercado mais baratas continuam antes da corp.",
     modeAlways: "Só corp (todo o estoque primeiro)",
     modeAlwaysHint: "Corp primeiro seja qual for o preço; o que faltar é comprado no mercado.",
+  },
+  stock: {
+    switch: "Meu estoque",
+    switchHint:
+      "A calculadora usa os itens do meu estoque de graça ({{count}} itens). Clique no nome para abrir o estoque.",
+    title: "Meu estoque",
+    hint: "Itens que você já tem. Com o interruptor “Meu estoque” no cabeçalho ligado, a calculadora os usa de graça e compra/fabrica só o que falta. Salvo apenas neste navegador.",
+    disabled: "O interruptor “Meu estoque” está desligado — a calculadora ignora o estoque.",
+    enable: "Ligar",
+    item: "Item",
+    qty: "Quantidade",
+    add: "Adicionar",
+    remove: "Remover",
+    clear: "Limpar estoque",
+    clearConfirm: "Remover todos os itens do estoque?",
+    empty: "O estoque está vazio",
   },
   feedback: {
     button: "Deixar feedback",

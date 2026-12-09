@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // German
 const de: Resource = {
   nav: {
+    stock: "Lager",
     facility: "Struktur",
     cheap: "Günstige Orders",
     skills: "Skills",
@@ -61,6 +62,9 @@ const de: Resource = {
     marketValue: "Markt ab: {{value}}",
   },
   calc: {
+    ownedSummary: "Vorhanden: {{count}} Posten",
+    ownedUnused: "ungenutzt: {{list}}",
+    ownedClear: "Markierungen löschen",
     ordersFailed:
       "Live-Aufträge für {{count}} Items fehlgeschlagen — Markt-Snapshot verwendet (oder gelten als nicht am Markt).",
     ordersMore: "Lade tiefere Aufträge für {{count}} Items…",
@@ -148,6 +152,13 @@ const de: Resource = {
     lockedTooltip: "Gesperrt: erfordert {{skill}} auf Stufe {{level}}",
   },
   tree: {
+    owned: "Habe",
+    ownedHint:
+      "Wie viele du schon hast: kostenlos genommen, nur der Fehlbestand wird gekauft/gebaut. Nur für diese Berechnung; überschreibt mein Lager.",
+    ownedTag: "vorhanden: {{qty}}",
+    shortfall: "fehlt: {{qty}}",
+    toggleOwned: "Komplett vorhanden",
+    ownedFromStock: "Lager: {{qty}}",
     openInCalculator: "Im Rechner öffnen",
     notEnough: "nur {{count}} am Markt",
     item: "Gegenstand",
@@ -465,6 +476,22 @@ const de: Resource = {
     modeTieHint: "Billigere Marktorders kommen weiterhin vor der Corp.",
     modeAlways: "Nur Corp (ganzer Bestand zuerst)",
     modeAlwaysHint: "Corp zuerst, egal zu welchem Preis; was fehlt, wird am Markt gekauft.",
+  },
+  stock: {
+    switch: "Mein Lager",
+    switchHint:
+      "Der Rechner nimmt Gegenstände aus meinem Lager kostenlos ({{count}} Posten). Klick auf den Namen öffnet das Lager.",
+    title: "Mein Lager",
+    hint: "Gegenstände, die du schon hast. Ist der Schalter „Mein Lager“ oben an, nimmt der Rechner sie kostenlos und kauft/baut nur den Fehlbestand. Nur in diesem Browser gespeichert.",
+    disabled: "Der Schalter „Mein Lager“ ist aus — der Rechner ignoriert das Lager.",
+    enable: "Einschalten",
+    item: "Gegenstand",
+    qty: "Menge",
+    add: "Hinzufügen",
+    remove: "Entfernen",
+    clear: "Lager leeren",
+    clearConfirm: "Alle Gegenstände aus dem Lager entfernen?",
+    empty: "Das Lager ist leer",
   },
   feedback: {
     button: "Feedback geben",

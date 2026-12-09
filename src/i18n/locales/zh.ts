@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Chinese (Simplified)
 const zh: Resource = {
   nav: {
+    stock: "仓库",
     facility: "建筑",
     cheap: "低价订单",
     skills: "技能",
@@ -56,6 +57,9 @@ const zh: Resource = {
     marketValue: "市场最低：{{value}}",
   },
   calc: {
+    ownedSummary: "已有：{{count}} 项",
+    ownedUnused: "未使用：{{list}}",
+    ownedClear: "清除标记",
     ordersFailed: "{{count}} 个物品的实时订单加载失败——改用市场快照（或视为市场上没有）。",
     ordersMore: "正在为 {{count}} 个物品加载更多订单…",
     ordersLoading: "正在加载市场订单：{{done}}/{{total}}",
@@ -139,6 +143,12 @@ const zh: Resource = {
     lockedTooltip: "已锁定：需要 {{skill}} 达到 {{level}} 级",
   },
   tree: {
+    owned: "已有",
+    ownedHint: "你已有的数量：免费使用，只购买/制造缺少的部分。仅用于本次计算；覆盖我的仓库。",
+    ownedTag: "已有：{{qty}}",
+    shortfall: "缺少：{{qty}}",
+    toggleOwned: "已全部拥有",
+    ownedFromStock: "仓库：{{qty}}",
     openInCalculator: "在计算器中打开",
     notEnough: "市场仅 {{count}}",
     item: "物品",
@@ -443,6 +453,21 @@ const zh: Resource = {
     modeTieHint: "更便宜的市场订单仍在军团之前。",
     modeAlways: "仅军团（先用完全部库存）",
     modeAlwaysHint: "无论价格军团优先；不足部分在市场购买。",
+  },
+  stock: {
+    switch: "我的仓库",
+    switchHint: "计算器免费使用我仓库中的物品（{{count}} 项）。点击名称打开仓库。",
+    title: "我的仓库",
+    hint: "你已拥有的物品。开启页眉中的“我的仓库”开关后，计算器会免费使用它们，只购买/制造缺少的部分。仅保存在此浏览器中。",
+    disabled: "“我的仓库”开关已关闭——计算器不使用仓库。",
+    enable: "开启",
+    item: "物品",
+    qty: "数量",
+    add: "添加",
+    remove: "移除",
+    clear: "清空仓库",
+    clearConfirm: "从仓库移除所有物品？",
+    empty: "仓库为空",
   },
   feedback: {
     button: "留下反馈",

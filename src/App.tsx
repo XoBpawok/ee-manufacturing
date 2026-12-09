@@ -6,6 +6,7 @@ import {
   CloseOutlined,
   ExperimentOutlined,
   FallOutlined,
+  InboxOutlined,
   MenuOutlined,
   TrophyOutlined,
 } from "@ant-design/icons";
@@ -17,6 +18,7 @@ import { LanguagePrompt } from "./components/LanguagePrompt";
 import { FeedbackButton } from "./components/FeedbackButton";
 import { SaleFeesControl } from "./components/SaleFeesControl";
 import { CorpStockControl } from "./components/CorpStockControl";
+import { MyStockControl } from "./components/MyStockControl";
 import { useManualPrices } from "./store/manualPrices";
 
 const { Header, Content } = Layout;
@@ -25,7 +27,11 @@ const { Title } = Typography;
 const NAV_HEIGHT = 56;
 
 function navKey(pathname: string): string {
-  return pathname === "/rating" || pathname === "/cheap" || pathname === "/skills" || pathname === "/facility"
+  return pathname === "/rating" ||
+    pathname === "/cheap" ||
+    pathname === "/skills" ||
+    pathname === "/facility" ||
+    pathname === "/stock"
     ? pathname
     : "/";
 }
@@ -47,6 +53,7 @@ export default function App() {
     { key: "/cheap", icon: <FallOutlined />, label: t("nav.cheap") },
     { key: "/skills", icon: <ExperimentOutlined />, label: t("nav.skills") },
     { key: "/facility", icon: <BankOutlined />, label: t("nav.facility") },
+    { key: "/stock", icon: <InboxOutlined />, label: t("nav.stock") },
   ];
   const manualSwitch = (
     <Tooltip title={t("nav.manualPricesHint")}>
@@ -122,6 +129,7 @@ export default function App() {
               />
               {manualSwitch}
               <CorpStockControl />
+              <MyStockControl />
               <SaleFeesControl />
               <LanguageSwitcher />
             </>
@@ -192,6 +200,7 @@ export default function App() {
               <Space direction="vertical" size="large">
                 {manualSwitch}
                 <CorpStockControl />
+                <MyStockControl />
                 <SaleFeesControl />
                 <LanguageSwitcher />
               </Space>

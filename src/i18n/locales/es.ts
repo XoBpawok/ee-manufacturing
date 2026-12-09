@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Spanish
 const es: Resource = {
   nav: {
+    stock: "Almacén",
     facility: "Estructura",
     cheap: "Órdenes baratas",
     skills: "Habilidades",
@@ -61,6 +62,9 @@ const es: Resource = {
     marketValue: "mercado desde: {{value}}",
   },
   calc: {
+    ownedSummary: "En posesión: {{count}} objetos",
+    ownedUnused: "sin usar: {{list}}",
+    ownedClear: "Borrar marcas",
     ordersFailed:
       "Fallaron las órdenes en vivo de {{count}} objetos — se usa una instantánea (o se consideran fuera del mercado).",
     ordersMore: "Cargando órdenes más profundas para {{count}} objetos…",
@@ -147,6 +151,13 @@ const es: Resource = {
     lockedTooltip: "Bloqueado: requiere {{skill}} en nivel {{level}}",
   },
   tree: {
+    owned: "Tengo",
+    ownedHint:
+      "Cuántos tienes ya: se toman gratis y solo se compra/fabrica lo que falta. Solo para este cálculo; reemplaza mi almacén.",
+    ownedTag: "en posesión: {{qty}}",
+    shortfall: "faltan: {{qty}}",
+    toggleOwned: "Todo en posesión",
+    ownedFromStock: "almacén: {{qty}}",
     openInCalculator: "Abrir en la calculadora",
     notEnough: "solo {{count}} en el mercado",
     item: "Objeto",
@@ -463,6 +474,22 @@ const es: Resource = {
     modeTieHint: "Las órdenes del mercado más baratas siguen antes que la corp.",
     modeAlways: "Solo corp (todo el stock primero)",
     modeAlwaysHint: "Corp primero sea cual sea el precio; lo que falte se compra en el mercado.",
+  },
+  stock: {
+    switch: "Mi almacén",
+    switchHint:
+      "La calculadora toma gratis los objetos de mi almacén ({{count}} objetos). Pulsa el nombre para abrir el almacén.",
+    title: "Mi almacén",
+    hint: "Objetos que ya tienes. Con el interruptor «Mi almacén» de la cabecera activado, la calculadora los toma gratis y solo compra/fabrica lo que falta. Se guarda solo en este navegador.",
+    disabled: "El interruptor «Mi almacén» está apagado: la calculadora ignora el almacén.",
+    enable: "Activar",
+    item: "Objeto",
+    qty: "Cantidad",
+    add: "Añadir",
+    remove: "Quitar",
+    clear: "Vaciar almacén",
+    clearConfirm: "¿Quitar todos los objetos del almacén?",
+    empty: "El almacén está vacío",
   },
   feedback: {
     button: "Dejar comentario",

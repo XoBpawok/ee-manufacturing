@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Turkish
 const tr: Resource = {
   nav: {
+    stock: "Depo",
     facility: "Yapı",
     cheap: "Ucuz emirler",
     skills: "Beceriler",
@@ -61,6 +62,9 @@ const tr: Resource = {
     marketValue: "pazarda en düşük: {{value}}",
   },
   calc: {
+    ownedSummary: "Eldeki: {{count}} kalem",
+    ownedUnused: "kullanılmadı: {{list}}",
+    ownedClear: "İşaretleri temizle",
     ordersFailed:
       "{{count}} öğe için canlı emirler yüklenemedi — pazar anlık görüntüsü kullanıldı (ya da pazarda yok sayıldı).",
     ordersMore: "{{count}} öğe için daha derin emirler yükleniyor…",
@@ -147,6 +151,13 @@ const tr: Resource = {
     lockedTooltip: "Kilitli: {{skill}} seviye {{level}} gerekli",
   },
   tree: {
+    owned: "Var",
+    ownedHint:
+      "Zaten kaç tane var: ücretsiz alınır, yalnızca eksik satın alınır/üretilir. Yalnızca bu hesaplama için; depomun yerine geçer.",
+    ownedTag: "eldeki: {{qty}}",
+    shortfall: "eksik: {{qty}}",
+    toggleOwned: "Tamamı elde",
+    ownedFromStock: "depo: {{qty}}",
     openInCalculator: "Hesaplayıcıda aç",
     notEnough: "pazarda yalnızca {{count}}",
     item: "Öğe",
@@ -464,6 +475,21 @@ const tr: Resource = {
     modeTieHint: "Daha ucuz pazar emirleri yine corp'tan önce gelir.",
     modeAlways: "Yalnız corp (önce tüm stok)",
     modeAlwaysHint: "Fiyattan bağımsız önce corp; eksik kalan pazardan alınır.",
+  },
+  stock: {
+    switch: "Depom",
+    switchHint: "Hesaplayıcı depomdaki eşyaları ücretsiz kullanır ({{count}} kalem). Depoyu açmak için ada tıklayın.",
+    title: "Depom",
+    hint: "Zaten sahip olduğunuz eşyalar. Başlıktaki “Depom” anahtarı açıkken hesaplayıcı bunları ücretsiz kullanır ve yalnızca eksiği satın alır/üretir. Yalnızca bu tarayıcıda saklanır.",
+    disabled: "“Depom” anahtarı kapalı — hesaplayıcı depoyu yok sayıyor.",
+    enable: "Aç",
+    item: "Eşya",
+    qty: "Miktar",
+    add: "Ekle",
+    remove: "Kaldır",
+    clear: "Depoyu temizle",
+    clearConfirm: "Depodaki tüm eşyalar kaldırılsın mı?",
+    empty: "Depo boş",
   },
   feedback: {
     button: "Geri bildirim bırak",

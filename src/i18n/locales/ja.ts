@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Japanese
 const ja: Resource = {
   nav: {
+    stock: "倉庫",
     facility: "施設",
     cheap: "格安注文",
     skills: "スキル",
@@ -59,6 +60,9 @@ const ja: Resource = {
     marketValue: "市場最安：{{value}}",
   },
   calc: {
+    ownedSummary: "所持品から：{{count}} 件",
+    ownedUnused: "未使用：{{list}}",
+    ownedClear: "マークをクリア",
     ordersFailed: "{{count}} 品目のライブ注文の読み込みに失敗 — 市場スナップショットを使用（または市場に無しと扱う）。",
     ordersMore: "{{count}} 品目の追加注文を読み込み中…",
     ordersLoading: "市場注文を読み込み中：{{done}}/{{total}}",
@@ -144,6 +148,12 @@ const ja: Resource = {
     lockedTooltip: "ロック中：{{skill}} がレベル {{level}} 必要",
   },
   tree: {
+    owned: "所持",
+    ownedHint: "すでに持っている数：無料で使い、不足分だけを購入/製造します。この計算のみ；マイ倉庫より優先されます。",
+    ownedTag: "所持品から：{{qty}}",
+    shortfall: "不足：{{qty}}",
+    toggleOwned: "すべて所持済み",
+    ownedFromStock: "倉庫：{{qty}}",
     openInCalculator: "計算機で開く",
     notEnough: "市場に {{count}} のみ",
     item: "アイテム",
@@ -457,6 +467,21 @@ const ja: Resource = {
     modeTieHint: "より安い市場注文はコーポより先。",
     modeAlways: "コーポのみ（在庫を全て先に）",
     modeAlwaysHint: "価格に関係なくコーポ優先。不足分は市場で購入。",
+  },
+  stock: {
+    switch: "マイ倉庫",
+    switchHint: "計算機はマイ倉庫のアイテムを無料で使います（{{count}} 件）。名前をクリックすると倉庫を開きます。",
+    title: "マイ倉庫",
+    hint: "すでに持っているアイテム。ヘッダーの「マイ倉庫」スイッチがオンのとき、計算機はこれらを無料で使い、不足分だけを購入/製造します。このブラウザにのみ保存されます。",
+    disabled: "「マイ倉庫」スイッチがオフです — 計算機は倉庫を使いません。",
+    enable: "オンにする",
+    item: "アイテム",
+    qty: "数量",
+    add: "追加",
+    remove: "削除",
+    clear: "倉庫を空にする",
+    clearConfirm: "倉庫のすべてのアイテムを削除しますか？",
+    empty: "倉庫は空です",
   },
   feedback: {
     button: "フィードバックを送る",

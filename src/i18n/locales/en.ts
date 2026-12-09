@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // English
 const en: Resource = {
   nav: {
+    stock: "Stock",
     facility: "Structure",
     cheap: "Cheap orders",
     skills: "Skills",
@@ -60,6 +61,9 @@ const en: Resource = {
     marketValue: "market from: {{value}}",
   },
   calc: {
+    ownedSummary: "Owned: {{count}} items",
+    ownedUnused: "unused: {{list}}",
+    ownedClear: "Clear marks",
     ordersFailed:
       "Live orders failed for {{count}} items — a market snapshot is used for them (or they count as not on the market).",
     ordersMore: "Loading deeper orders for {{count}} items…",
@@ -147,6 +151,13 @@ const en: Resource = {
     lockedTooltip: "Locked: requires {{skill}} at level {{level}}",
   },
   tree: {
+    owned: "Have",
+    ownedHint:
+      "How many you already have: taken free of charge, only the shortfall is bought/crafted. This calculation only; overrides my stock.",
+    ownedTag: "owned: {{qty}}",
+    shortfall: "missing: {{qty}}",
+    toggleOwned: "Fully covered by owned items",
+    ownedFromStock: "stock: {{qty}}",
     openInCalculator: "Open in the calculator",
     notEnough: "only {{count}} on market",
     item: "Item",
@@ -463,6 +474,22 @@ const en: Resource = {
     modeTieHint: "Cheaper market orders still come before the corp.",
     modeAlways: "Corp only (whole stock first)",
     modeAlwaysHint: "Corp first whatever the price; whatever is short is bought on the market.",
+  },
+  stock: {
+    switch: "My stock",
+    switchHint:
+      "The calculator takes items from my stock free of charge ({{count}} items). Click the label to open the stock.",
+    title: "My stock",
+    hint: "Items you already own. With the “My stock” switch in the header on, the calculator takes them free of charge and buys/crafts only the shortfall. Saved in this browser only.",
+    disabled: "The “My stock” switch is off — the calculator ignores the stock.",
+    enable: "Turn on",
+    item: "Item",
+    qty: "Quantity",
+    add: "Add",
+    remove: "Remove",
+    clear: "Clear stock",
+    clearConfirm: "Remove all items from the stock?",
+    empty: "The stock is empty",
   },
   feedback: {
     button: "Leave feedback",

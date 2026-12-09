@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Italian
 const it: Resource = {
   nav: {
+    stock: "Magazzino",
     facility: "Struttura",
     cheap: "Ordini economici",
     skills: "Abilità",
@@ -61,6 +62,9 @@ const it: Resource = {
     marketValue: "mercato da: {{value}}",
   },
   calc: {
+    ownedSummary: "Posseduti: {{count}} oggetti",
+    ownedUnused: "non usati: {{list}}",
+    ownedClear: "Cancella segni",
     ordersFailed:
       "Ordini live non caricati per {{count}} oggetti — usata un'istantanea (o considerati assenti dal mercato).",
     ordersMore: "Carico ordini più profondi per {{count}} oggetti…",
@@ -147,6 +151,13 @@ const it: Resource = {
     lockedTooltip: "Bloccato: richiede {{skill}} al livello {{level}}",
   },
   tree: {
+    owned: "Ho",
+    ownedHint:
+      "Quanti ne hai già: presi gratis, si compra/produce solo ciò che manca. Solo per questo calcolo; sostituisce il mio magazzino.",
+    ownedTag: "posseduti: {{qty}}",
+    shortfall: "mancano: {{qty}}",
+    toggleOwned: "Tutto posseduto",
+    ownedFromStock: "magazzino: {{qty}}",
     openInCalculator: "Apri nel calcolatore",
     notEnough: "solo {{count}} sul mercato",
     item: "Oggetto",
@@ -464,6 +475,22 @@ const it: Resource = {
     modeTieHint: "Gli ordini di mercato più economici restano prima della corp.",
     modeAlways: "Solo corp (prima tutto lo stock)",
     modeAlwaysHint: "Prima la corp, qualunque sia il prezzo; ciò che manca si compra sul mercato.",
+  },
+  stock: {
+    switch: "Il mio magazzino",
+    switchHint:
+      "Il calcolatore prende gratis gli oggetti dal mio magazzino ({{count}} oggetti). Clicca il nome per aprire il magazzino.",
+    title: "Il mio magazzino",
+    hint: "Oggetti che possiedi già. Con l’interruttore «Il mio magazzino» nell’intestazione attivo, il calcolatore li prende gratis e compra/produce solo ciò che manca. Salvato solo in questo browser.",
+    disabled: "L’interruttore «Il mio magazzino» è spento: il calcolatore ignora il magazzino.",
+    enable: "Attiva",
+    item: "Oggetto",
+    qty: "Quantità",
+    add: "Aggiungi",
+    remove: "Rimuovi",
+    clear: "Svuota magazzino",
+    clearConfirm: "Rimuovere tutti gli oggetti dal magazzino?",
+    empty: "Il magazzino è vuoto",
   },
   feedback: {
     button: "Lascia un feedback",

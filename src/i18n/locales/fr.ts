@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // French
 const fr: Resource = {
   nav: {
+    stock: "Stock",
     facility: "Structure",
     cheap: "Ordres bradés",
     skills: "Compétences",
@@ -61,6 +62,9 @@ const fr: Resource = {
     marketValue: "marché dès : {{value}}",
   },
   calc: {
+    ownedSummary: "Possédé : {{count}} objets",
+    ownedUnused: "non utilisé : {{list}}",
+    ownedClear: "Effacer les marques",
     ordersFailed:
       "Échec des ordres en direct pour {{count}} objets — instantané du marché utilisé (ou considérés absents du marché).",
     ordersMore: "Chargement d'ordres plus profonds pour {{count}} objets…",
@@ -148,6 +152,13 @@ const fr: Resource = {
     lockedTooltip: "Verrouillé : nécessite {{skill}} au niveau {{level}}",
   },
   tree: {
+    owned: "J’ai",
+    ownedHint:
+      "Combien vous en avez déjà : pris gratuitement, seul le manque est acheté/fabriqué. Pour ce calcul seulement ; remplace mon stock.",
+    ownedTag: "possédé : {{qty}}",
+    shortfall: "manque : {{qty}}",
+    toggleOwned: "Entièrement possédé",
+    ownedFromStock: "stock : {{qty}}",
     openInCalculator: "Ouvrir dans le calculateur",
     notEnough: "seulement {{count}} sur le marché",
     item: "Objet",
@@ -464,6 +475,22 @@ const fr: Resource = {
     modeTieHint: "Les ordres du marché moins chers passent toujours avant la corpo.",
     modeAlways: "Corpo seule (tout le stock d'abord)",
     modeAlwaysHint: "Corpo d'abord quel que soit le prix ; le manque est acheté sur le marché.",
+  },
+  stock: {
+    switch: "Mon stock",
+    switchHint:
+      "Le calculateur prend gratuitement les objets de mon stock ({{count}} objets). Cliquez sur le nom pour ouvrir le stock.",
+    title: "Mon stock",
+    hint: "Les objets que vous possédez déjà. Avec l’interrupteur « Mon stock » de l’en-tête activé, le calculateur les prend gratuitement et n’achète/fabrique que le manque. Enregistré dans ce navigateur uniquement.",
+    disabled: "L’interrupteur « Mon stock » est désactivé : le calculateur ignore le stock.",
+    enable: "Activer",
+    item: "Objet",
+    qty: "Quantité",
+    add: "Ajouter",
+    remove: "Retirer",
+    clear: "Vider le stock",
+    clearConfirm: "Retirer tous les objets du stock ?",
+    empty: "Le stock est vide",
   },
   feedback: {
     button: "Laisser un avis",

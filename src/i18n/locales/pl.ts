@@ -3,6 +3,7 @@ import type { Resource } from "./uk";
 // Polish
 const pl: Resource = {
   nav: {
+    stock: "Magazyn",
     facility: "Struktura",
     cheap: "Tanie zlecenia",
     skills: "Umiejętności",
@@ -61,6 +62,9 @@ const pl: Resource = {
     marketValue: "rynek od: {{value}}",
   },
   calc: {
+    ownedSummary: "Posiadane: {{count}} pozycji",
+    ownedUnused: "nieużyte: {{list}}",
+    ownedClear: "Wyczyść oznaczenia",
     ordersFailed:
       "Nie udało się wczytać zleceń dla {{count}} przedm. — użyto zrzutu rynku (lub uznano za niedostępne).",
     ordersMore: "Doczytuję głębsze zlecenia dla {{count}} przedm.…",
@@ -147,6 +151,13 @@ const pl: Resource = {
     lockedTooltip: "Zablokowane: wymaga {{skill}} na poziomie {{level}}",
   },
   tree: {
+    owned: "Mam",
+    ownedHint:
+      "Ile już masz: brane za darmo, kupowane/produkowane jest tylko brakujące. Tylko dla tego obliczenia; zastępuje mój magazyn.",
+    ownedTag: "posiadane: {{qty}}",
+    shortfall: "brakuje: {{qty}}",
+    toggleOwned: "Wszystko posiadane",
+    ownedFromStock: "magazyn: {{qty}}",
     openInCalculator: "Otwórz w kalkulatorze",
     notEnough: "na rynku tylko {{count}}",
     item: "Przedmiot",
@@ -462,6 +473,22 @@ const pl: Resource = {
     modeTieHint: "Tańsze zlecenia rynku nadal idą przed korporacją.",
     modeAlways: "Tylko korp. (najpierw cały zapas)",
     modeAlwaysHint: "Korporacja najpierw bez względu na cenę; brakujące kupowane na rynku.",
+  },
+  stock: {
+    switch: "Mój magazyn",
+    switchHint:
+      "Kalkulator bierze przedmioty z mojego magazynu za darmo ({{count}} pozycji). Kliknij nazwę, aby otworzyć magazyn.",
+    title: "Mój magazyn",
+    hint: "Przedmioty, które już masz. Gdy przełącznik „Mój magazyn” w nagłówku jest włączony, kalkulator bierze je za darmo i kupuje/produkuje tylko brakujące. Zapisane tylko w tej przeglądarce.",
+    disabled: "Przełącznik „Mój magazyn” jest wyłączony — kalkulator pomija magazyn.",
+    enable: "Włącz",
+    item: "Przedmiot",
+    qty: "Ilość",
+    add: "Dodaj",
+    remove: "Usuń",
+    clear: "Wyczyść magazyn",
+    clearConfirm: "Usunąć wszystkie przedmioty z magazynu?",
+    empty: "Magazyn jest pusty",
   },
   feedback: {
     button: "Zostaw opinię",
