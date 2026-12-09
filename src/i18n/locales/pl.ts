@@ -62,6 +62,9 @@ const pl: Resource = {
     marketValue: "rynek od: {{value}}",
   },
   calc: {
+    batchDays: "Partia {{qty}} szt. sprzeda się w ≈ {{days}} dni ({{units}} szt. na rynku)",
+    batchDaysHint:
+      "Mniejsza liczba — jeśli twoje zlecenie jest zawsze najtańsze; większa — jeśli najpierw sprzeda się wszystko już wystawione. Sprzedaż to dolna granica, więc to górne oszacowanie.",
     ownedSummary: "Posiadane: {{count}} pozycji",
     ownedUnused: "nieużyte: {{list}}",
     ownedClear: "Wyczyść oznaczenia",
@@ -267,6 +270,13 @@ const pl: Resource = {
     salesPerDayHint:
       "Szacunek sztuk kupowanych dziennie — sprzedane z wystawionych zleceń w stosunku do ich wieku. Dolna granica: wyprzedane zlecenia już zniknęły.",
     sold: "Sprzedano",
+    supplyDays: "Zapas, dni",
+    supplyDaysHint:
+      "Ile dni rynek potrzebuje, by wchłonąć to, co już wystawione: sztuki w sprzedaży ÷ sprzedaż/dzień. ≤ 3 dni — sprzeda się szybko, ≥ 30 — rynek przesycony.",
+    supplyCell: "{{units}} szt. na rynku, {{orders}} zleceń",
+    supplyAt: "wolumen z {{date}}",
+    supplyNoSales: "nie widać sprzedaży",
+    supplyNpc: "NPC sprzedają bez limitu",
     soldWindows: "24 h / 7 d / 30 d",
     soldHint:
       "Sztuki sprzedane ze zleceń sprzedaży w ostatnich 24 godzinach, 7 i 30 dniach — liczone między migawkami rynku (co 6 h). Dolna granica: zlecenia wyprzedane między migawkami nie są widoczne.",

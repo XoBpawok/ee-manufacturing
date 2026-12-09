@@ -62,6 +62,9 @@ const de: Resource = {
     marketValue: "Markt ab: {{value}}",
   },
   calc: {
+    batchDays: "Eine Partie von {{qty}} Stk. verkauft sich in ≈ {{days}} Tagen ({{units}} Stk. auf dem Markt)",
+    batchDaysHint:
+      "Die kleinere Zahl — wenn Ihr Auftrag immer der günstigste ist; die größere — wenn zuerst alles bereits Angebotene verkauft wird. Verkäufe sind eine Untergrenze, also ist dies eine Obergrenze.",
     ownedSummary: "Vorhanden: {{count}} Posten",
     ownedUnused: "ungenutzt: {{list}}",
     ownedClear: "Markierungen löschen",
@@ -268,6 +271,13 @@ const de: Resource = {
     salesPerDayHint:
       "Schätzung der pro Tag gekauften Einheiten — verkauft aus gelisteten Aufträgen über deren Alter. Untergrenze: vollständig verkaufte Aufträge sind bereits verschwunden.",
     sold: "Verkauft",
+    supplyDays: "Vorrat, Tage",
+    supplyDaysHint:
+      "Wie viele Tage der Markt braucht, um das bereits Angebotene aufzunehmen: Stück im Angebot ÷ Verkäufe/Tag. ≤ 3 Tage — verkauft sich schnell, ≥ 30 — der Markt ist übersättigt.",
+    supplyCell: "{{units}} Stk. auf dem Markt, {{orders}} Aufträge",
+    supplyAt: "Menge vom {{date}}",
+    supplyNoSales: "keine Verkäufe sichtbar",
+    supplyNpc: "NPCs verkaufen unbegrenzt",
     soldWindows: "24 Std / 7 T / 30 T",
     soldHint:
       "Aus Verkaufsaufträgen verkaufte Einheiten in den letzten 24 Stunden, 7 und 30 Tagen — gezählt zwischen Markt-Snapshots (alle 6 Std). Untergrenze: Aufträge, die zwischen Snapshots ausverkauft werden, sind nicht sichtbar.",

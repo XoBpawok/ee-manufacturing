@@ -60,6 +60,9 @@ const ja: Resource = {
     marketValue: "市場最安：{{value}}",
   },
   calc: {
+    batchDays: "{{qty}}個のロットは約{{days}}日で売れる（市場に{{units}}個）",
+    batchDaysHint:
+      "小さい方 — 自分の注文が常に最安の場合、大きい方 — 既存の出品がすべて先に売れる場合。販売数は下限なので、これは上限の見積もり。",
     ownedSummary: "所持品から：{{count}} 件",
     ownedUnused: "未使用：{{list}}",
     ownedClear: "マークをクリア",
@@ -264,6 +267,13 @@ const ja: Resource = {
     salesPerDayHint:
       "1日あたりの購入数の推定 — 出品中の注文で売れた数を注文の経過日数で割った値。下限値：売り切れた注文はすでに消えています。",
     sold: "販売数",
+    supplyDays: "在庫（日）",
+    supplyDaysHint:
+      "出品済みの量を市場が消化するのにかかる日数：出品数 ÷ 1日の販売数。3日以下 — すぐ売れる、30日以上 — 市場が飽和。",
+    supplyCell: "市場に{{units}}個、注文{{orders}}件",
+    supplyAt: "{{date}}時点の数量",
+    supplyNoSales: "販売が確認できない",
+    supplyNpc: "NPCが無制限に販売",
     soldWindows: "24時間 / 7日 / 30日",
     soldHint:
       "直近24時間・7日・30日に売り注文から売れた数 — 市場スナップショット間（6時間ごと）で集計。下限値：スナップショット間に売り切れた注文は見えません。",

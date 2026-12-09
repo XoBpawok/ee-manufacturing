@@ -191,6 +191,22 @@ describe("rankCraftProfits", () => {
     ).toMatchObject({ salesPerDay: null, profitPerDay: null });
   });
 
+  it("запас ринку в днях = запас ÷ продажі/день", () => {
+    const DAY = 86_400_000;
+    const now = 50 * DAY;
+    const widget = mk({ itemId: 1, materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }] });
+    const data = gameData([widget], [[9, 10]]);
+    const rank = () =>
+      rankCraftProfits({ data, books: data.books, priceOverrides: noOverrides, levels: noLevels, asOf: now })[0];
+    // 40 sold in 2 days → 20/day; 200 units listed over all pages → 10 days
+    const sold = { ...order(110, 1), entered: 41, issuedAt: now - 2 * DAY };
+    data.books.set(1, { orders: [sold], hasMore: true, supply: { units: 200, orders: 9 } });
+    expect(rank()).toMatchObject({ supplyDays: 10, supply: { units: 200, orders: 9 } });
+    // no sales visible → unknown
+    data.books.set(1, { orders: [order(110, 5)], hasMore: false, supply: { units: 200, orders: 9 } });
+    expect(rank()).toMatchObject({ supplyDays: null, supply: { units: 200 } });
+  });
+
   it("продажі/день — більша з оцінки за ордерами й відстежених продажів за 7 днів", () => {
     const DAY = 86_400_000;
     const now = 50 * DAY;

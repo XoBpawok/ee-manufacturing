@@ -62,6 +62,9 @@ const fr: Resource = {
     marketValue: "marché dès : {{value}}",
   },
   calc: {
+    batchDays: "Un lot de {{qty}} se vend en ≈ {{days}} jours ({{units}} sur le marché)",
+    batchDaysHint:
+      "Le plus petit nombre — si votre ordre est toujours le moins cher ; le plus grand — si tout ce qui est déjà en vente part d'abord. Les ventes sont une borne basse, c'est donc une estimation haute.",
     ownedSummary: "Possédé : {{count}} objets",
     ownedUnused: "non utilisé : {{list}}",
     ownedClear: "Effacer les marques",
@@ -268,6 +271,13 @@ const fr: Resource = {
     salesPerDayHint:
       "Estimation des unités achetées par jour — vendues sur les ordres listés selon leur âge. Borne inférieure : les ordres épuisés ont déjà disparu.",
     sold: "Vendu",
+    supplyDays: "Stock, jours",
+    supplyDaysHint:
+      "Combien de jours le marché met à absorber ce qui est déjà en vente : unités en vente ÷ ventes/jour. ≤ 3 jours — se vend vite, ≥ 30 — marché saturé.",
+    supplyCell: "{{units}} unités sur le marché, {{orders}} ordres",
+    supplyAt: "volume au {{date}}",
+    supplyNoSales: "aucune vente visible",
+    supplyNpc: "Les PNJ vendent sans limite",
     soldWindows: "24 h / 7 j / 30 j",
     soldHint:
       "Unités vendues sur les ordres de vente au cours des dernières 24 heures, 7 et 30 jours — comptées entre instantanés du marché (toutes les 6 h). Borne inférieure : les ordres épuisés entre deux instantanés ne sont pas vus.",

@@ -62,6 +62,9 @@ const it: Resource = {
     marketValue: "mercato da: {{value}}",
   },
   calc: {
+    batchDays: "Un lotto di {{qty}} si vende in ≈ {{days}} giorni ({{units}} sul mercato)",
+    batchDaysHint:
+      "Il numero minore — se il tuo ordine è sempre il più economico; il maggiore — se prima si vende tutto ciò che è già in vendita. Le vendite sono un limite inferiore, quindi questa è una stima superiore.",
     ownedSummary: "Posseduti: {{count}} oggetti",
     ownedUnused: "non usati: {{list}}",
     ownedClear: "Cancella segni",
@@ -268,6 +271,13 @@ const it: Resource = {
     salesPerDayHint:
       "Stima delle unità acquistate al giorno — vendute dagli ordini in lista in base alla loro età. Limite inferiore: gli ordini esauriti sono già spariti.",
     sold: "Venduto",
+    supplyDays: "Scorta, giorni",
+    supplyDaysHint:
+      "Quanti giorni servono al mercato per assorbire ciò che è già in vendita: unità in vendita ÷ vendite/giorno. ≤ 3 giorni — si vende in fretta, ≥ 30 — mercato saturo.",
+    supplyCell: "{{units}} unità sul mercato, {{orders}} ordini",
+    supplyAt: "volume al {{date}}",
+    supplyNoSales: "nessuna vendita visibile",
+    supplyNpc: "Gli NPC vendono senza limite",
     soldWindows: "24 h / 7 g / 30 g",
     soldHint:
       "Unità vendute dagli ordini di vendita nelle ultime 24 ore, 7 e 30 giorni — contate tra istantanee del mercato (ogni 6 h). Limite inferiore: gli ordini esauriti tra due istantanee non si vedono.",

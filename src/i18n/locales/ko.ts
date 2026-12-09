@@ -60,6 +60,9 @@ const ko: Resource = {
     marketValue: "시장 최저: {{value}}",
   },
   calc: {
+    batchDays: "{{qty}}개 묶음은 약 {{days}}일에 팔림 (시장에 {{units}}개)",
+    batchDaysHint:
+      "작은 값 — 내 주문이 항상 가장 쌀 때, 큰 값 — 이미 등록된 물량이 먼저 모두 팔릴 때. 판매량은 하한이므로 이는 상한 추정치입니다.",
     ownedSummary: "보유분: {{count}}개 항목",
     ownedUnused: "미사용: {{list}}",
     ownedClear: "표시 지우기",
@@ -263,6 +266,13 @@ const ko: Resource = {
     salesPerDayHint:
       "하루 구매 수량 추정 — 등록된 주문에서 팔린 수량을 주문 경과 기간으로 나눈 값. 하한값: 모두 팔린 주문은 이미 사라졌습니다.",
     sold: "판매량",
+    supplyDays: "재고(일)",
+    supplyDaysHint:
+      "이미 등록된 물량을 시장이 소화하는 데 걸리는 일수: 판매 중인 수량 ÷ 일일 판매량. 3일 이하 — 빨리 팔림, 30일 이상 — 시장 포화.",
+    supplyCell: "시장에 {{units}}개, 주문 {{orders}}건",
+    supplyAt: "{{date}} 기준 수량",
+    supplyNoSales: "판매 내역 없음",
+    supplyNpc: "NPC가 무제한 판매",
     soldWindows: "24시간 / 7일 / 30일",
     soldHint:
       "최근 24시간, 7일, 30일 동안 판매 주문에서 팔린 수량 — 마켓 스냅샷(6시간마다) 사이에서 집계. 하한값: 스냅샷 사이에 모두 팔린 주문은 보이지 않습니다.",

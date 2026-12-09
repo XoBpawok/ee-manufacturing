@@ -61,6 +61,9 @@ const en: Resource = {
     marketValue: "market from: {{value}}",
   },
   calc: {
+    batchDays: "A batch of {{qty}} sells in ≈ {{days}} days ({{units}} on the market)",
+    batchDaysHint:
+      "The smaller number — if your order is always the cheapest; the larger — if everything already listed sells first. Sales are a lower bound, so this is an upper estimate.",
     ownedSummary: "Items taken from owned: {{count}}",
     ownedUnused: "unused: {{list}}",
     ownedClear: "Clear marks",
@@ -267,6 +270,13 @@ const en: Resource = {
     salesPerDayHint:
       "Estimate of units bought per day — sold from listed orders over their age. A lower bound: fully sold orders have already left the market.",
     sold: "Sold",
+    supplyDays: "Supply, days",
+    supplyDaysHint:
+      "How many days the market needs to absorb what is already listed: units on sale ÷ sales/day. ≤ 3 days — sells fast, ≥ 30 — the market is flooded.",
+    supplyCell: "{{units}} units on the market, {{orders}} orders",
+    supplyAt: "volume as of {{date}}",
+    supplyNoSales: "no sales seen",
+    supplyNpc: "NPCs sell without limit",
     soldWindows: "24h / 7d / 30d",
     soldHint:
       "Units sold from sell orders over the last 24 hours, 7 and 30 days — counted between market snapshots (every 6 h). A lower bound: orders that sell out between snapshots are not seen.",

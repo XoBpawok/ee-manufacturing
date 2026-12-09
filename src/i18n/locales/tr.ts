@@ -62,6 +62,9 @@ const tr: Resource = {
     marketValue: "pazarda en düşük: {{value}}",
   },
   calc: {
+    batchDays: "{{qty}} adetlik parti ≈ {{days}} günde satılır (piyasada {{units}} adet)",
+    batchDaysHint:
+      "Küçük sayı — emriniz hep en ucuzsa; büyük sayı — önce zaten listelenen her şey satılırsa. Satışlar alt sınırdır, bu yüzden bu bir üst tahmindir.",
     ownedSummary: "Eldeki: {{count}} kalem",
     ownedUnused: "kullanılmadı: {{list}}",
     ownedClear: "İşaretleri temizle",
@@ -267,6 +270,13 @@ const tr: Resource = {
     salesPerDayHint:
       "Günde satın alınan adet tahmini — listelenen emirlerden satılanın emir yaşına oranı. Alt sınır: tamamen satılan emirler artık görünmüyor.",
     sold: "Satılan",
+    supplyDays: "Stok, gün",
+    supplyDaysHint:
+      "Piyasanın zaten listelenenleri eritmesi için gereken gün: satıştaki adet ÷ günlük satış. ≤ 3 gün — hızlı satılır, ≥ 30 — piyasa doymuş.",
+    supplyCell: "Piyasada {{units}} adet, {{orders}} emir",
+    supplyAt: "{{date}} itibarıyla hacim",
+    supplyNoSales: "satış görünmüyor",
+    supplyNpc: "NPC'ler sınırsız satıyor",
     soldWindows: "24 sa / 7 g / 30 g",
     soldHint:
       "Son 24 saat, 7 ve 30 günde satış emirlerinden satılan adet — piyasa anlık görüntüleri arasında (6 saatte bir) sayılır. Alt sınır: görüntüler arasında tükenen emirler görünmez.",

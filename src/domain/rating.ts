@@ -7,6 +7,7 @@ import { computeCalculation, type CalcParams } from "./tree";
 
 export { buyCost } from "./runCost";
 import { netSale } from "./fees";
+import { bookSupply, supplyDays, type SupplyInfo } from "./supply";
 import { observedPerDay, realSellPrice, soldPrices, soldUnits, type SalePrices, type SalesData } from "./sales";
 
 export interface CraftProfit {
@@ -46,6 +47,10 @@ export interface CraftProfit {
    * and the tracked sales of the last 7 days. null = unknown.
    */
   salesPerDay: number | null;
+  /** Units listed for sale (all pages when known); null without a book. */
+  supply: SupplyInfo | null;
+  /** Days the market needs to absorb `supply` at `salesPerDay`; null when unknown. */
+  supplyDays: number | null;
   /** Tracked units sold over the last [24 h, 7 d, 30 d]; null without tracked history. */
   sold: [number, number, number] | null;
   /** Prices those units sold at, per window; null when none is known. */
@@ -305,6 +310,7 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
     const observed = observedPerDay(sales, itemId);
     const perDay = estimated == null ? observed : observed == null ? estimated : Math.max(estimated, observed);
     const perDayCapacity = craftTime > 0 ? 86_400 / craftTime : Infinity;
+    const supply = bookSupply(books.get(itemId));
     out.push({
       itemId,
       name: recipe.name,
@@ -328,6 +334,8 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
       craftTime,
       profitPerHour: craftTime > 0 ? profit / (craftTime / 3600) : 0,
       salesPerDay: perDay,
+      supply,
+      supplyDays: supplyDays(supply, perDay),
       sold: soldUnits(sales, itemId),
       soldPrices: soldPrices(sales, itemId),
       profitPerDay: perDay == null ? null : profit * Math.min(perDay, perDayCapacity),

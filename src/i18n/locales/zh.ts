@@ -57,6 +57,8 @@ const zh: Resource = {
     marketValue: "市场最低：{{value}}",
   },
   calc: {
+    batchDays: "{{qty}} 件一批约 {{days}} 天售完（市场上 {{units}} 件）",
+    batchDaysHint: "较小值 — 你的订单始终最便宜时；较大值 — 已挂单的全部先售出时。销量是下限，因此这是上限估计。",
     ownedSummary: "已有：{{count}} 项",
     ownedUnused: "未使用：{{list}}",
     ownedClear: "清除标记",
@@ -256,6 +258,12 @@ const zh: Resource = {
     salesPerDay: "日销量",
     salesPerDayHint: "每日购买数量估算 — 在售订单已售出数量除以订单挂单时长。下限值：已售罄的订单已不可见。",
     sold: "已售",
+    supplyDays: "存量（天）",
+    supplyDaysHint: "市场消化已挂单数量所需天数：在售数量 ÷ 每日销量。≤ 3 天 — 很快售出，≥ 30 天 — 市场饱和。",
+    supplyCell: "市场上 {{units}} 件，{{orders}} 个订单",
+    supplyAt: "数量截至 {{date}}",
+    supplyNoSales: "未见成交",
+    supplyNpc: "NPC 无限量出售",
     soldWindows: "24小时 / 7天 / 30天",
     soldHint:
       "最近 24 小时、7 天和 30 天内卖单售出的数量 — 在市场快照之间（每 6 小时）统计。下限值：在两次快照之间售罄的订单无法看到。",

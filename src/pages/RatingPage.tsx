@@ -34,6 +34,7 @@ import { historyDays, type SalesData } from "../domain/sales";
 import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
 import { useSaleFees } from "../store/saleFees";
 import type { GameData, Recipe } from "../api/types";
+import { formatDays, supplyTone } from "../domain/supply";
 import { chainItemIds, rankCraftProfits, ratingItemIds, type CraftProfit } from "../domain/rating";
 import {
   categoryGroups,
@@ -286,6 +287,25 @@ function buildColumns(
       ),
     },
     {
+      title: <Tooltip title={t("rating.supplyDaysHint")}>{t("rating.supplyDays")}</Tooltip>,
+      dataIndex: "supplyDays",
+      key: "supplyDays",
+      align: "right",
+      sorter: (a, b, order) => nullsLast(a.supplyDays, b.supplyDays, order),
+      render: (_: unknown, r: CraftProfit) => (
+        <Tooltip title={supplyHint(t, r, locale)}>
+          {r.supplyDays == null ? (
+            "—"
+          ) : (
+            <Text type={supplyTone(r.supplyDays)}>
+              {r.supply?.atLeast ? "≥ " : ""}
+              {formatDays(r.supplyDays)}
+            </Text>
+          )}
+        </Tooltip>
+      ),
+    },
+    {
       title: <Tooltip title={t("rating.profitPerDayHint")}>{t("rating.profitPerDay")}</Tooltip>,
       dataIndex: "profitPerDay",
       key: "profitPerDay",
@@ -299,6 +319,18 @@ function buildColumns(
 }
 
 /** Tooltip of the "sold" column: what it is and how much history there is. */
+function supplyHint(t: TFunction, r: CraftProfit, locale: string): string | null {
+  const s = r.supply;
+  if (!s) return null;
+  if (s.unlimited) return t("rating.supplyNpc");
+  const parts = [
+    `${s.atLeast ? "≥ " : ""}${t("rating.supplyCell", { units: formatQuantity(s.units), orders: formatQuantity(s.orders) })}`,
+  ];
+  if (s.at != null) parts.push(t("rating.supplyAt", { date: new Date(s.at).toLocaleString(locale) }));
+  if (r.supplyDays == null) parts.push(t("rating.supplyNoSales"));
+  return parts.join(" · ");
+}
+
 function soldHint(t: TFunction, sales: SalesData | null, locale: string): string {
   if (!sales) return `${t("rating.soldHint")} ${t("rating.soldNoHistory")}`;
   return `${t("rating.soldHint")} ${t("rating.soldHistory", {
