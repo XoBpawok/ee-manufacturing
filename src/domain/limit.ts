@@ -78,6 +78,8 @@ export interface ProfitLimitParams extends Omit<CalcParams, "desiredQty"> {
 }
 
 const DEFAULT_MAX_RUNS = 100_000;
+/** Up to this many runs every count is probed (run costs saw, so bisection alone can miss a loss). */
+const EXHAUSTIVE_RUNS = 64;
 /** Evenly spaced extra probes for the profit chart. */
 const CURVE_SAMPLES = 24;
 
@@ -156,7 +158,7 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
     };
   }
 
-  // Double until a run loses money (or the cap), then bisect: run costs only grow.
+  // Double until a run loses money (or the cap), then bisect: run costs mostly grow (see below).
   let lo = 1;
   let hi = 2;
   while (hi <= maxRuns && pays(hi)) {
@@ -179,17 +181,32 @@ export function findProfitLimit(params: ProfitLimitParams): ProfitLimit | null {
   const span = capped ? lo : Math.max(lo + 1, Math.ceil(lo * 1.5));
   for (let i = 1; i <= curveSamples; i++) probe(Math.max(1, Math.round((i * span) / curveSamples)));
 
-  const best = probe(lo);
-  const next = capped && lo >= maxRuns ? null : runCost(lo + 1);
+  // Run costs are not monotone after all: reverse attempts round per run («пилка»), so a paying run
+  // can follow a losing one and the search may land past a loss. The limit is the run count with the
+  // largest total profit (ties: more runs), then extended over runs that still pay.
+  if (lo <= EXHAUSTIVE_RUNS) for (let k = 2; k < lo; k++) probe(k);
+  const total = (k: number) => runIncome * k - probe(k).cost;
+  const eps = Math.abs(runIncome) * 1e-9;
+  let runs = lo;
+  for (const [k, p] of probes) {
+    if (!p.feasible) continue;
+    const d = total(k) - total(runs);
+    if (d > eps || (d >= -eps && k > runs)) runs = k;
+  }
+  for (let step = 0; step < EXHAUSTIVE_RUNS && runs < maxRuns && pays(runs + 1); step++) runs++;
+
+  const best = probe(runs);
+  const atCap = capped && runs >= maxRuns;
+  const next = atCap ? null : runCost(runs + 1);
   return {
-    status: capped && lo >= maxRuns ? "capped" : "ok",
-    runs: lo,
-    qty: lo * out,
+    status: atCap ? "capped" : "ok",
+    runs,
+    qty: runs * out,
     cost: best.cost,
-    profit: runIncome * lo - best.cost,
+    profit: total(runs),
     time: best.time,
     firstUnitCost: runCost(1)! / out,
-    lastUnitCost: runCost(lo)! / out,
+    lastUnitCost: runCost(runs)! / out,
     nextUnitCost: next != null ? next / out : null,
     netSellPrice,
     ingredients: ingredientLimits(best.tree, calc.books, calc.priceOverrides),

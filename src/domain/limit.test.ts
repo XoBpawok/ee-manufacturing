@@ -120,6 +120,25 @@ describe("findProfitLimit", () => {
     expect(r.lastUnitCost).toBe(20);
   });
 
+  it("picks the most profitable total when reverse rounding makes run costs saw", () => {
+    // Reverse at 40%: 2.5 attempts a run → datacores per run 3, 2, 3, 2, … (ceil of the running total).
+    // 3 @ 60, then 20 @ 100: runs cost 180, 200, 300, 200, 300, … → totals at 210 a run: +30, +40, −50, −40, …
+    const d = data();
+    const r0 = d.recipeByItemId.get(1)!;
+    d.recipeByItemId.set(1, {
+      ...r0,
+      kind: "reverse",
+      passRate: 0.4,
+      manufactureCost: 0,
+      materials: [{ id: 3, name: "Datacore", type: "Datacore", quantity: 1 }],
+    });
+    const books: Books = new Map([[3, { orders: [order(60, 3), order(100, 20)], hasMore: false }]]);
+    const r = findProfitLimit(params(books, 210, d))!;
+    expect(r.runs).toBe(2);
+    expect(r.profit).toBeCloseTo(40);
+    expect(r.curve.every((c) => c.profit <= r.profit + 1e-6)).toBe(true);
+  });
+
   it("returns null without a sale price", () => {
     expect(findProfitLimit(params(tiered(), 0))).toBeNull();
   });
