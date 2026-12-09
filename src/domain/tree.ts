@@ -653,6 +653,21 @@ function buyDemand(root: BuildNode): Map<number, number> {
   return demand;
 }
 
+/**
+ * Owned items with units the tree has not taken (all of them before the first tree): the
+ * optimizer prices their next unit at 0.
+ */
+function freeOwned(owned: Map<number, number> | undefined, tree: BuildNode | undefined): Set<number> {
+  if (!owned || owned.size === 0) return new Set();
+  const used = new Map<number, number>();
+  const walk = (n: BuildNode): void => {
+    if (n.ownedQty > 0) used.set(n.itemId, (used.get(n.itemId) ?? 0) + n.ownedQty);
+    n.children.forEach(walk);
+  };
+  if (tree) walk(tree);
+  return new Set([...owned].filter(([id, qty]) => qty > (used.get(id) ?? 0)).map(([id]) => id));
+}
+
 function sameSet(a: Set<number>, b: Set<number>): boolean {
   return a.size === b.size && [...a].every((x) => b.has(x));
 }
@@ -708,6 +723,7 @@ export function computeCalculation(params: CalcParams): CalcResult {
           priceOverrides: base.priceOverrides,
           demand: ctx.demand,
           unbuyable: avoid,
+          free: freeOwned(base.owned, tree),
         })
       : manualBuildSet;
     if (auto) {

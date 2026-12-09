@@ -13,6 +13,11 @@ export interface OptimizeParams {
   demand?: Map<number, number>;
   /** Items the market cannot supply in the needed quantity (never "buy"). */
   unbuyable?: Set<number>;
+  /**
+   * Items the player owns more of than the tree took (TreeParams.owned): their next unit costs
+   * nothing, so a consumer may be worth crafting from them.
+   */
+  free?: Set<number>;
 }
 
 interface UnitCost {
@@ -32,11 +37,13 @@ export function computeOptimalBuildSet(params: OptimizeParams): Set<number> {
   const { data, rootItemId, levels, materialEfficiency, books, priceOverrides } = params;
   const demand = params.demand ?? new Map<number, number>();
   const unbuyable = params.unbuyable ?? new Set<number>();
+  const free = params.free ?? new Set<number>();
   const memo = new Map<number, UnitCost>();
   const inProgress = new Set<number>();
 
   // Average price of buying the needed quantity off the book; Infinity = cannot buy.
   const buyUnit = (itemId: number): number => {
+    if (free.has(itemId)) return 0;
     const q = quote(books, priceOverrides, itemId, demand.get(itemId) ?? 1);
     if (!q.override && unbuyable.has(itemId)) return Infinity;
     return q.known ? q.unit : Infinity;

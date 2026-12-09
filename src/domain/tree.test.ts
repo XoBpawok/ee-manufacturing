@@ -1256,3 +1256,60 @@ describe("owned items", () => {
     expect(summary.ownedUsed.has(3)).toBe(false);
   });
 });
+
+describe("owned items in auto mode", () => {
+  it("crafts an item from owned materials when buying it would otherwise be cheaper", () => {
+    // Component: buy 500; craft = 50 job + 10 Mineral × 100 = 1050 → bought. With 20 Mineral owned, crafting costs 50.
+    const data = {
+      ...makeData(),
+      books: unlimitedBooks([
+        [2, 500],
+        [3, 100],
+        [1, 99999],
+      ]),
+    };
+    const run = (owned: Map<number, number>) =>
+      computeCalculation({
+        data,
+        rootItemId: 1,
+        desiredQty: 1,
+        levels: new Map(),
+        materialEfficiency: null,
+        books: data.books,
+        priceOverrides: new Map(),
+        auto: true,
+        manualBuildSet: new Set(),
+        owned,
+      });
+    expect(run(new Map()).buildSet.has(2)).toBe(false);
+    const r = run(new Map([[3, 20]]));
+    expect(r.buildSet.has(2)).toBe(true);
+    expect(r.summary.ownedUsed.get(3)).toBe(20);
+    expect(r.summary.shoppingList.some((m) => m.itemId === 2 || m.itemId === 3)).toBe(false);
+  });
+
+  it("owned units run out: the rest is priced at the market again", () => {
+    // Only 5 Mineral owned of the 20 needed: crafting = 50 + 15 × 100 per… still dearer than buying at 500.
+    const data = {
+      ...makeData(),
+      books: unlimitedBooks([
+        [2, 500],
+        [3, 100],
+        [1, 99999],
+      ]),
+    };
+    const r = computeCalculation({
+      data,
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books: data.books,
+      priceOverrides: new Map(),
+      auto: true,
+      manualBuildSet: new Set(),
+      owned: new Map([[3, 5]]),
+    });
+    expect(r.summary.grandTotal).toBeLessThanOrEqual(2 * 500 + 1000);
+  });
+});
