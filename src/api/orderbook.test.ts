@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchAllBooks, parseOrderBook, parseSnapshot } from "./orderbook";
+import { decodeBook, encodeBook, fetchAllBooks, parseOrderBook, parseSnapshot } from "./orderbook";
 
 describe("parseOrderBook", () => {
   it("keeps sell orders sorted by price, maps unlimited/NPC volume to Infinity", () => {
@@ -112,5 +112,35 @@ describe("fetchAllBooks", () => {
       () => calls >= 10,
     );
     expect(calls).toBeLessThan(30);
+  });
+});
+
+describe("encodeBook / decodeBook", () => {
+  it("round-trips a book in the snapshot format (order ids become positions, stations are lost)", () => {
+    const book = {
+      hasMore: true,
+      orders: [
+        { id: 7, price: 5, remaining: Infinity, entered: Infinity, stationId: 1, npc: true },
+        { id: 9, price: 10, remaining: 3, entered: 8, stationId: 2, npc: false, issuedAt: 1_765_000_000_000 },
+        { id: 11, price: 12, remaining: 4, entered: 4, stationId: 2, npc: false },
+      ],
+    };
+    const raw = encodeBook(book);
+    expect(raw).toEqual({
+      m: 1,
+      o: [
+        [5, -1],
+        [10, 3, 8, 1_765_000_000],
+        [12, 4, 4, -1],
+      ],
+    });
+    expect(decodeBook(raw)).toEqual({
+      hasMore: true,
+      orders: [
+        { id: 0, price: 5, remaining: Infinity, entered: Infinity, stationId: 0, npc: true, issuedAt: undefined },
+        { id: 1, price: 10, remaining: 3, entered: 8, stationId: 0, npc: false, issuedAt: 1_765_000_000_000 },
+        { id: 2, price: 12, remaining: 4, entered: 4, stationId: 0, npc: false, issuedAt: undefined },
+      ],
+    });
   });
 });

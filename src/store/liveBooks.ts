@@ -1,5 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { fetchAllBooks, type BooksSnapshot } from "../api/orderbook";
+import { fetchSharedBooks, shareBook } from "../api/sharedBooks";
 import type { Book, Books } from "../domain/orderbook";
 
 // Live order books fetched by the "refresh live" button, shared by the rating and the
@@ -9,6 +10,10 @@ import type { Book, Books } from "../domain/orderbook";
 // The calculator adds the first pages it loads (`recordFreshBook`, also saved), and so does the
 // rating's "refresh selected" (`refreshSomeBooks`): pages use
 // each of them while it is newer than the snapshot they show.
+// Every book fetched live here is also shared (Supabase `market_books`, `shareBook`), and books others
+// shared are loaded at startup and when the tab comes back (`loadShared`) into the same `fresh` map:
+// one person's sync gives everyone fresh prices. A refresh skips items shared or fetched in the last
+// RECENT_MS — they are fresh enough already.
 
 export interface LiveBooksState {
   /** Last live fetch; null = pages use the CI snapshot. */
@@ -33,6 +38,10 @@ const LIVE_KEY = "last";
 const FRESH_KEY = "fresh";
 /** Calculator books older than this are dropped: the CI snapshot (every 6 h) is newer anyway. */
 const FRESH_MAX_AGE_MS = 24 * 3600 * 1000;
+/** A refresh does not fetch items whose book is younger than this. */
+const RECENT_MS = 30 * 60 * 1000;
+/** Shared books are reloaded when the tab is shown again after this long. */
+const SHARED_RELOAD_MS = 10 * 60 * 1000;
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -94,6 +103,36 @@ if (typeof indexedDB !== "undefined") {
     });
 }
 
+/** Puts books into `fresh` where they are newer; true when any was. */
+function mergeFresh(books: FreshBooks): boolean {
+  let fresh: FreshBooks | null = null;
+  for (const [id, e] of books) {
+    const prev = (fresh ?? state.fresh).get(id);
+    if (prev && prev.at >= e.at) continue;
+    (fresh ??= new Map(state.fresh)).set(id, e);
+  }
+  if (fresh) set({ fresh });
+  return !!fresh;
+}
+
+let sharedLoadedAt = 0;
+
+/** Loads the books others shared since the last load (the last day at first). */
+function loadShared() {
+  const since = sharedLoadedAt ? sharedLoadedAt - 5 * 60 * 1000 : Date.now() - FRESH_MAX_AGE_MS;
+  sharedLoadedAt = Date.now();
+  void fetchSharedBooks(since).then((books) => {
+    if (mergeFresh(books)) saveFreshSoon();
+  });
+}
+
+if (typeof window !== "undefined") {
+  loadShared();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - sharedLoadedAt > SHARED_RELOAD_MS) loadShared();
+  });
+}
+
 let saveFreshTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** Saves the calculator books shortly after the last change (a tree loads many at once). */
@@ -113,6 +152,7 @@ export function recordFreshBook(itemId: number, book: Book, at: number): void {
   if (prev && prev.at >= at) return;
   set({ fresh: new Map(state.fresh).set(itemId, { book, at }) });
   saveFreshSoon();
+  shareBook(itemId, book, at);
 }
 
 export interface PickedBooks {
@@ -182,16 +222,28 @@ function runRefresh(
   apply: (snapshot: BooksSnapshot) => void,
 ): Promise<{ failed: number }> {
   if (running) return running;
-  set({ progress: { done: 0, total: itemIds.length } });
+  // Books fetched or shared minutes ago are not asked for again.
+  const recentSince = Date.now() - RECENT_MS;
+  const recent = itemIds.filter((id) => (state.fresh.get(id)?.at ?? 0) > recentSince);
+  const recentSet = new Set(recent);
+  const toFetch = itemIds.filter((id) => !recentSet.has(id));
+  set({ progress: { done: 0, total: toFetch.length } });
   let last = 0;
-  running = fetchAllBooks(itemIds, fallback, (done, total) => {
-    // Throttle re-renders: ~100 progress updates for the whole run.
-    if (done === total || done - last >= total / 100) {
-      last = done;
-      set({ progress: { done, total } });
-    }
-  })
+  running = fetchAllBooks(
+    toFetch,
+    fallback,
+    (done, total) => {
+      // Throttle re-renders: ~100 progress updates for the whole run.
+      if (done === total || done - last >= total / 100) {
+        last = done;
+        set({ progress: { done, total } });
+      }
+    },
+    undefined,
+    shareBook,
+  )
     .then(({ snapshot, failed }) => {
+      for (const id of recent) snapshot.books.set(id, state.fresh.get(id)!.book);
       apply(snapshot);
       return { failed };
     })

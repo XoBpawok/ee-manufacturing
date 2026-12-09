@@ -20,7 +20,8 @@ export function pricesConfigured(): boolean {
 }
 
 let client: SupabaseClient | null = null;
-function getClient(): SupabaseClient {
+/** The one Supabase client of the app (prices, feedback, shared market books). */
+export function getClient(): SupabaseClient {
   if (!client) client = createClient(url()!, anon()!);
   return client;
 }

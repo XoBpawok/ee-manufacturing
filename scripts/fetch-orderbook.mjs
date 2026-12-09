@@ -17,6 +17,15 @@
 //   --orders-out <file> — also write every player order with its id for track-sales.mjs:
 //     { fetched_at, failed: [type_id], orders: { [order_id]: [type_id, sold, issued_unix_s, price, remaining] },
 //       books: { [type_id]: [has_more 0|1, highest price, lowest price, player units remaining] } }
+//     Items not fetched live this run (shared, previous snapshot, failed) are in `failed`: track-sales keeps their orders.
+//   --concurrency N — parallel requests (default 24: when echoes.mobi's game link is down every request
+//     waits ~8 s for a timeout, so time = items × latency / N; 429s are retried with Retry-After)
+//   --budget S — stop starting requests after S seconds; the rest keep their book from the shared table or
+//     --prev (the deployed snapshot), so a slow API can't hold the deploy for an hour
+//   --prev <url|file> — previous snapshot for items that failed or were not reached
+// Shared books (Supabase table market_books, see supabase/schema.sql), when SUPABASE_URL and a key
+// (SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY) are set: books someone fetched in the last
+// SHARED_FRESH_MIN minutes are used without a request; books fetched here are uploaded for the site.
 
 import { readFile, writeFile, access } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -29,7 +38,13 @@ const OUT = join(DATA_DIR, "orderbook.json");
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 const URL = (id) => `https://echoes.mobi/api/market/orderbook/${id}/sellers?page=0`;
-const CONCURRENCY = 8;
+const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+const CONCURRENCY = Number(arg("--concurrency")) || 24;
+const BUDGET_MS = (Number(arg("--budget")) || Infinity) * 1000;
+/** Shared books younger than this are used as they are. */
+const SHARED_FRESH_MIN = 60;
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
 const MAX_RETRIES = 6;
 /** More failures than this share → exit 1 (CI fails instead of shipping a hollow rating). */
 const MAX_FAILURE_SHARE = 0.05;
@@ -110,48 +125,139 @@ async function fetchBook(id) {
   }
 }
 
+/** Previous snapshot's books ({} when missing or unreadable). */
+async function loadPrev(src) {
+  if (!src) return {};
+  try {
+    const raw = /^https?:/.test(src)
+      ? await fetch(src, { headers: { "User-Agent": UA } }).then((r) => (r.ok ? r.json() : null))
+      : JSON.parse(await readFile(src, "utf8"));
+    const books = raw?.books ?? {};
+    console.log(`fetch-orderbook: previous snapshot ${raw?.fetched_at ?? "?"}, ${Object.keys(books).length} books`);
+    return books;
+  } catch (err) {
+    console.warn(`fetch-orderbook: previous snapshot unavailable — ${err.message}`);
+    return {};
+  }
+}
+
+const supabaseHeaders = () => ({
+  apikey: SUPABASE_KEY,
+  Authorization: `Bearer ${SUPABASE_KEY}`,
+  "Content-Type": "application/json",
+});
+
+/** type_id → book of the shared table fetched after `sinceIso` ({} without Supabase or on error). */
+async function loadShared(sinceIso) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return {};
+  const out = {};
+  try {
+    for (let from = 0; ; from += 1000) {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/market_books?select=type_id,book&at=gt.${encodeURIComponent(sinceIso)}&order=type_id`,
+        { headers: { ...supabaseHeaders(), Range: `${from}-${from + 999}` } },
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${await res.text()}`);
+      const rows = await res.json();
+      for (const r of rows) out[r.type_id] = r.book;
+      if (rows.length < 1000) break;
+    }
+    console.log(`fetch-orderbook: ${Object.keys(out).length} shared books newer than ${sinceIso}`);
+  } catch (err) {
+    console.warn(`fetch-orderbook: shared books unavailable — ${err.message}`);
+  }
+  return out;
+}
+
+/** Uploads freshly fetched books to the shared table (the table's trigger keeps the newer one). */
+async function uploadShared(entries) {
+  if (!SUPABASE_URL || !SUPABASE_KEY || entries.length === 0) return;
+  try {
+    for (let i = 0; i < entries.length; i += 500) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/market_books?on_conflict=type_id`, {
+        method: "POST",
+        headers: { ...supabaseHeaders(), Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(entries.slice(i, i + 500)),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${await res.text()}`);
+    }
+    console.log(`fetch-orderbook: ${entries.length} books shared`);
+  } catch (err) {
+    console.warn(`fetch-orderbook: sharing books failed — ${err.message}`);
+  }
+}
+
 async function main() {
   if (process.argv.includes("--if-missing") && (await exists(OUT))) {
     console.log("fetch-orderbook: snapshot present, skipping (--if-missing)");
     return;
   }
-  const ids = await allItemIds();
+  const started = Date.now();
+  const fetchedAt = new Date(started).toISOString();
+  const allIds = await allItemIds();
+  const [prev, shared] = await Promise.all([
+    loadPrev(arg("--prev")),
+    loadShared(new Date(started - SHARED_FRESH_MIN * 60_000).toISOString()),
+  ]);
+  // Books someone fetched minutes ago: no need to ask echoes.mobi again.
+  const ids = allIds.filter((id) => !(id in shared));
   const books = {};
-  let failed = 0;
+  /** Fetched live this run, to share: [{ type_id, at, book }]. */
+  const toShare = [];
   const failedIds = [];
   let done = 0;
-  const started = Date.now();
   let next = 0;
   const worker = async () => {
-    while (next < ids.length) {
+    while (next < ids.length && Date.now() - started < BUDGET_MS) {
       const id = ids[next++];
       try {
         const b = await fetchBook(id);
         if (b) books[id] = b;
+        toShare.push({ type_id: id, at: new Date().toISOString(), book: b ?? { m: 0, o: [] } });
       } catch (err) {
-        failed++;
         failedIds.push(id);
-        if (failed <= 10) console.warn(`fetch-orderbook: ${id} — ${err.message}`);
+        if (failedIds.length <= 10) console.warn(`fetch-orderbook: ${id} — ${err.message}`);
       }
       if (++done % 500 === 0) console.log(`fetch-orderbook: ${done}/${ids.length}`);
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  const notReached = ids.slice(next);
+
+  // Not fetched live (shared, failed, out of time): the shared book, else the previous snapshot's.
+  let fromShared = 0;
+  let fromPrev = 0;
+  let missing = 0;
+  // The previous snapshot omits items without orders: when it loaded, absent = no orders then.
+  const havePrev = Object.keys(prev).length > 0;
+  for (const id of [...allIds.filter((id) => id in shared), ...failedIds, ...notReached]) {
+    const b = shared[id] ?? prev[id];
+    if (b?.o?.length > 0) books[id] = b;
+    if (shared[id]) fromShared++;
+    else if (b || havePrev) fromPrev++;
+    else missing++;
+  }
 
   const secs = ((Date.now() - started) / 1000).toFixed(0);
   console.log(
-    `fetch-orderbook: ${ids.length} items in ${secs}s, ${Object.keys(books).length} with orders, ${failed} failed`,
+    `fetch-orderbook: ${allIds.length} items in ${secs}s — live ${done - failedIds.length}, shared ${fromShared}, ` +
+      `previous snapshot ${fromPrev}, failed ${failedIds.length}, not reached ${notReached.length}, ` +
+      `no book ${missing}; ${Object.keys(books).length} with orders`,
   );
-  if (failed > ids.length * MAX_FAILURE_SHARE) {
-    throw new Error(`too many failures (${failed}/${ids.length})`);
+  // Hollow rating guard: items with neither a live nor a fallback book.
+  if (missing > allIds.length * MAX_FAILURE_SHARE) {
+    throw new Error(`too many items without a book (${missing}/${allIds.length})`);
   }
-  const out = { fetched_at: new Date().toISOString(), count: Object.keys(books).length, books };
+  const out = { fetched_at: fetchedAt, count: Object.keys(books).length, books };
   await writeFile(OUT, JSON.stringify(out));
-  const ordersOut = process.argv[process.argv.indexOf("--orders-out") + 1];
-  if (process.argv.includes("--orders-out") && ordersOut) {
+  await uploadShared(toShare);
+  const ordersOut = arg("--orders-out");
+  if (ordersOut) {
+    // Items not fetched live keep their previous orders in track-sales (as if their request failed).
+    const notLive = [...allIds.filter((id) => id in shared), ...failedIds, ...notReached];
     await writeFile(
       ordersOut,
-      JSON.stringify({ fetched_at: out.fetched_at, failed: failedIds, orders: rawOrders, books: rawBooks }),
+      JSON.stringify({ fetched_at: fetchedAt, failed: notLive, orders: rawOrders, books: rawBooks }),
     );
     console.log(`fetch-orderbook: ${Object.keys(rawOrders).length} player orders → ${ordersOut}`);
   }

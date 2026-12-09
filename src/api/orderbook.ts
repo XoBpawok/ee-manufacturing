@@ -11,7 +11,8 @@ const SNAPSHOT_URL = `${import.meta.env.BASE_URL}data/orderbook.json`;
 
 /** In-memory cache lifetime: live orders change, but reopening a page shouldn't refetch. */
 const TTL_MS = 5 * 60 * 1000;
-const MAX_CONCURRENT = 8;
+/** Latency-bound when echoes.mobi's game link is down (~8 s a request), so more in flight helps. */
+const MAX_CONCURRENT = 16;
 const MAX_RETRIES = 4;
 
 export interface OrderBookPage {
@@ -145,9 +146,15 @@ export function fetchSellOrders(typeId: number): Promise<OrderBookSnapshot> {
  * issued (unix seconds)]; remaining −1 = unlimited. Older snapshots carry only
  * [price, remaining].
  */
+/** One book in the snapshot format: has_more 0|1 and orders [price, remaining, entered?, issued?]. */
+export interface RawBook {
+  m: 0 | 1;
+  o: Array<[number, number, number?, number?]>;
+}
+
 export interface RawSnapshot {
   fetched_at: string;
-  books: Record<string, { m: 0 | 1; o: Array<[number, number, number?, number?]> }>;
+  books: Record<string, RawBook>;
 }
 
 export interface BooksSnapshot {
@@ -155,23 +162,43 @@ export interface BooksSnapshot {
   books: Books;
 }
 
+/** Pure: snapshot-format book → book (order ids are positions, stations unknown). */
+export function decodeBook(b: RawBook): Book {
+  return {
+    hasMore: b.m === 1,
+    orders: b.o.map(([price, rem, entered, issued], i) => ({
+      id: i,
+      price,
+      remaining: rem < 0 ? Infinity : rem,
+      entered: rem < 0 ? Infinity : (entered ?? rem),
+      stationId: 0,
+      npc: rem < 0,
+      issuedAt: rem >= 0 && issued != null && issued >= 0 ? issued * 1000 : undefined,
+    })),
+  };
+}
+
+/** Pure: book → snapshot format (as scripts/fetch-orderbook.mjs writes it). */
+export function encodeBook(book: Book): RawBook {
+  return {
+    m: book.hasMore ? 1 : 0,
+    o: book.orders.map((o) =>
+      o.npc || o.remaining === Infinity
+        ? [o.price, -1]
+        : [
+            o.price,
+            o.remaining,
+            Number.isFinite(o.entered) ? o.entered : o.remaining,
+            o.issuedAt != null ? Math.round(o.issuedAt / 1000) : -1,
+          ],
+    ),
+  };
+}
+
 /** Pure: snapshot file → books. */
 export function parseSnapshot(raw: RawSnapshot): BooksSnapshot {
   const books: Books = new Map();
-  for (const [id, b] of Object.entries(raw.books)) {
-    books.set(Number(id), {
-      hasMore: b.m === 1,
-      orders: b.o.map(([price, rem, entered, issued], i) => ({
-        id: i,
-        price,
-        remaining: rem < 0 ? Infinity : rem,
-        entered: rem < 0 ? Infinity : (entered ?? rem),
-        stationId: 0,
-        npc: rem < 0,
-        issuedAt: rem >= 0 && issued != null && issued >= 0 ? issued * 1000 : undefined,
-      })),
-    });
-  }
+  for (const [id, b] of Object.entries(raw.books)) books.set(Number(id), decodeBook(b));
   return { fetchedAt: raw.fetched_at, books };
 }
 
@@ -195,7 +222,11 @@ export async function fetchAllBooks(
   fallback: Books | null,
   onProgress: (done: number, total: number) => void,
   isCancelled: () => boolean = () => false,
+  /** Each book fetched live, as it arrives (`at` = ms). */
+  onBook?: (itemId: number, book: Book, at: number) => void,
 ): Promise<{ snapshot: BooksSnapshot; failed: number }> {
+  // Dated by the start: books fetched over a long run are at least this fresh.
+  const startedAt = new Date().toISOString();
   const books: Books = new Map();
   let done = 0;
   let failed = 0;
@@ -205,7 +236,9 @@ export async function fetchAllBooks(
     while (next < itemIds.length && !isCancelled()) {
       const id = itemIds[next++];
       try {
-        books.set(id, mergePages([await fetchBookPage(id, 0)]));
+        const book = mergePages([await fetchBookPage(id, 0)]);
+        books.set(id, book);
+        onBook?.(id, book, Date.now());
       } catch {
         failed++;
         const fb = fallback?.get(id);
@@ -215,7 +248,7 @@ export async function fetchAllBooks(
     }
   };
   await Promise.all(Array.from({ length: MAX_CONCURRENT }, worker));
-  return { snapshot: { fetchedAt: new Date().toISOString(), books }, failed };
+  return { snapshot: { fetchedAt: startedAt, books }, failed };
 }
 
 let stationsPromise: Promise<Record<string, string>> | null = null;

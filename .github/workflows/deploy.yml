@@ -30,7 +30,17 @@ jobs:
       # Серверний снапшот даних echoes.mobi (без CORS) у public/data/*.json.
       - run: node scripts/fetch-data.mjs
       # Знімок живих sell-ордерів (перша сторінка кожного предмета) для рейтингу (~1 хв).
-      - run: node scripts/fetch-orderbook.mjs --orders-out "$RUNNER_TEMP/orders.json"
+      # Коли echoes.mobi втрачає зв'язок з грою, кожен запит чекає ~8 с: ліміт 10 хв, решта — зі спільної
+      # таблиці market_books (те, що хтось оновив за останню годину) або з попереднього знімка сайту.
+      # Свіжі книги скрипт заливає в market_books для всіх.
+      - name: Fetch order books
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: >-
+          node scripts/fetch-orderbook.mjs --orders-out "$RUNNER_TEMP/orders.json" --budget 600
+          --prev "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/data/orderbook.json"
       # Продажі між цим і попереднім знімком: стан — у Supabase (sales_state), на сайт — лише
       # public/data/sales.json (24 год / 7 дн / 30 дн, ймовірні, реальна ціна) і market/{id}.json (угоди й історія найдешевшого ордера — картка ринку, вантажиться на вимогу). Запис раз на 6 год заодно не дає безкоштовному
       # проєкту Supabase заснути. Supabase недоступний → сайт деплоїться без цифр продажів.
