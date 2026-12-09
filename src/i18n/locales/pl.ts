@@ -242,12 +242,6 @@ const pl: Resource = {
     craftCost: "Koszt wytworzenia",
     profit: "Zysk",
     margin: "Marża",
-    fresh: "+ {{count}} przedm. świeższe (kalkulator / odśwież wybrane)",
-    refreshSelected: "Odśwież wybrane ({{count}})",
-    refreshSelectedHint:
-      "Zlecenia na żywo tylko dla przedmiotów wybranych kategorii i podkategorii (oraz wyszukiwania) z całym łańcuchem składników — {{count}} zapytań. Reszta zostaje ze zrzutu.",
-    liveFailedSome: "Nie udało się wczytać {{count}} przedm. — zostały ich poprzednie zlecenia",
-    subcategories: "Podkategorie",
     time: "Czas",
     iskPerHour: "ISK/godz.",
     reverse: "wsteczna",

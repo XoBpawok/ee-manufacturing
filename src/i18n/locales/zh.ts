@@ -232,12 +232,6 @@ const zh: Resource = {
     sellPrice: "售价",
     craftCost: "制造成本",
     profit: "利润",
-    fresh: "+ {{count}} 个物品数据更新（计算器 / 刷新所选）",
-    refreshSelected: "刷新所选 ({{count}})",
-    refreshSelectedHint:
-      "仅实时获取所选类别和子类别（及搜索）中的物品及其完整材料链 — {{count}} 个请求。其余仍用快照。",
-    liveFailedSome: "{{count}} 个物品加载失败 — 保留其之前的订单",
-    subcategories: "子类别",
     margin: "利润率",
     time: "时间",
     iskPerHour: "ISK/小时",

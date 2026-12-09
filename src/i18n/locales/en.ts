@@ -242,12 +242,6 @@ const en: Resource = {
     craftCost: "Craft cost",
     profit: "Profit",
     margin: "Margin",
-    fresh: "+ {{count}} items fresher (calculator / refresh selected)",
-    refreshSelected: "Refresh selected ({{count}})",
-    refreshSelectedHint:
-      "Live orders only for the items of the selected categories and subcategories (and the search) with their whole ingredient chains — {{count}} requests. The rest stays from the snapshot.",
-    liveFailedSome: "Could not load {{count}} items — their previous orders are kept",
-    subcategories: "Subcategories",
     time: "Time",
     iskPerHour: "ISK/h",
     reverse: "reverse",
