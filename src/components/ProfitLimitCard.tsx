@@ -7,6 +7,7 @@ import { formatDuration, formatISK, formatISKExact, formatQuantity, formatSalesP
 import { ItemIcon } from "./ItemIcon";
 import { MarketPopover } from "./MarketPopover";
 import { ProfitCurve } from "./ProfitCurve";
+import { formatDays } from "../domain/supply";
 
 const { Text, Paragraph } = Typography;
 
@@ -25,7 +26,6 @@ interface Props {
 }
 
 /** Days to sell: at least 1, one decimal below 10, whole above. */
-const formatDays = (d: number) => (d < 1 ? "1" : d < 10 ? d.toFixed(1) : String(Math.round(d)));
 
 const price = (v: number) => formatISKExact(Math.round(v * 100) / 100);
 

@@ -21,12 +21,24 @@ export function byFillOrder(a: SellOrder, b: SellOrder): number {
   return (b.first ? 1 : 0) - (a.first ? 1 : 0) || a.price - b.price;
 }
 
+/** Player units on sale over all pages, from echoes.mobi's summary (an older sweep than the orders). */
+export interface Supply {
+  units: number;
+  orders: number;
+  /** When echoes.mobi swept the book (ms). */
+  at?: number;
+  /** Unlimited NPC orders exist: supply is endless. */
+  unlimited?: boolean;
+}
+
 /** Sell side of an item's order book, as far as it is loaded. */
 export interface Book {
   /** Sorted by price, cheapest first. */
   orders: SellOrder[];
   /** More (pricier) orders exist beyond the loaded pages. */
   hasMore: boolean;
+  /** Total of all pages (domain/supply.ts); missing on old snapshots or without a summary. */
+  supply?: Supply;
 }
 
 /** itemId → book. A missing entry means "not loaded"; an empty book means "no orders". */
