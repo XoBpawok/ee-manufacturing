@@ -60,7 +60,7 @@ const uk = {
     marketValue: "на ринку від: {{value}}",
   },
   calc: {
-    ownedSummary: "З наявного: {{count}} позицій",
+    ownedSummary: "Позицій з наявного: {{count}}",
     ownedUnused: "не використано: {{list}}",
     ownedClear: "Очистити позначки",
     ordersFailed:

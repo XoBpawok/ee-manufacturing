@@ -61,7 +61,7 @@ const en: Resource = {
     marketValue: "market from: {{value}}",
   },
   calc: {
-    ownedSummary: "Owned: {{count}} items",
+    ownedSummary: "Items taken from owned: {{count}}",
     ownedUnused: "unused: {{list}}",
     ownedClear: "Clear marks",
     ordersFailed:

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { loadGameData } from "../api/client";
 import type { GameData } from "../api/types";
+import { mergeOwned } from "../domain/myStock";
+import { useMyStock } from "./myStock";
 import { computeCalculation, subtreeItemIds, type BuildNode, type TreeSummary } from "../domain/tree";
 import { lowestAsks, salesPerDay } from "../domain/orderbook";
 import { bestPerDay, observedPerDay, type SalesData } from "../domain/sales";
@@ -158,6 +160,18 @@ export interface Calculator {
   auto: boolean;
   setAuto: (on: boolean) => void;
 
+  /** "Have N" marks of this calculation (0 = take none from the stock); reset when the item changes. */
+  ownedMarks: Map<number, number>;
+  /** My stock, when its header switch is on. */
+  stockOwned: Map<number, number> | null;
+  /** What the calculation owns: the stock with the marks on top. */
+  owned: Map<number, number>;
+  /** The part of `owned` this item's tree can use at all (materials, blueprints, recursively). */
+  ownedRelevant: Map<number, number>;
+  /** Sets a mark; null removes it (the stock applies again). */
+  setOwnedMark: (itemId: number, qty: number | null) => void;
+  clearOwnedMarks: () => void;
+
   /** Manual prices switch (global). Off → overrides are ignored. */
   manualPrices: boolean;
   /** Overrides in effect (empty when manual prices are off). */
@@ -210,6 +224,11 @@ export function useCalculator(): Calculator {
   const [materialEfficiency, setMaterialEfficiency] = useState<number | null>(null);
   const [manualBuildSet, setManualBuildSet] = useState<Set<number>>(new Set());
   const [auto, setAuto] = useState(true); // auto-optimize by default
+  const [ownedMarks, setOwnedMarks] = useState<Map<number, number>>(new Map());
+  const myStock = useMyStock();
+  const stockOwned = myStock.enabled ? myStock.stock : null;
+  const owned = useMemo(() => mergeOwned(stockOwned, ownedMarks), [stockOwned, ownedMarks]);
+  const ownedKey = useMemo(() => JSON.stringify([...owned].sort((a, b) => a[0] - b[0])), [owned]);
   const { priceOverrides: storedOverrides, priceMeta, pricesLoading, setPriceOverride } = usePrices();
   const { manual: manualPrices } = useManualPrices();
   const priceOverrides = manualPrices ? storedOverrides : NO_OVERRIDES;
@@ -255,6 +274,7 @@ export function useCalculator(): Calculator {
   const handleSetRoot = useCallback((id: number) => {
     setRootItemId(id);
     setManualBuildSet(new Set()); // reset expansion when the item changes
+    setOwnedMarks(new Map()); // marks belong to one calculation
   }, []);
 
   // Every item the tree can touch needs its live order book before we can price it.
@@ -283,8 +303,10 @@ export function useCalculator(): Calculator {
       priceOverrides,
       auto,
       manualBuildSet,
+      owned,
     });
   }, [
+    ownedKey,
     data,
     booksReady,
     rootItemId,
@@ -322,6 +344,22 @@ export function useCalculator(): Calculator {
   useEffect(() => {
     setWantMore(new Set(needsMoreKey ? needsMoreKey.split(",").map(Number) : []));
   }, [needsMoreKey]);
+
+  const setOwnedMark = useCallback((itemId: number, qty: number | null) => {
+    setOwnedMarks((prev) => {
+      const next = new Map(prev);
+      if (qty == null) next.delete(itemId);
+      else next.set(itemId, Math.max(0, qty));
+      return next;
+    });
+  }, []);
+  const clearOwnedMarks = useCallback(() => setOwnedMarks(new Map()), []);
+
+  const ownedRelevant = useMemo(() => {
+    const ids = new Set(itemIds);
+    ids.delete(rootItemId);
+    return new Map([...owned].filter(([id]) => ids.has(id)));
+  }, [owned, itemIds, rootItemId]);
 
   const buildSet = calcResult?.buildSet ?? manualBuildSet;
   const tree = calcResult?.tree ?? null;
@@ -368,6 +406,12 @@ export function useCalculator(): Calculator {
     toggleBuild,
     auto,
     setAuto,
+    ownedMarks,
+    stockOwned,
+    owned,
+    ownedRelevant,
+    setOwnedMark,
+    clearOwnedMarks,
     manualPrices,
     priceOverrides,
     priceMeta,

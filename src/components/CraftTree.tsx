@@ -65,6 +65,12 @@ interface Props {
   editable: boolean;
   /** Opens a craftable item in the calculator (its name is a link). */
   onOpenItem?: (itemId: number) => void;
+  /** "Have N" marks of this calculation; they override my stock. */
+  ownedMarks: Map<number, number>;
+  /** My stock (null = its switch is off). */
+  stockOwned: Map<number, number> | null;
+  /** Sets the mark of an item; null removes it (the stock applies again). */
+  onOwnedChange: (itemId: number, qty: number | null) => void;
 }
 
 export function CraftTree({
@@ -79,6 +85,9 @@ export function CraftTree({
   pricesLoading = false,
   editable,
   onOpenItem,
+  ownedMarks,
+  stockOwned,
+  onOwnedChange,
 }: Props) {
   const { t } = useTranslation();
   const columns: ColumnsType<BuildNode> = [
@@ -115,7 +124,12 @@ export function CraftTree({
               {t("tree.blueprint")}
             </Tag>
           )}
-          {node.mode === "build" ? (
+          {node.ownedQty > 0 && (
+            <Tag color="green" style={{ marginInlineEnd: 0 }}>
+              {t("tree.ownedTag", { qty: formatQuantity(node.ownedQty) })}
+            </Tag>
+          )}
+          {node.quantity === 0 ? null : node.mode === "build" ? (
             node.recipeKind === "reverse" ? (
               <ReverseTag node={node} />
             ) : (
@@ -148,7 +162,13 @@ export function CraftTree({
           <MarketPopover
             itemId={node.itemId}
             name={node.name}
-            needed={node.mode === "buy" ? node.quantity : node.partialBuyQty > 0 ? node.partialBuyQty : undefined}
+            needed={
+              node.mode === "buy" && node.quantity > 0
+                ? node.quantity
+                : node.partialBuyQty > 0
+                  ? node.partialBuyQty
+                  : undefined
+            }
             calcPrice={(node.mode === "buy" && node.priceKnown) || node.partialBuyQty > 0 ? node.unitPrice : undefined}
             calcPriceOverridden={priceOverrides.has(node.itemId)}
           />
@@ -169,7 +189,14 @@ export function CraftTree({
       align: "right",
       width: 130,
       render: (q: number, node: BuildNode) =>
-        node.noFailQty != null && node.noFailQty !== q ? (
+        node.ownedQty > 0 ? (
+          <div>
+            <div>{formatQuantity(q + node.ownedQty)}</div>
+            <Text type={q > 0 ? "warning" : "secondary"} style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+              {t("tree.shortfall", { qty: formatQuantity(q) })}
+            </Text>
+          </div>
+        ) : node.noFailQty != null && node.noFailQty !== q ? (
           <Tooltip title={t("tree.noFailHint")}>
             <div>{formatQuantity(q)}</div>
             <Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
@@ -181,12 +208,42 @@ export function CraftTree({
         ),
     },
     {
+      title: <Tooltip title={t("tree.ownedHint")}>{t("tree.owned")}</Tooltip>,
+      key: "owned",
+      align: "right",
+      width: 130,
+      render: (_, node) => {
+        if (node.itemId === rootItemId) return null;
+        const mark = ownedMarks.get(node.itemId);
+        const inStock = stockOwned?.get(node.itemId);
+        return (
+          <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <InputNumber
+              size="small"
+              min={0}
+              value={mark ?? inStock ?? null}
+              placeholder="0"
+              style={{ width: 110 }}
+              onChange={(v) => onOwnedChange(node.itemId, v == null ? null : Number(v))}
+            />
+            {mark != null && inStock != null && (
+              <Text type="secondary" style={{ fontSize: 11 }}>
+                {t("tree.ownedFromStock", { qty: formatQuantity(inStock) })}
+              </Text>
+            )}
+          </div>
+        );
+      },
+    },
+    {
       title: t("tree.unitPrice"),
       key: "unitPrice",
       align: "right",
       width: 160,
       render: (_, node) =>
-        node.mode === "buy" && !editable ? (
+        node.quantity === 0 ? (
+          <Text type="secondary">—</Text>
+        ) : node.mode === "buy" && !editable ? (
           node.priceKnown ? (
             <Text>{formatISKExact(Math.round(node.unitPrice * 100) / 100)}</Text>
           ) : (
@@ -257,11 +314,13 @@ export function CraftTree({
                 ? t("tree.toggleAuto")
                 : isRoot
                   ? t("tree.toggleRoot")
-                  : !node.craftable
-                    ? t("tree.toggleNoRecipe")
-                    : node.forcedBuild
-                      ? t("tree.toggleNotOnMarket")
-                      : t("tree.toggleSwitch")
+                  : node.quantity === 0
+                    ? t("tree.toggleOwned")
+                    : !node.craftable
+                      ? t("tree.toggleNoRecipe")
+                      : node.forcedBuild
+                        ? t("tree.toggleNotOnMarket")
+                        : t("tree.toggleSwitch")
             }
           >
             <Switch
@@ -269,7 +328,7 @@ export function CraftTree({
               checkedChildren={t("tree.craft")}
               unCheckedChildren={t("tree.buy")}
               checked={node.mode === "build"}
-              disabled={auto || isRoot || !node.craftable || node.forcedBuild}
+              disabled={auto || isRoot || !node.craftable || node.forcedBuild || node.quantity === 0}
               onChange={() => onToggleBuild(node.itemId)}
             />
           </Tooltip>

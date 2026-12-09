@@ -12,6 +12,7 @@ import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { saleProfit } from "../domain/fees";
 import { effectiveSkillLevel } from "../domain/skills";
+import { formatQuantity } from "../domain/format";
 import { useSaleFees } from "../store/saleFees";
 
 const { Text } = Typography;
@@ -259,19 +260,33 @@ export function CalculatorPage() {
                         key: "tree",
                         label: t("calc.craftTree"),
                         children: (
-                          <CraftTree
-                            tree={calc.tree}
-                            rootItemId={calc.rootItemId}
-                            auto={calc.auto}
-                            onToggleBuild={calc.toggleBuild}
-                            onPriceChange={calc.setPriceOverride}
-                            priceOverrides={calc.priceOverrides}
-                            priceMeta={calc.priceMeta}
-                            marketPrices={calc.marketPrices}
-                            pricesLoading={calc.pricesLoading}
-                            editable={calc.manualPrices}
-                            onOpenItem={calc.setRootItemId}
-                          />
+                          <>
+                            {(calc.ownedRelevant.size > 0 || calc.ownedMarks.size > 0) && (
+                              <OwnedSummary
+                                owned={calc.ownedRelevant}
+                                used={calc.summary.ownedUsed}
+                                names={calc.data.nameByItemId}
+                                marks={calc.ownedMarks.size}
+                                onClear={calc.clearOwnedMarks}
+                              />
+                            )}
+                            <CraftTree
+                              tree={calc.tree}
+                              rootItemId={calc.rootItemId}
+                              auto={calc.auto}
+                              onToggleBuild={calc.toggleBuild}
+                              onPriceChange={calc.setPriceOverride}
+                              priceOverrides={calc.priceOverrides}
+                              priceMeta={calc.priceMeta}
+                              marketPrices={calc.marketPrices}
+                              pricesLoading={calc.pricesLoading}
+                              editable={calc.manualPrices}
+                              onOpenItem={calc.setRootItemId}
+                              ownedMarks={calc.ownedMarks}
+                              stockOwned={calc.stockOwned}
+                              onOwnedChange={calc.setOwnedMark}
+                            />
+                          </>
                         ),
                       },
                     ]}
@@ -283,5 +298,37 @@ export function CalculatorPage() {
         </Space>
       )}
     </>
+  );
+}
+
+/** Above the tree: how many owned items the calculation takes, which it leaves unused, clear the marks. */
+function OwnedSummary({
+  owned,
+  used,
+  names,
+  marks,
+  onClear,
+}: {
+  owned: Map<number, number>;
+  used: Map<number, number>;
+  names: Map<number, string> | undefined;
+  marks: number;
+  onClear: () => void;
+}) {
+  const { t } = useTranslation();
+  const unused = [...owned]
+    .map(([id, qty]) => [id, qty - (used.get(id) ?? 0)] as const)
+    .filter(([, left]) => left > 0)
+    .map(([id, left]) => `${names?.get(id) ?? `#${id}`} ×${formatQuantity(left)}`);
+  return (
+    <Space wrap size="small" style={{ marginBottom: 8 }}>
+      <Text>{t("calc.ownedSummary", { count: used.size })}</Text>
+      {unused.length > 0 && <Text type="secondary">· {t("calc.ownedUnused", { list: unused.join(", ") })}</Text>}
+      {marks > 0 && (
+        <Button size="small" onClick={onClear}>
+          {t("calc.ownedClear")}
+        </Button>
+      )}
+    </Space>
   );
 }
