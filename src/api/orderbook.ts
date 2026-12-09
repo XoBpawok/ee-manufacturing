@@ -55,6 +55,7 @@ interface RawSummary {
   unlimited_orders?: number;
   npc_orders?: number;
   npc_volume?: number | null;
+  truncated?: boolean;
 }
 
 interface RawResponse {
@@ -106,6 +107,7 @@ export function parseSupply(s: RawSummary | undefined): Supply | undefined {
     orders: Math.max(0, (s.order_count ?? 0) - (s.npc_orders ?? 0)),
     unlimited: (s.unlimited_orders ?? 0) > 0,
   };
+  if (s.truncated) supply.partial = true;
   const at = s.swept_at ? Date.parse(s.swept_at) : NaN;
   if (Number.isFinite(at)) supply.at = at;
   return supply;
@@ -204,8 +206,8 @@ export function fetchSellOrders(typeId: number): Promise<OrderBookSnapshot> {
 export interface RawBook {
   m: 0 | 1;
   o: Array<[number, number, number?, number?]>;
-  /** Supply of all pages: [player units (−1 = unlimited NPC), orders, swept (unix s, −1 unknown)]. */
-  v?: [number, number, number];
+  /** Supply of all pages: [player units (−1 = unlimited NPC), orders, swept (unix s, −1 unknown), truncated 0|1?]. */
+  v?: [number, number, number] | [number, number, number, 0 | 1];
 }
 
 export interface RawSnapshot {
@@ -232,10 +234,13 @@ export function decodeBook(b: RawBook): Book {
       issuedAt: rem >= 0 && issued != null && issued >= 0 ? issued * 1000 : undefined,
     })),
   };
-  if (b.v) {
-    const [units, orders, at] = b.v;
+  // Shared books are written by anyone: a malformed v is dropped, never thrown on.
+  const v: unknown = b.v;
+  if (Array.isArray(v) && (v.length === 3 || v.length === 4) && v.every((x) => Number.isFinite(x))) {
+    const [units, orders, at, partial] = v as number[];
     const supply: Supply = { units: Math.max(0, units), orders, unlimited: units < 0 };
     if (at >= 0) supply.at = at * 1000;
+    if (partial === 1) supply.partial = true;
     book.supply = supply;
   }
   return book;
@@ -257,7 +262,14 @@ export function encodeBook(book: Book): RawBook {
     ),
   };
   const s = book.supply;
-  if (s) raw.v = [s.unlimited ? -1 : s.units, s.orders, s.at != null ? Math.round(s.at / 1000) : -1];
+  if (s) {
+    const v: [number, number, number] = [
+      s.unlimited ? -1 : s.units,
+      s.orders,
+      s.at != null ? Math.round(s.at / 1000) : -1,
+    ];
+    raw.v = s.partial ? [...v, 1] : v;
+  }
   return raw;
 }
 

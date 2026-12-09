@@ -35,7 +35,8 @@ export function bookSupply(book: Book | undefined): SupplyInfo | null {
   const out: SupplyInfo = {
     units: Math.max(s.units, visible),
     orders: Math.max(s.orders, visibleOrders),
-    atLeast: false,
+    // Truncated sweep, or an older summary below what page 1 shows while more pages exist.
+    atLeast: !!s.partial || (visible > s.units && book.hasMore),
     unlimited: npc || !!s.unlimited,
   };
   if (s.at != null) out.at = s.at;

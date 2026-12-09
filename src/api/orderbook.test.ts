@@ -206,3 +206,19 @@ describe("supply from the summary", () => {
     expect(decodeBook({ m: 0, o: [] }).supply).toBeUndefined();
   });
 });
+
+describe("supply edge cases", () => {
+  it("ignores a malformed v instead of throwing", () => {
+    for (const v of [5, {}, [1, 2], [1, "x", 3], null]) {
+      const raw = { m: 0, o: [[10, 1]], v } as unknown as Parameters<typeof decodeBook>[0];
+      expect(decodeBook(raw).supply).toBeUndefined();
+      expect(decodeBook(raw).orders).toHaveLength(1);
+    }
+  });
+
+  it("a truncated summary is a lower bound and round-trips", () => {
+    const s = parseOrderBook({ orders: [], summary: { volume: 100, order_count: 200, truncated: true } }).supply;
+    expect(s?.partial).toBe(true);
+    expect(decodeBook(encodeBook({ orders: [], hasMore: true, supply: s })).supply?.partial).toBe(true);
+  });
+});

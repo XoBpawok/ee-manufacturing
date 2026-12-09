@@ -94,3 +94,14 @@ describe("formatDayRange", () => {
     expect(formatDayRange({ min: 0.2, max: 0.6 })).toBe("1");
   });
 });
+
+describe("bookSupply lower bounds", () => {
+  it("is at least when the summary was truncated", () => {
+    expect(bookSupply({ ...page(true), supply: { units: 500, orders: 40, partial: true } })?.atLeast).toBe(true);
+  });
+
+  it("is at least when the older summary is smaller than page 1 and more pages exist", () => {
+    expect(bookSupply({ ...page(true), supply: { units: 10, orders: 1 } })?.atLeast).toBe(true);
+    expect(bookSupply({ ...page(false), supply: { units: 10, orders: 1 } })?.atLeast).toBe(false);
+  });
+});

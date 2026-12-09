@@ -29,6 +29,8 @@ export interface Supply {
   at?: number;
   /** Unlimited NPC orders exist: supply is endless. */
   unlimited?: boolean;
+  /** echoes.mobi truncated the sweep: the true supply is larger. */
+  partial?: boolean;
 }
 
 /** Sell side of an item's order book, as far as it is loaded. */

@@ -7,7 +7,7 @@
 // orders) of each item's sell book. The calculator itself loads orders live.
 //
 // Format: { fetched_at, count, books: { [type_id]: { m: hasMore 0|1, o: [[price, remaining, entered, issued]],
-//   v?: [player units of all pages (−1 = unlimited NPC), orders, swept unix s] } } }
+//   v?: [player units of all pages (−1 = unlimited NPC), orders, swept unix s, 1 = truncated?] } } }
 // remaining −1 = unlimited (NPC; then only [price, −1]); issued = unix seconds (UTC), −1 if unknown.
 // entered − remaining over the order's age → the rating's sales/day estimate.
 // Items without sell orders are omitted.
@@ -78,7 +78,7 @@ async function exists(path) {
   }
 }
 
-/** Summary → [player units (−1 = unlimited NPC), orders, swept unix s (−1 unknown)] (src/api/orderbook.ts parseSupply). */
+/** Summary → [player units (−1 = unlimited NPC), orders, swept unix s (−1 unknown), 1 when truncated] (src/api/orderbook.ts parseSupply). */
 function supplyOf(sm) {
   if (!sm || typeof sm.volume !== "number") return null;
   const at = sm.swept_at ? Date.parse(sm.swept_at) : NaN;
@@ -86,6 +86,7 @@ function supplyOf(sm) {
     (sm.unlimited_orders ?? 0) > 0 ? -1 : Math.max(0, sm.volume - (sm.npc_volume ?? 0)),
     Math.max(0, (sm.order_count ?? 0) - (sm.npc_orders ?? 0)),
     Number.isFinite(at) ? Math.round(at / 1000) : -1,
+    ...(sm.truncated ? [1] : []),
   ];
 }
 
