@@ -3,7 +3,7 @@
 
 const HEADER = /^id\s+names\s+quantity\s+valuation$/i;
 const ROW_NO = /^\d+$/;
-const VALUATION = /^\d[\d,]*(\.\d+)?$/;
+const VALUATION = /^\d[\d,]*(\.\d+)?([eE][+-]?\d+)?$/;
 const QTY = /^(\d+|\d{1,3}(,\d{3})+)$/;
 const GROUP3 = /^\d{3}$/;
 const LEAD = /^[1-9]\d{0,2}$/;

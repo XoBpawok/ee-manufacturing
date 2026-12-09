@@ -45,6 +45,11 @@ describe("parseGameExport", () => {
   it("a name ending in a number", () => {
     expect(parseGameExport("1 Widget 2 40 10.5", names).items).toEqual(new Map([[11, 40]]));
   });
+  it("valuation in scientific notation", () => {
+    expect(parseGameExport("2 Resource Extraction Management Center 2 3.22061E+09", names).items).toEqual(
+      new Map([[2, 2]]),
+    );
+  });
   it("garbage and empty input", () => {
     expect(parseGameExport("garbage", names)).toEqual({ items: new Map(), unknown: ["garbage"] });
     expect(parseGameExport("  \n", names)).toEqual({ items: new Map(), unknown: [] });
