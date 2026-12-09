@@ -1129,3 +1129,130 @@ describe("reverse: no-failure quantities", () => {
     expect(line(4)).toMatchObject({ quantity: 50, noFailQuantity: 20 });
   });
 });
+
+describe("owned items", () => {
+  // makeData: Ship(1, bp 9001) ← 2× Component(2, bp 9002) ← 10× Mineral(3)
+  const data = makeData();
+  const calc = (owned: [number, number][], build: number[] = [2], d: TestData = data) =>
+    computeCalculation({
+      data: d,
+      rootItemId: 1,
+      desiredQty: 1,
+      levels: new Map(),
+      materialEfficiency: null,
+      books: d.books,
+      priceOverrides: new Map(),
+      auto: false,
+      manualBuildSet: new Set(build),
+      owned: new Map(owned),
+    });
+  const comp = (tree: ReturnType<typeof calc>["tree"]) => tree.children.find((c) => c.itemId === 2)!;
+
+  it("повністю наявний craftable — лист без дітей і job", () => {
+    const { tree, summary } = calc([[2, 2]]);
+    expect(comp(tree)).toMatchObject({ ownedQty: 2, quantity: 0, nodeTotal: 0 });
+    expect(comp(tree).children).toHaveLength(0);
+    expect(summary.jobs.some((j) => j.itemId === 2)).toBe(false);
+    expect(summary.shoppingList.some((m) => m.itemId === 2 || m.itemId === 3)).toBe(false);
+    expect(summary.ownedUsed.get(2)).toBe(2);
+  });
+
+  it("частково наявний — крафт лише нестачі", () => {
+    const { tree } = calc([[2, 1]]);
+    expect(comp(tree)).toMatchObject({ ownedQty: 1, quantity: 1, runs: 1, mode: "build" });
+    expect(comp(tree).children.find((c) => c.itemId === 3)!.quantity).toBe(10);
+  });
+
+  it("наявна сировина зменшує покупку", () => {
+    const { summary } = calc([[3, 15]]);
+    expect(summary.shoppingList.find((m) => m.itemId === 3)!.quantity).toBe(5);
+  });
+
+  it("наявне > потрібного — решта не використана, рядка з 0 немає", () => {
+    const { summary } = calc([[3, 100]]);
+    expect(summary.shoppingList.some((m) => m.itemId === 3)).toBe(false);
+    expect(summary.ownedUsed.get(3)).toBe(20);
+  });
+
+  it("одна позиція за іншою: Σ взятого ≤ наявного", () => {
+    const mk = (itemId: number, materials: Recipe["materials"]): Recipe => ({
+      ...data.recipeByItemId.get(2)!,
+      itemId,
+      blueprintId: 0,
+      name: `I${itemId}`,
+      materials,
+    });
+    const d: TestData = {
+      ...data,
+      recipeByItemId: new Map([
+        [
+          1,
+          mk(1, [
+            { id: 2, name: "A", type: "P", quantity: 1 },
+            { id: 5, name: "B", type: "P", quantity: 1 },
+          ]),
+        ],
+        [2, mk(2, [{ id: 3, name: "M", type: "Mineral", quantity: 10 }])],
+        [5, mk(5, [{ id: 3, name: "M", type: "Mineral", quantity: 7 }])],
+      ]),
+    };
+    const { tree, summary } = calc([[3, 12]], [2, 5], d);
+    const ms = tree.children.map((c) => c.children.find((x) => x.itemId === 3)!);
+    expect(ms.map((m) => m.ownedQty)).toEqual([10, 2]);
+    expect(ms.reduce((s, m) => s + m.quantity, 0)).toBe(5);
+    expect(summary.shoppingList.find((m) => m.itemId === 3)!.quantity).toBe(5);
+  });
+
+  it("корінь не бере з наявного", () => {
+    const { tree } = calc([[1, 5]]);
+    expect(tree).toMatchObject({ ownedQty: 0, mode: "build", quantity: 1 });
+  });
+
+  it("наявний блюпрінт", () => {
+    const { tree, summary } = calc([[9001, 1]]);
+    const bp = tree.children.find((c) => c.isBlueprint)!;
+    expect(bp).toMatchObject({ itemId: 9001, ownedQty: 1, quantity: 0 });
+    expect(summary.totalBlueprintCost).toBe(0);
+    expect(summary.unpricedItems.some((u) => u.itemId === 9001)).toBe(false);
+  });
+
+  it("реверс: noFailQty не більше нестачі", () => {
+    const mk = (itemId: number, materials: Recipe["materials"], extra: Partial<Recipe> = {}): Recipe => ({
+      ...data.recipeByItemId.get(2)!,
+      itemId,
+      blueprintId: 0,
+      materials,
+      skills: [],
+      ...extra,
+    });
+    // Core(1) — reverse 40% — from 4× Relic(2); 2 runs → 5 attempts → 20 relics, 8 without failures.
+    const d: TestData = {
+      ...data,
+      recipeByItemId: new Map([
+        [1, mk(1, [{ id: 2, name: "Relic", type: "Relic", quantity: 4 }], { kind: "reverse", passRate: 0.4 })],
+      ]),
+      books: unlimitedBooks([[2, 1]]),
+    };
+    const { tree } = computeCalculation({
+      data: d,
+      rootItemId: 1,
+      desiredQty: 2,
+      levels: new Map(),
+      materialEfficiency: null,
+      books: d.books,
+      priceOverrides: new Map(),
+      auto: false,
+      manualBuildSet: new Set(),
+      owned: new Map([[2, 3]]),
+    });
+    expect(tree.children[0]).toMatchObject({ ownedQty: 3, quantity: 17, noFailQty: 5 });
+  });
+
+  it("предмет зник із дерева — ownedUsed без нього", () => {
+    const { summary } = calc([
+      [2, 2],
+      [3, 10],
+    ]);
+    expect(summary.ownedUsed.has(3)).toBe(false);
+  });
+});

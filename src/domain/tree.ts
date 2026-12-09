@@ -23,7 +23,8 @@ export interface BuildNode {
   craftable: boolean; // whether a recipe exists (whether it can be switched to build)
   recipeKind: RecipeKind | null; // recipe kind when crafted
   passRate: number; // recipe success probability (1 for manufacturing)
-  quantity: number; // units of this item needed at this position (skills applied)
+  quantity: number; // units of this item still to obtain at this position (bought / crafted), after ownedQty
+  ownedQty: number; // units at this position taken from what the player already owns (cost 0)
   /**
    * Material of a reverse job: units needed if every attempt succeeds (runs × per-attempt
    * quantity); `quantity` is the expected need (× attempts = runs / pass rate).
@@ -64,6 +65,11 @@ export interface TreeParams {
    * short (see relieveShortRaws). Handed out to the item's positions in walk order.
    */
   partialBuy?: Map<number, number>;
+  /**
+   * Units the player already owns per item: they cost nothing and are taken first, handed out
+   * to the item's positions in walk order; only the rest is bought or crafted. Never the root.
+   */
+  owned?: Map<number, number>;
 }
 
 /**
@@ -77,6 +83,7 @@ interface PriceCtx {
   demand: Map<number, number>;
   unbuyable: Set<number>;
   left?: Map<number, number>;
+  ownedLeft?: Map<number, number>; // owned units still to hand out in this pass
 }
 
 const EMPTY_CTX: PriceCtx = { demand: new Map(), unbuyable: new Set() };
@@ -117,6 +124,16 @@ function plannedTake(
   return { take, price: quote(params.books, params.priceOverrides, itemId, ctx.demand.get(itemId) ?? total).unit };
 }
 
+/** Owned units this position takes (params.owned, handed out in walk order). */
+function takeOwned(itemId: number, need: number, params: TreeParams, ctx: PriceCtx): number {
+  const total = params.owned?.get(itemId) ?? 0;
+  if (!(total > 0) || !ctx.ownedLeft) return 0;
+  const left = ctx.ownedLeft.get(itemId) ?? total;
+  const take = Math.max(0, Math.min(left, need));
+  ctx.ownedLeft.set(itemId, left - take);
+  return take;
+}
+
 function priceFor(
   itemId: number,
   nodeQty: number,
@@ -132,7 +149,7 @@ function buildNode(
   itemId: number,
   name: string,
   type: string,
-  quantity: number,
+  needed: number,
   mode: NodeMode,
   keyPath: string,
   params: TreeParams,
@@ -144,6 +161,39 @@ function buildNode(
   const recipe = data.recipeByItemId.get(itemId);
   const craftable = recipe != null;
   const icon = iconUrl(data.iconByItemId.get(itemId));
+
+  // What the player owns is taken first (the root — the empty `visited` — never: it is the
+  // target); everything below works on the rest.
+  const ownedQty = visited.size === 0 ? 0 : takeOwned(itemId, needed, params, ctx);
+  const quantity = needed - ownedQty;
+  if (quantity <= 0) {
+    return {
+      key: keyPath,
+      itemId,
+      name,
+      type,
+      iconUrl: icon,
+      mode: "buy",
+      craftable,
+      recipeKind: null,
+      passRate: 1,
+      quantity: 0,
+      ownedQty,
+      runs: 0,
+      attempts: 0,
+      unitPrice: 0,
+      priceKnown: true,
+      available: Infinity,
+      forcedBuild: false,
+      partialBuyQty: 0,
+      buyCost: 0,
+      jobCost: 0,
+      jobTime: 0,
+      isBlueprint,
+      nodeTotal: 0,
+      children: [],
+    };
+  }
 
   // Build if a recipe exists, there is no cycle, and either build mode was chosen or
   // the item is not on the market (then its own production cost stands in for a price).
@@ -171,6 +221,7 @@ function buildNode(
       recipeKind: null,
       passRate: 1,
       quantity,
+      ownedQty,
       runs: 0,
       attempts: 0,
       unitPrice: partial.price,
@@ -217,7 +268,10 @@ function buildNode(
       );
     });
 
-    if (r.kind === "reverse") r.materials.forEach((m, idx) => (children[idx].noFailQty = Math.ceil(m.quantity * runs)));
+    if (r.kind === "reverse")
+      r.materials.forEach(
+        (m, idx) => (children[idx].noFailQty = Math.max(0, Math.ceil(m.quantity * runs) - children[idx].ownedQty)),
+      );
 
     // A manufacture job consumes a blueprint (one per attempt). Reverse does NOT
     // consume blueprints (it produces them from datacores), so for kind === "reverse"
@@ -250,6 +304,7 @@ function buildNode(
       recipeKind: r.kind,
       passRate,
       quantity,
+      ownedQty,
       runs,
       attempts,
       unitPrice: partial.price,
@@ -279,6 +334,7 @@ function buildNode(
     recipeKind: null,
     passRate: 1,
     quantity,
+    ownedQty,
     runs: 0,
     attempts: 0,
     unitPrice: price.price,
@@ -308,7 +364,7 @@ export function buildTree(params: TreeParams, ctx: PriceCtx = EMPTY_CTX): BuildN
     `${params.rootItemId}`,
     params,
     new Set(),
-    { ...ctx, left: new Map() }, // fresh hand-out of short items' market units
+    { ...ctx, left: new Map(), ownedLeft: new Map() }, // fresh hand-out of short items' market units and owned units
   );
 }
 
@@ -379,6 +435,7 @@ export interface TreeSummary {
   unpricedItems: UnpricedItem[]; // items the market cannot supply and nobody crafts: their cost is NOT in the totals
   feasible: boolean; // false = the recipe cannot be completed (unpricedItems is not empty)
   relevantSkills: string[]; // industry skills involved in build nodes
+  ownedUsed: Map<number, number>; // owned units taken per item (params.owned)
 }
 
 /** Walks the tree and aggregates buy nodes, build nodes and subtotals. */
@@ -387,6 +444,7 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
   const jobMap = new Map<number, JobRow>();
   const unpricedMap = new Map<number, UnpricedItem>();
   const skills = new Set<string>();
+  const ownedUsed = new Map<number, number>();
   let totalBuyCost = 0;
   let totalJobCost = 0;
   let totalBlueprintCost = 0;
@@ -425,7 +483,9 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
   };
 
   const walk = (node: BuildNode, factor = 1): void => {
+    if (node.ownedQty > 0) ownedUsed.set(node.itemId, (ownedUsed.get(node.itemId) ?? 0) + node.ownedQty);
     if (node.mode === "buy") {
+      if (node.quantity === 0) return; // all of it owned
       if (!node.priceKnown) {
         const u = unpricedMap.get(node.itemId);
         if (u) u.quantity += node.quantity;
@@ -516,6 +576,7 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
     unpricedItems,
     feasible: unpricedItems.length === 0,
     relevantSkills: sortSkillsByTier([...skills]),
+    ownedUsed,
   };
 }
 
@@ -577,8 +638,9 @@ function buyDemand(root: BuildNode): Map<number, number> {
   const demand = new Map<number, number>();
   const add = (n: BuildNode, qty: number) => demand.set(n.itemId, (demand.get(n.itemId) ?? 0) + qty);
   const walk = (n: BuildNode): void => {
-    if (n.mode === "buy") add(n, n.quantity);
-    else {
+    if (n.mode === "buy") {
+      if (n.quantity > 0) add(n, n.quantity);
+    } else {
       // "Buy" chosen but the market is short (crafted in full or in part): still the quantity
       // we want to buy — it caps what partialTake hands out.
       if (n.forcedBuild) add(n, n.quantity);
