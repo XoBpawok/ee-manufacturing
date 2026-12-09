@@ -144,7 +144,11 @@ const zh: Resource = {
   },
   tree: {
     owned: "已有",
-    ownedHint: "你已有的数量：免费使用，只购买/制造缺少的部分。仅用于本次计算；覆盖我的仓库。",
+    ownedClickHint: "点击或右键点击该行，标记已拥有的数量",
+    ownedAll: "全部已有（{{qty}}）",
+    ownedNone: "没有",
+    ownedAsStock: "按仓库",
+    ownedSet: "设置",
     ownedTag: "已有：{{qty}}",
     shortfall: "缺少：{{qty}}",
     toggleOwned: "已全部拥有",

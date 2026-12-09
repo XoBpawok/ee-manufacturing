@@ -151,9 +151,12 @@ const it: Resource = {
     lockedTooltip: "Bloccato: richiede {{skill}} al livello {{level}}",
   },
   tree: {
-    owned: "Ho",
-    ownedHint:
-      "Quanti ne hai già: presi gratis, si compra/produce solo ciò che manca. Solo per questo calcolo; sostituisce il mio magazzino.",
+    owned: "Posseduti",
+    ownedClickHint: "Clic, o clic destro sulla riga, per segnare quanti ne hai già",
+    ownedAll: "Ho tutto ({{qty}})",
+    ownedNone: "Nessuno",
+    ownedAsStock: "Come in magazzino",
+    ownedSet: "Imposta",
     ownedTag: "posseduti: {{qty}}",
     shortfall: "mancano: {{qty}}",
     toggleOwned: "Tutto posseduto",

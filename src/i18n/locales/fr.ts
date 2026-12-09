@@ -152,9 +152,12 @@ const fr: Resource = {
     lockedTooltip: "Verrouillé : nécessite {{skill}} au niveau {{level}}",
   },
   tree: {
-    owned: "J’ai",
-    ownedHint:
-      "Combien vous en avez déjà : pris gratuitement, seul le manque est acheté/fabriqué. Pour ce calcul seulement ; remplace mon stock.",
+    owned: "Possédé",
+    ownedClickHint: "Clic, ou clic droit sur la ligne, pour indiquer combien vous en avez déjà",
+    ownedAll: "J’ai tout ({{qty}})",
+    ownedNone: "Aucun",
+    ownedAsStock: "Comme en stock",
+    ownedSet: "Valider",
     ownedTag: "possédé : {{qty}}",
     shortfall: "manque : {{qty}}",
     toggleOwned: "Entièrement possédé",

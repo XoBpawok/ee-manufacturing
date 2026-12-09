@@ -148,8 +148,11 @@ const ko: Resource = {
   },
   tree: {
     owned: "보유",
-    ownedHint:
-      "이미 가진 수량: 무료로 사용하고 부족분만 구매/제작합니다. 이번 계산에만 적용되며 내 창고보다 우선합니다.",
+    ownedClickHint: "클릭하거나 행을 우클릭해 이미 가진 수량을 표시",
+    ownedAll: "모두 보유({{qty}})",
+    ownedNone: "없음",
+    ownedAsStock: "창고대로",
+    ownedSet: "설정",
     ownedTag: "보유분: {{qty}}",
     shortfall: "부족: {{qty}}",
     toggleOwned: "모두 보유 중",

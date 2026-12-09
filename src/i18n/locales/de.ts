@@ -152,9 +152,12 @@ const de: Resource = {
     lockedTooltip: "Gesperrt: erfordert {{skill}} auf Stufe {{level}}",
   },
   tree: {
-    owned: "Habe",
-    ownedHint:
-      "Wie viele du schon hast: kostenlos genommen, nur der Fehlbestand wird gekauft/gebaut. Nur für diese Berechnung; überschreibt mein Lager.",
+    owned: "Vorhanden",
+    ownedClickHint: "Klick oder Rechtsklick auf die Zeile: markieren, wie viele du schon hast",
+    ownedAll: "Alles da ({{qty}})",
+    ownedNone: "Keine",
+    ownedAsStock: "Wie im Lager",
+    ownedSet: "Setzen",
     ownedTag: "vorhanden: {{qty}}",
     shortfall: "fehlt: {{qty}}",
     toggleOwned: "Komplett vorhanden",

@@ -151,9 +151,12 @@ const tr: Resource = {
     lockedTooltip: "Kilitli: {{skill}} seviye {{level}} gerekli",
   },
   tree: {
-    owned: "Var",
-    ownedHint:
-      "Zaten kaç tane var: ücretsiz alınır, yalnızca eksik satın alınır/üretilir. Yalnızca bu hesaplama için; depomun yerine geçer.",
+    owned: "Eldeki",
+    ownedClickHint: "Zaten kaç tane olduğunu işaretlemek için tıklayın veya satıra sağ tıklayın",
+    ownedAll: "Hepsi var ({{qty}})",
+    ownedNone: "Yok",
+    ownedAsStock: "Depodaki gibi",
+    ownedSet: "Ayarla",
     ownedTag: "eldeki: {{qty}}",
     shortfall: "eksik: {{qty}}",
     toggleOwned: "Tamamı elde",

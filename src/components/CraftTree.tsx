@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { InputNumber, Switch, Table, Tag, Tooltip, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -8,6 +9,7 @@ import { attemptsForConfidence, PESSIMISTIC_CONFIDENCE } from "../domain/reverse
 import { ItemIcon } from "./ItemIcon";
 import { FreshnessDot } from "./FreshnessDot";
 import { MarketPopover } from "./MarketPopover";
+import { OwnedPopover, type OwnedTarget } from "./OwnedPopover";
 import type { PriceEntry } from "../api/prices";
 
 const { Text } = Typography;
@@ -90,6 +92,43 @@ export function CraftTree({
   onOwnedChange,
 }: Props) {
   const { t } = useTranslation();
+  const [ownedTarget, setOwnedTarget] = useState<OwnedTarget | null>(null);
+  // Units of each item the whole tree needs (owned part included): "have all" in the popover.
+  const neededByItem = useMemo(() => {
+    const out = new Map<number, number>();
+    const walk = (n: BuildNode): void => {
+      out.set(n.itemId, (out.get(n.itemId) ?? 0) + n.quantity + n.ownedQty);
+      n.children.forEach(walk);
+    };
+    walk(tree);
+    return out;
+  }, [tree]);
+  const openOwned = (node: BuildNode, e: React.MouseEvent) => {
+    if (node.itemId === rootItemId) return;
+    e.preventDefault();
+    setOwnedTarget({ itemId: node.itemId, name: node.name, x: e.clientX, y: e.clientY });
+  };
+
+  // Quantity cell: owned → total and the shortfall; reverse material → also the no-failure need.
+  const quantityCell = (q: number, node: BuildNode) =>
+    node.ownedQty > 0 ? (
+      <div>
+        <div>{formatQuantity(q + node.ownedQty)}</div>
+        <Text type={q > 0 ? "warning" : "secondary"} style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+          {t("tree.shortfall", { qty: formatQuantity(q) })}
+        </Text>
+      </div>
+    ) : node.noFailQty != null && node.noFailQty !== q ? (
+      <Tooltip title={t("tree.noFailHint")}>
+        <div>{formatQuantity(q)}</div>
+        <Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+          {t("tree.noFailQty", { qty: formatQuantity(node.noFailQty) })}
+        </Text>
+      </Tooltip>
+    ) : (
+      formatQuantity(q)
+    );
+
   const columns: ColumnsType<BuildNode> = [
     {
       title: t("tree.item"),
@@ -189,51 +228,15 @@ export function CraftTree({
       align: "right",
       width: 130,
       render: (q: number, node: BuildNode) =>
-        node.ownedQty > 0 ? (
-          <div>
-            <div>{formatQuantity(q + node.ownedQty)}</div>
-            <Text type={q > 0 ? "warning" : "secondary"} style={{ fontSize: 12, whiteSpace: "nowrap" }}>
-              {t("tree.shortfall", { qty: formatQuantity(q) })}
-            </Text>
-          </div>
-        ) : node.noFailQty != null && node.noFailQty !== q ? (
-          <Tooltip title={t("tree.noFailHint")}>
-            <div>{formatQuantity(q)}</div>
-            <Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
-              {t("tree.noFailQty", { qty: formatQuantity(node.noFailQty) })}
-            </Text>
-          </Tooltip>
-        ) : (
+        node.itemId === rootItemId ? (
           formatQuantity(q)
+        ) : (
+          <Tooltip title={t("tree.ownedClickHint")} mouseEnterDelay={0.6}>
+            <span className="craft-qty" onClick={(e) => openOwned(node, e)}>
+              {quantityCell(q, node)}
+            </span>
+          </Tooltip>
         ),
-    },
-    {
-      title: <Tooltip title={t("tree.ownedHint")}>{t("tree.owned")}</Tooltip>,
-      key: "owned",
-      align: "right",
-      width: 130,
-      render: (_, node) => {
-        if (node.itemId === rootItemId) return null;
-        const mark = ownedMarks.get(node.itemId);
-        const inStock = stockOwned?.get(node.itemId);
-        return (
-          <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
-            <InputNumber
-              size="small"
-              min={0}
-              value={mark ?? inStock ?? null}
-              placeholder="0"
-              style={{ width: 110 }}
-              onChange={(v) => onOwnedChange(node.itemId, v == null ? null : Number(v))}
-            />
-            {mark != null && inStock != null && (
-              <Text type="secondary" style={{ fontSize: 11 }}>
-                {t("tree.ownedFromStock", { qty: formatQuantity(inStock) })}
-              </Text>
-            )}
-          </div>
-        );
-      },
     },
     {
       title: t("tree.unitPrice"),
@@ -338,16 +341,35 @@ export function CraftTree({
   ];
 
   return (
-    <Table<BuildNode>
-      columns={columns}
-      dataSource={[tree]}
-      rowKey="key"
-      pagination={false}
-      size="small"
-      scroll={{ x: "max-content" }}
-      defaultExpandedRowKeys={[tree.key]}
-      expandable={{ childrenColumnName: "children" }}
-    />
+    <>
+      <style>{`
+        .craft-owned-full > td { background: #f6ffed !important; }
+        .craft-owned-part > td { background: #fbfff5 !important; }
+        .craft-qty { cursor: pointer; border-bottom: 1px dashed rgba(0, 0, 0, 0.25); display: inline-block; }
+      `}</style>
+      <Table<BuildNode>
+        columns={columns}
+        dataSource={[tree]}
+        rowKey="key"
+        pagination={false}
+        size="small"
+        scroll={{ x: "max-content" }}
+        defaultExpandedRowKeys={[tree.key]}
+        expandable={{ childrenColumnName: "children" }}
+        rowClassName={(node) =>
+          node.ownedQty > 0 ? (node.quantity === 0 ? "craft-owned-full" : "craft-owned-part") : ""
+        }
+        onRow={(node) => ({ onContextMenu: (e) => openOwned(node, e) })}
+      />
+      <OwnedPopover
+        target={ownedTarget}
+        needed={ownedTarget ? (neededByItem.get(ownedTarget.itemId) ?? 0) : 0}
+        mark={ownedTarget ? ownedMarks.get(ownedTarget.itemId) : undefined}
+        inStock={ownedTarget ? stockOwned?.get(ownedTarget.itemId) : undefined}
+        onChange={onOwnedChange}
+        onClose={() => setOwnedTarget(null)}
+      />
+    </>
   );
 }
 

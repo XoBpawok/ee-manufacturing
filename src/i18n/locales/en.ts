@@ -151,9 +151,12 @@ const en: Resource = {
     lockedTooltip: "Locked: requires {{skill}} at level {{level}}",
   },
   tree: {
-    owned: "Have",
-    ownedHint:
-      "How many you already have: taken free of charge, only the shortfall is bought/crafted. This calculation only; overrides my stock.",
+    owned: "Owned",
+    ownedClickHint: "Click, or right-click the row, to mark how many you already have",
+    ownedAll: "Have all ({{qty}})",
+    ownedNone: "None",
+    ownedAsStock: "As in stock",
+    ownedSet: "Set",
     ownedTag: "owned: {{qty}}",
     shortfall: "missing: {{qty}}",
     toggleOwned: "Fully covered by owned items",

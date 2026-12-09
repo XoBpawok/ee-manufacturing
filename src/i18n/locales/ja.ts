@@ -149,7 +149,11 @@ const ja: Resource = {
   },
   tree: {
     owned: "所持",
-    ownedHint: "すでに持っている数：無料で使い、不足分だけを購入/製造します。この計算のみ；マイ倉庫より優先されます。",
+    ownedClickHint: "クリックまたは行を右クリックして、すでに持っている数をマーク",
+    ownedAll: "すべて所持（{{qty}}）",
+    ownedNone: "なし",
+    ownedAsStock: "倉庫どおり",
+    ownedSet: "設定",
     ownedTag: "所持品から：{{qty}}",
     shortfall: "不足：{{qty}}",
     toggleOwned: "すべて所持済み",
