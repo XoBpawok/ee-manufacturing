@@ -46,6 +46,8 @@ interface RawResponse {
   orders?: RawOrder[];
   has_more?: boolean;
   fetched_at?: string;
+  /** When echoes.mobi swept the book (also on a stored, older copy). */
+  swept_at?: string;
 }
 
 /** issue_date is UTC without a zone ("2026-12-04T13:26:18"). */
@@ -73,7 +75,7 @@ export function parseOrderBook(raw: RawResponse): OrderBookPage {
     })
     .sort((a, b) => a.price - b.price);
   // raw.summary is ignored: it is an older sweep and contradicts the live orders.
-  return { orders, hasMore: !!raw.has_more, fetchedAt: raw.fetched_at };
+  return { orders, hasMore: !!raw.has_more, fetchedAt: raw.fetched_at ?? raw.swept_at };
 }
 
 /** Merges pages into one book (dedupe by order id, cheapest first). */

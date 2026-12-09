@@ -1,4 +1,4 @@
-import type { GameData, RecipeKind } from "../api/types";
+import type { GameData, Recipe, RecipeKind } from "../api/types";
 import { iconUrl } from "../api/types";
 import { effectivePassRate, effectiveQuantity, effectiveTime, type SkillLevels } from "./skills";
 import { lowestAsk, salesPerDay, type Books } from "./orderbook";
@@ -64,6 +64,7 @@ export interface RatingParams {
   levels: SkillLevels; // skill basis (empty map = max levels)
   limit?: number; // how many to return (default: all — the page paginates)
   enabledCategories?: Set<string>; // if set — only these categories (undefined = all)
+  include?: (recipe: Recipe) => boolean; // if set — only recipes it accepts (category/group filter)
   asOf?: number; // when the books were fetched (ms), for order ages (default: now)
   sales?: SalesData | null; // tracked sales (CI), if available
   saleFee?: number; // share of the sell price lost to fees, 0..1 (default 0 — see domain/fees.ts)
@@ -85,6 +86,25 @@ export function ratingItemIds(data: GameData): number[] {
     ids.add(r.itemId);
     for (const m of r.materials) ids.add(m.id);
     if (r.kind === "manufacture" && r.blueprintId !== 0) ids.add(r.blueprintId);
+  }
+  return [...ids];
+}
+
+/**
+ * The books ranking `products` needs: each product, its blueprint and its whole craft chain
+ * (materials, their recipes' materials and blueprints, …) — what "refresh selected" fetches.
+ */
+export function chainItemIds(data: GameData, products: Iterable<number>): number[] {
+  const ids = new Set<number>();
+  const stack = [...products];
+  while (stack.length) {
+    const id = stack.pop()!;
+    if (ids.has(id)) continue;
+    ids.add(id);
+    const r = data.recipeByItemId.get(id);
+    if (!r) continue;
+    for (const m of r.materials) stack.push(m.id);
+    if (r.kind === "manufacture" && r.blueprintId !== 0) stack.push(r.blueprintId);
   }
   return [...ids];
 }
@@ -192,6 +212,7 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
     levels,
     limit,
     enabledCategories,
+    include,
     asOf = Date.now(),
     sales,
     saleFee = 0,
@@ -255,6 +276,7 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
   const out: CraftProfit[] = [];
   for (const [itemId, recipe] of data.recipeByItemId) {
     if (enabledCategories && !enabledCategories.has(recipe.categoryName)) continue;
+    if (include && !include(recipe)) continue;
     const market = lowestAsk(books, itemId);
     if (market == null && !priceOverrides.has(itemId)) continue;
     const real = sales?.real.get(itemId);

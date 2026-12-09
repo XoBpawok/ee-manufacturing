@@ -213,6 +213,12 @@ const ja: Resource = {
     craftCost: "製造コスト",
     profit: "利益",
     margin: "マージン",
+    fresh: "+ {{count}} 件はより新しいデータ（計算機 / 選択分を更新）",
+    refreshSelected: "選択分を更新 ({{count}})",
+    refreshSelectedHint:
+      "選択したカテゴリ・サブカテゴリ（と検索）の品目とその材料チェーン全体のみをライブ取得 — {{count}} 件のリクエスト。残りはスナップショットのまま。",
+    liveFailedSome: "{{count}} 件を読み込めませんでした — 以前の注文を保持します",
+    subcategories: "サブカテゴリ",
     time: "時間",
     iskPerHour: "ISK/時",
     reverse: "リバース",

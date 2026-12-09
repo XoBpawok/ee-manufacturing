@@ -216,6 +216,12 @@ const tr: Resource = {
     craftCost: "Üretim maliyeti",
     profit: "Kâr",
     margin: "Marj",
+    fresh: "+ {{count}} öğe daha güncel (hesaplayıcı / seçileni yenile)",
+    refreshSelected: "Seçileni yenile ({{count}})",
+    refreshSelectedHint:
+      "Yalnızca seçili kategori ve alt kategorilerdeki (ve aramadaki) öğeler için, tüm malzeme zinciriyle canlı emirler — {{count}} istek. Gerisi anlık görüntüden kalır.",
+    liveFailedSome: "{{count}} öğe yüklenemedi — önceki emirleri korunuyor",
+    subcategories: "Alt kategoriler",
     time: "Süre",
     iskPerHour: "ISK/sa",
     reverse: "tersine",

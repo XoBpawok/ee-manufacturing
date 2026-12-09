@@ -216,6 +216,12 @@ const it: Resource = {
     craftCost: "Costo di costruzione",
     profit: "Profitto",
     margin: "Margine",
+    fresh: "+ {{count}} oggetti più recenti (calcolatore / aggiorna selezione)",
+    refreshSelected: "Aggiorna selezione ({{count}})",
+    refreshSelectedHint:
+      "Ordini in tempo reale solo per gli oggetti delle categorie e sottocategorie scelte (e della ricerca) con l’intera catena di ingredienti — {{count}} richieste. Il resto resta dall’istantanea.",
+    liveFailedSome: "Impossibile caricare {{count}} oggetti — restano i loro ordini precedenti",
+    subcategories: "Sottocategorie",
     time: "Tempo",
     iskPerHour: "ISK/h",
     reverse: "reverse",

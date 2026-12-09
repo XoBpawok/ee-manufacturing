@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Recipe } from "../api/types";
 import { order, unlimitedBooks, type TestData } from "./testBooks";
 import type { Book } from "./orderbook";
-import { rankCraftProfits, recipeCategories } from "./rating";
+import { chainItemIds, rankCraftProfits, recipeCategories } from "./rating";
 import { profitableRuns } from "./ratingLimit";
 
 function gameData(recipes: Recipe[], prices: [number, number][]): TestData {
@@ -764,5 +764,54 @@ describe("rankCraftProfits: infeasibleNow for a blueprint to reverse engineer", 
       (r) => r.itemId === 1,
     )!;
     expect(row.infeasibleNow).toBe(false);
+  });
+});
+
+describe("chainItemIds", () => {
+  it("продукт, його блюпрінт і весь ланцюг: матеріали, їхні рецепти й блюпрінти", () => {
+    const part = mk({
+      itemId: 10,
+      blueprintId: 11,
+      materials: [{ id: 20, name: "Ore", type: "Mineral", quantity: 1 }],
+    });
+    const bpCraft = mk({
+      itemId: 11,
+      kind: "reverse",
+      materials: [{ id: 30, name: "Relic", type: "Relic", quantity: 1 }],
+    });
+    const ship = mk({
+      itemId: 1,
+      blueprintId: 2,
+      materials: [
+        { id: 10, name: "Part", type: "Components", quantity: 1 },
+        { id: 20, name: "Ore", type: "Mineral", quantity: 1 },
+      ],
+    });
+    const other = mk({ itemId: 5, materials: [{ id: 50, name: "X", type: "Mineral", quantity: 1 }] });
+    const data = gameData([ship, part, bpCraft, other], []);
+    expect(chainItemIds(data, [1]).sort((a, b) => a - b)).toEqual([1, 2, 10, 11, 20, 30]);
+  });
+});
+
+describe("rankCraftProfits include", () => {
+  it("лишає лише рецепти, які приймає include (фільтр груп)", () => {
+    const a = mk({ itemId: 1, groupName: "A", materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }] });
+    const b = mk({ itemId: 2, groupName: "B", materials: [{ id: 9, name: "R", type: "Mineral", quantity: 1 }] });
+    const data = gameData(
+      [a, b],
+      [
+        [1, 100],
+        [2, 100],
+        [9, 10],
+      ],
+    );
+    const rows = rankCraftProfits({
+      data,
+      books: data.books,
+      priceOverrides: noOverrides,
+      levels: noLevels,
+      include: (r) => r.groupName === "B",
+    });
+    expect(rows.map((r) => r.itemId)).toEqual([2]);
   });
 });

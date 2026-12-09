@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchBookPage, loadBooksSnapshot, mergePages, type OrderBookPage } from "../api/orderbook";
 import type { Book, Books } from "../domain/orderbook";
+import { recordFreshBook } from "./liveBooks";
 
 /** Safety cap on pages per item (~16 orders each). Beyond it the book counts as exhausted. */
 const MAX_PAGES = 25;
@@ -51,7 +52,12 @@ export function useMarketBooks(itemIds: number[], wantMore: Set<number>): Market
       if (entries.has(id) || failed.has(id) || inFlight.current.has(id)) continue;
       inFlight.current.add(id);
       fetchBookPage(id, 0)
-        .then((p) => put(id, { pages: [p], book: mergePages([p]), fromSnapshot: false }))
+        .then((p) => {
+          const book = mergePages([p]);
+          // Shared with the rating and cheap orders (saved): they use it while it is newer.
+          recordFreshBook(id, book, Date.parse(p.fetchedAt ?? "") || Date.now());
+          put(id, { pages: [p], book, fromSnapshot: false });
+        })
         .catch(async () => {
           const snap = await loadBooksSnapshot();
           const book = snap?.books.get(id);

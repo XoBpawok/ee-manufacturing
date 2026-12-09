@@ -6,6 +6,7 @@ import {
   Checkbox,
   Divider,
   Input,
+  Popover,
   Progress,
   Segmented,
   Space,
@@ -16,7 +17,7 @@ import {
   Typography,
   message,
 } from "antd";
-import { CloudDownloadOutlined, ReloadOutlined, SearchOutlined } from "@ant-design/icons";
+import { CloudDownloadOutlined, DownOutlined, ReloadOutlined, SearchOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -25,15 +26,22 @@ import { loadGameData } from "../api/client";
 import { useSkillProfile } from "../store/skillProfile";
 import { useFacilityData } from "../store/facilityProfile";
 import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
-import { pickBooks, refreshLiveBooks, useLiveBooks } from "../store/liveBooks";
+import { refreshLiveBooks, refreshSomeBooks, usePickedBooks } from "../store/liveBooks";
 import { useCorpBooks } from "../store/corpStock";
 import type { Books } from "../domain/orderbook";
 import { loadSales } from "../api/sales";
 import { historyDays, type SalesData } from "../domain/sales";
 import { NO_OVERRIDES, useManualPrices } from "../store/manualPrices";
 import { useSaleFees } from "../store/saleFees";
-import type { GameData } from "../api/types";
-import { rankCraftProfits, ratingItemIds, recipeCategories, type CraftProfit } from "../domain/rating";
+import type { GameData, Recipe } from "../api/types";
+import { chainItemIds, rankCraftProfits, ratingItemIds, type CraftProfit } from "../domain/rating";
+import {
+  categoryGroups,
+  categoryState,
+  isShown,
+  toggleCategory as toggleCategoryIn,
+  toggleGroup as toggleGroupIn,
+} from "../domain/ratingFilter";
 import {
   loadDisabledCategories,
   loadHideInfeasible,
@@ -307,10 +315,9 @@ export function RatingPage() {
   // Recipes as they run in the player's facility (structure, modules, corp tech).
   const data = useFacilityData(rawData);
   const [ciSnapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
-  // Live orders fetched by the button (on this page or the cheap-orders one); otherwise the CI snapshot.
-  const { live, progress: refresh } = useLiveBooks();
-  // The saved live fetch while it is newer than the CI snapshot.
-  const { snapshot: picked, isLive } = pickBooks(live, ciSnapshot);
+  // Live orders fetched by the button (on this page or the cheap-orders one) while newer than the CI
+  // snapshot, with newer books the calculator loaded over them.
+  const { snapshot: picked, isLive, freshCount, progress: refresh } = usePickedBooks(ciSnapshot);
   // Corp market stock joins the books when switched on (bought first at the same price).
   const corpBooks = useCorpBooks(picked?.books ?? NO_BOOKS, data);
   const snapshot = useMemo(
@@ -397,14 +404,34 @@ export function RatingPage() {
     saveDisabledCategories(disabledCategories);
   }, [disabledCategories]);
 
-  const toggleCategory = useCallback((category: string) => {
-    setDisabledCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(category)) next.delete(category);
-      else next.add(category);
-      return next;
-    });
-  }, []);
+  // Category → subcategories (recipe groups); the filter stores what is switched off.
+  const groupsByCategory = useMemo(() => (data ? categoryGroups(data) : new Map<string, string[]>()), [data]);
+  const categories = useMemo(() => [...groupsByCategory.keys()], [groupsByCategory]);
+  const toggleCategory = useCallback(
+    (category: string) =>
+      setDisabledCategories((prev) => toggleCategoryIn(prev, category, groupsByCategory.get(category) ?? [])),
+    [groupsByCategory],
+  );
+  const toggleGroup = useCallback(
+    (category: string, group: string) =>
+      setDisabledCategories((prev) => toggleGroupIn(prev, category, group, groupsByCategory.get(category) ?? [])),
+    [groupsByCategory],
+  );
+  const include = useCallback((r: Recipe) => isShown(disabledCategories, r), [disabledCategories]);
+  const shownCategories = categories.filter(
+    (c) => categoryState(disabledCategories, c, groupsByCategory.get(c) ?? []) !== "off",
+  ).length;
+  const allEnabled = disabledCategories.size === 0;
+
+  // "Refresh selected": the products the filter and the search show, with their whole craft chains.
+  const selectedIds = useMemo(() => {
+    if (!data) return [];
+    const q = search.trim().toLowerCase();
+    const products: number[] = [];
+    for (const r of data.recipeByItemId.values())
+      if (include(r) && (!q || r.name.toLowerCase().includes(q))) products.push(r.itemId);
+    return chainItemIds(data, products);
+  }, [data, include, search]);
 
   const refreshLive = useCallback(async () => {
     if (!data) return;
@@ -412,14 +439,10 @@ export function RatingPage() {
     if (failed > 0) void message.warning(t("rating.liveFailed", { count: failed }));
   }, [data, ciSnapshot, t]);
 
-  const categories = useMemo(() => (data ? recipeCategories(data) : []), [data]);
-
-  const enabledCategories = useMemo(
-    () => new Set(categories.filter((c) => !disabledCategories.has(c))),
-    [categories, disabledCategories],
-  );
-
-  const allEnabled = enabledCategories.size === categories.length;
+  const refreshSelected = useCallback(async () => {
+    const { failed } = await refreshSomeBooks(selectedIds);
+    if (failed > 0) void message.warning(t("rating.liveFailedSome", { count: failed }));
+  }, [selectedIds, t]);
 
   const allRows = useMemo(() => {
     if (!data || !snapshot) return [];
@@ -428,14 +451,14 @@ export function RatingPage() {
       books: snapshot.books,
       priceOverrides,
       levels: skillLevels,
-      enabledCategories,
+      include,
       asOf: Date.parse(snapshot.fetchedAt) || Date.now(),
       sales,
       saleFee: feeFraction,
       sellBasis,
     });
     // priceOverrides is tracked by content (overridesKey): usePrices returns a new Map each render
-  }, [data, snapshot, overridesKey, enabledCategories, sales, feeFraction, skillLevels, sellBasis]);
+  }, [data, snapshot, overridesKey, include, sales, feeFraction, skillLevels, sellBasis]);
   const infeasibleCount = useMemo(() => allRows.filter((r) => r.infeasibleNow).length, [allRows]);
   // No sales.json at all (no history) → the filter has no effect rather than hiding everything.
   const noDealsCount = useMemo(
@@ -481,7 +504,7 @@ export function RatingPage() {
       title={
         allEnabled
           ? t("rating.title")
-          : t("rating.titleSelected", { enabled: enabledCategories.size, total: categories.length })
+          : t("rating.titleSelected", { enabled: shownCategories, total: categories.length })
       }
     >
       <Text type="secondary">{t("rating.description")}</Text> <Link to="/skills">{t("skills.editProfile")}</Link>
@@ -491,6 +514,7 @@ export function RatingPage() {
             {t(isLive ? "rating.live" : "rating.snapshot", {
               time: new Date(snapshot.fetchedAt).toLocaleString(i18n.language),
             })}
+            {freshCount > 0 && ` ${t("rating.fresh", { count: freshCount })}`}
           </Text>
         )}
         {refresh ? (
@@ -505,9 +529,18 @@ export function RatingPage() {
             </Text>
           </span>
         ) : (
-          <Button size="small" icon={<CloudDownloadOutlined />} onClick={() => void refreshLive()}>
-            {t("rating.liveButton")}
-          </Button>
+          <>
+            <Button size="small" icon={<CloudDownloadOutlined />} onClick={() => void refreshLive()}>
+              {t("rating.liveButton")}
+            </Button>
+            {(!allEnabled || search.trim() !== "") && selectedIds.length > 0 && (
+              <Tooltip title={t("rating.refreshSelectedHint", { count: selectedIds.length })}>
+                <Button size="small" icon={<CloudDownloadOutlined />} onClick={() => void refreshSelected()}>
+                  {t("rating.refreshSelected", { count: selectedIds.length })}
+                </Button>
+              </Tooltip>
+            )}
+          </>
         )}
       </div>
       {!snapshot && !refresh && (
@@ -551,11 +584,56 @@ export function RatingPage() {
       <div style={{ marginTop: 12 }}>
         <Space size={8} wrap align="center">
           <Text strong>{t("rating.categories")}</Text>
-          {categories.map((c) => (
-            <Checkbox key={c} checked={enabledCategories.has(c)} onChange={() => toggleCategory(c)}>
-              {c}
-            </Checkbox>
-          ))}
+          {categories.map((c) => {
+            const groups = groupsByCategory.get(c) ?? [];
+            const state = categoryState(disabledCategories, c, groups);
+            const shownGroups = groups.filter((g) => isShown(disabledCategories, { categoryName: c, groupName: g }));
+            return (
+              <span key={c} style={{ whiteSpace: "nowrap" }}>
+                <Checkbox
+                  checked={state === "on"}
+                  indeterminate={state === "partial"}
+                  onChange={() => toggleCategory(c)}
+                >
+                  {c}
+                </Checkbox>
+                {groups.length > 1 && (
+                  <Popover
+                    trigger="click"
+                    placement="bottomLeft"
+                    title={c}
+                    content={
+                      <Space direction="vertical" size={4}>
+                        {groups.map((g) => (
+                          <Checkbox
+                            key={g}
+                            checked={isShown(disabledCategories, { categoryName: c, groupName: g })}
+                            onChange={() => toggleGroup(c, g)}
+                          >
+                            {g}
+                          </Checkbox>
+                        ))}
+                      </Space>
+                    }
+                  >
+                    <Button
+                      type="text"
+                      size="small"
+                      title={t("rating.subcategories")}
+                      style={{ padding: "0 4px", marginLeft: -6 }}
+                    >
+                      {state === "partial" && (
+                        <Text type="secondary" style={{ fontSize: 12 }}>
+                          {shownGroups.length}/{groups.length}{" "}
+                        </Text>
+                      )}
+                      <DownOutlined style={{ fontSize: 10 }} />
+                    </Button>
+                  </Popover>
+                )}
+              </span>
+            );
+          })}
           <Divider type="vertical" />
           <Button size="small" onClick={() => setDisabledCategories(new Set())}>
             {t("common.all")}

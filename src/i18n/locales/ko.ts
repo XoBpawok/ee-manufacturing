@@ -212,6 +212,12 @@ const ko: Resource = {
     craftCost: "제작 비용",
     profit: "이익",
     margin: "마진",
+    fresh: "+ {{count}}개 품목은 더 최신 데이터 (계산기 / 선택 항목 새로고침)",
+    refreshSelected: "선택 항목 새로고침 ({{count}})",
+    refreshSelectedHint:
+      "선택한 카테고리·하위 카테고리(및 검색)의 품목과 전체 재료 체인만 실시간으로 — {{count}}개 요청. 나머지는 스냅샷 그대로.",
+    liveFailedSome: "{{count}}개 품목을 불러오지 못했습니다 — 이전 주문을 유지합니다",
+    subcategories: "하위 카테고리",
     time: "시간",
     iskPerHour: "ISK/시간",
     reverse: "리버스",

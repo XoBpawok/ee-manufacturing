@@ -217,6 +217,12 @@ const de: Resource = {
     craftCost: "Herstellungskosten",
     profit: "Gewinn",
     margin: "Marge",
+    fresh: "+ {{count}} Gegenstände aktueller (Rechner / Auswahl aktualisieren)",
+    refreshSelected: "Auswahl aktualisieren ({{count}})",
+    refreshSelectedHint:
+      "Live-Aufträge nur für Gegenstände der gewählten Kategorien und Unterkategorien (und der Suche) samt allen Zutaten der Kette — {{count}} Anfragen. Der Rest bleibt aus dem Snapshot.",
+    liveFailedSome: "{{count}} Gegenstände konnten nicht geladen werden — ihre bisherigen Aufträge bleiben",
+    subcategories: "Unterkategorien",
     time: "Zeit",
     iskPerHour: "ISK/Std.",
     reverse: "Reverse",

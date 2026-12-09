@@ -21,7 +21,7 @@ import type { TFunction } from "i18next";
 import type { ColumnsType } from "antd/es/table";
 import { loadGameData } from "../api/client";
 import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
-import { pickBooks, refreshLiveBooks, useLiveBooks } from "../store/liveBooks";
+import { refreshLiveBooks, usePickedBooks } from "../store/liveBooks";
 import { loadSales } from "../api/sales";
 import { loadWeeklyPrices, type WeeklyPrices } from "../api/weeklyPrices";
 import { iconUrl, type GameData } from "../api/types";
@@ -201,10 +201,9 @@ export function CheapOrdersPage() {
   const { feeFraction } = useSaleFees();
   const [data, setData] = useState<GameData | null>(null);
   const [ciSnapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
-  // Live orders shared with the rating page (whichever page pressed the button).
-  const { live, progress: refresh } = useLiveBooks();
-  // The saved live fetch while it is newer than the CI snapshot.
-  const { snapshot, isLive } = pickBooks(live, ciSnapshot);
+  // Live orders shared with the rating page (whichever page pressed the button) while newer than the
+  // CI snapshot, with newer books the calculator loaded over them.
+  const { snapshot, isLive, freshCount, progress: refresh } = usePickedBooks(ciSnapshot);
   const [weekly, setWeekly] = useState<WeeklyPrices | null>(null);
   const [sales, setSales] = useState<SalesData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -315,6 +314,7 @@ export function CheapOrdersPage() {
             {t(isLive ? "rating.live" : "rating.snapshot", {
               time: new Date(snapshot.fetchedAt).toLocaleString(i18n.language),
             })}
+            {freshCount > 0 && ` ${t("rating.fresh", { count: freshCount })}`}
           </Text>
         )}
         {refresh ? (
