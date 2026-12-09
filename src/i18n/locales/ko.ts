@@ -154,6 +154,12 @@ const ko: Resource = {
     mode: "모드",
     blueprint: "블루프린트",
     reverseTag: "리버스 ×{{runs}} (≈{{attempts}}회 시도)",
+    reverseNoFailHint: "실패 없이({{runs}}회): ≈{{cost}}.",
+    noFailQty: "실패 없이: {{qty}}",
+    noFailHint:
+      "위: 성공 확률을 반영한 평균 필요량(× 평균 시도 횟수). 아래: 모든 시도가 성공할 경우(원하는 실행 횟수의 소모량).",
+    reverseRiskHint:
+      "성공 확률 {{chance}}%. 비용과 시간은 평균 시도 횟수(≈{{attempts}}) 기준. {{pct}}% 확률로 {{sure}}회면 충분: {{avg}} 대신 ≈{{cost}}, 작업 시간 ≈{{time}}. 근사치: 재료 가격 동일.",
     craftTag: "제작 ×{{runs}}",
     buyTag: "구매",
     priceUnknown: "시장에 없음",
@@ -206,6 +212,12 @@ const ko: Resource = {
     liveButton: "실시간 새로고침",
     snapshotMissing: "시장 주문 스냅샷 없음 — 「실시간 새로고침」을 누르세요.",
     snapshot: "가격 — {{time}} 시장 주문 스냅샷",
+    fresh: "+ {{count}}개 품목은 더 최신 데이터 (계산기 / 선택 항목 새로고침)",
+    refreshSelected: "선택 항목 새로고침 ({{count}})",
+    refreshSelectedHint:
+      "선택한 카테고리·하위 카테고리(및 검색)의 품목과 전체 재료 체인만 실시간으로 — {{count}}개 요청. 나머지는 스냅샷 그대로.",
+    liveFailedSome: "{{count}}개 품목을 불러오지 못했습니다 — 이전 주문을 유지합니다",
+    subcategories: "하위 카테고리",
     item: "아이템",
     category: "카테고리",
     sellPrice: "판매 가격",

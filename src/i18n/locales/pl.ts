@@ -158,6 +158,12 @@ const pl: Resource = {
     mode: "Tryb",
     blueprint: "schemat",
     reverseTag: "wsteczna ×{{runs}} (≈{{attempts}} prób)",
+    reverseNoFailHint: "Bez porażek ({{runs}} prób): ≈{{cost}}.",
+    noFailQty: "bez porażek: {{qty}}",
+    noFailHint:
+      "U góry: średnie zapotrzebowanie z uwzględnieniem szansy (× średnia liczba prób). Na dole: gdy każda próba się uda (zużycie dla żądanych przebiegów).",
+    reverseRiskHint:
+      "Szansa powodzenia {{chance}}%. Koszt i czas policzono dla średniej liczby prób (≈{{attempts}}). Z prawdopodobieństwem {{pct}}% wystarczy {{sure}} prób: ≈{{cost}} zamiast {{avg}}, czas zadania ≈{{time}}. W przybliżeniu: te same ceny materiałów.",
     craftTag: "wytwórz ×{{runs}}",
     buyTag: "kup",
     priceUnknown: "brak na rynku",
@@ -210,6 +216,12 @@ const pl: Resource = {
     liveButton: "Odśwież na żywo",
     snapshotMissing: "Zrzut zleceń niedostępny — kliknij „Odśwież na żywo”.",
     snapshot: "Ceny — zrzut zleceń rynku z {{time}}",
+    fresh: "+ {{count}} przedm. świeższe (kalkulator / odśwież wybrane)",
+    refreshSelected: "Odśwież wybrane ({{count}})",
+    refreshSelectedHint:
+      "Zlecenia na żywo tylko dla przedmiotów wybranych kategorii i podkategorii (oraz wyszukiwania) z całym łańcuchem składników — {{count}} zapytań. Reszta zostaje ze zrzutu.",
+    liveFailedSome: "Nie udało się wczytać {{count}} przedm. — zostały ich poprzednie zlecenia",
+    subcategories: "Podkategorie",
     item: "Przedmiot",
     category: "Kategoria",
     sellPrice: "Cena sprzedaży",

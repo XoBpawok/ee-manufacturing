@@ -158,6 +158,12 @@ const es: Resource = {
     mode: "Modo",
     blueprint: "plano",
     reverseTag: "inversa ×{{runs}} (≈{{attempts}} intentos)",
+    reverseNoFailHint: "Sin fallos ({{runs}} intentos): ≈{{cost}}.",
+    noFailQty: "sin fallos: {{qty}}",
+    noFailHint:
+      "Arriba: la necesidad media, con la probabilidad de éxito (× intentos medios). Abajo: si cada intento sale bien (lo que consumen las ejecuciones deseadas).",
+    reverseRiskHint:
+      "Probabilidad de éxito {{chance}} %. Coste y tiempo son para el número medio de intentos (≈{{attempts}}). Con {{pct}} % de probabilidad bastan {{sure}} intentos: ≈{{cost}} en vez de {{avg}}, tiempo del trabajo ≈{{time}}. Aproximado: mismos precios de materiales.",
     craftTag: "fabricar ×{{runs}}",
     buyTag: "comprar",
     priceUnknown: "no está en el mercado",
@@ -210,6 +216,12 @@ const es: Resource = {
     liveButton: "Actualizar en vivo",
     snapshotMissing: "Instantánea de órdenes no disponible — pulsa «Actualizar en vivo».",
     snapshot: "Precios — instantánea de órdenes del {{time}}",
+    fresh: "+ {{count}} objetos más recientes (calculadora / actualizar selección)",
+    refreshSelected: "Actualizar selección ({{count}})",
+    refreshSelectedHint:
+      "Órdenes en vivo solo para los objetos de las categorías y subcategorías seleccionadas (y la búsqueda) con toda su cadena de ingredientes — {{count}} solicitudes. El resto sigue de la instantánea.",
+    liveFailedSome: "No se pudieron cargar {{count}} objetos — se conservan sus órdenes anteriores",
+    subcategories: "Subcategorías",
     item: "Objeto",
     category: "Categoría",
     sellPrice: "Precio de venta",

@@ -119,8 +119,9 @@ export function SummaryPanel({
       align: "right",
       render: (q: number, m) => {
         const corp = corpTake?.get(m.itemId);
-        if (!corp) return formatQuantity(q);
-        return (
+        const main = !corp ? (
+          formatQuantity(q)
+        ) : (
           <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
             <Tooltip title={t("corp.takeHint", { corp: formatQuantity(corp), market: formatQuantity(q - corp) })}>
               <Tag color="green" style={{ marginInlineEnd: 0 }}>
@@ -129,6 +130,16 @@ export function SummaryPanel({
             </Tooltip>
             {formatQuantity(q)}
           </span>
+        );
+        // Under reverse jobs: the expected need above, the need if every attempt succeeds below.
+        if (m.noFailQuantity == null || m.noFailQuantity === q) return main;
+        return (
+          <Tooltip title={t("tree.noFailHint")}>
+            <div>{main}</div>
+            <Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+              {t("tree.noFailQty", { qty: formatQuantity(m.noFailQuantity) })}
+            </Text>
+          </Tooltip>
         );
       },
     },

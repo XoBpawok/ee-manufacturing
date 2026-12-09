@@ -24,6 +24,11 @@ export interface BuildNode {
   recipeKind: RecipeKind | null; // recipe kind when crafted
   passRate: number; // recipe success probability (1 for manufacturing)
   quantity: number; // units of this item needed at this position (skills applied)
+  /**
+   * Material of a reverse job: units needed if every attempt succeeds (runs × per-attempt
+   * quantity); `quantity` is the expected need (× attempts = runs / pass rate).
+   */
+  noFailQty?: number;
   runs: number; // number of successful jobs (build only)
   attempts: number; // expected number of attempts = runs / passRate (build only)
   unitPrice: number; // price per unit (buy only)
@@ -212,6 +217,8 @@ function buildNode(
       );
     });
 
+    if (r.kind === "reverse") r.materials.forEach((m, idx) => (children[idx].noFailQty = Math.ceil(m.quantity * runs)));
+
     // A manufacture job consumes a blueprint (one per attempt). Reverse does NOT
     // consume blueprints (it produces them from datacores), so for kind === "reverse"
     // no blueprint node is added — this also fixes the blueprintId self-reference.
@@ -313,6 +320,12 @@ export interface AggregatedMaterial {
   type: string;
   iconUrl?: string;
   quantity: number;
+  /**
+   * Part of the need under reverse jobs: units needed if every attempt succeeds (`quantity` is
+   * the expected need). Exact for a reverse job's own materials, scaled by runs / attempts
+   * deeper down. Undefined = nothing of it is under a reverse job.
+   */
+  noFailQuantity?: number;
   unitPrice: number;
   priceKnown: boolean;
   total: number;
@@ -380,14 +393,20 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
   let totalTime = 0;
 
   // Units bought off the market: blueprints into their own bucket, the rest into the list.
-  const addBought = (node: BuildNode, quantity: number, cost: number, priceKnown: boolean): void => {
+  // `factor` = runs / attempts of the reverse jobs above (1 = none): the no-failure share.
+  const addBought = (node: BuildNode, quantity: number, cost: number, priceKnown: boolean, factor: number): void => {
     if (node.isBlueprint) {
       totalBlueprintCost += cost;
       return;
     }
     totalBuyCost += cost;
+    const underReverse = factor < 1 || node.noFailQty != null;
+    const noFail =
+      node.noFailQty != null && quantity === node.quantity ? node.noFailQty : Math.ceil(quantity * factor - 1e-9);
     const acc = buyMap.get(node.itemId);
     if (acc) {
+      if (underReverse || acc.noFailQuantity != null)
+        acc.noFailQuantity = (acc.noFailQuantity ?? acc.quantity) + noFail;
       acc.quantity += quantity;
       acc.total += cost;
     } else {
@@ -397,6 +416,7 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
         type: node.type,
         iconUrl: node.iconUrl,
         quantity,
+        noFailQuantity: underReverse ? noFail : undefined,
         unitPrice: node.unitPrice,
         priceKnown,
         total: cost,
@@ -404,7 +424,7 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
     }
   };
 
-  const walk = (node: BuildNode): void => {
+  const walk = (node: BuildNode, factor = 1): void => {
     if (node.mode === "buy") {
       if (!node.priceKnown) {
         const u = unpricedMap.get(node.itemId);
@@ -417,10 +437,10 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
             available: node.available,
           });
       }
-      addBought(node, node.quantity, node.buyCost, node.priceKnown);
+      addBought(node, node.quantity, node.buyCost, node.priceKnown, factor);
     } else {
       // Partly bought before crafting the rest: the bought part is a purchase like any other.
-      if (node.partialBuyQty > 0) addBought(node, node.partialBuyQty, node.buyCost, true);
+      if (node.partialBuyQty > 0) addBought(node, node.partialBuyQty, node.buyCost, true, factor);
       totalJobCost += node.jobCost;
       totalTime += node.jobTime;
       const recipe = params.data.recipeByItemId.get(node.itemId);
@@ -445,7 +465,8 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
           jobTime: node.jobTime,
         });
       }
-      node.children.forEach(walk);
+      const below = node.recipeKind === "reverse" && node.attempts > 0 ? (factor * node.runs) / node.attempts : factor;
+      node.children.forEach((c) => walk(c, below));
     }
   };
   walk(root);

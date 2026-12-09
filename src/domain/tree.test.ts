@@ -1061,3 +1061,71 @@ describe("computeCalculation: a raw material without a recipe is short", () => {
     expect(r.summary.feasible).toBe(false);
   });
 });
+
+describe("reverse: no-failure quantities", () => {
+  // Core(1) — reverse, 40% — from 4× Relic(2) and 1× Part(3); Part is crafted from 10× Ore(4).
+  const mk = (itemId: number, materials: Recipe["materials"], extra: Partial<Recipe> = {}): Recipe => ({
+    itemId,
+    blueprintId: 0,
+    name: `I${itemId}`,
+    categoryName: "C",
+    groupName: "G",
+    groupId: 0,
+    materialBase: 100,
+    materialFloor: 75,
+    kind: "manufacture",
+    outputNumber: 1,
+    manufactureCost: 0,
+    manufactureTime: 0,
+    passRate: 1,
+    skills: [],
+    materials,
+    ...extra,
+  });
+  const recipes = new Map<number, Recipe>([
+    [
+      1,
+      mk(
+        1,
+        [
+          { id: 2, name: "Relic", type: "Relic", quantity: 4 },
+          { id: 3, name: "Part", type: "P", quantity: 1 },
+        ],
+        { kind: "reverse", passRate: 0.4 },
+      ),
+    ],
+    [3, mk(3, [{ id: 4, name: "Ore", type: "Mineral", quantity: 10 }])],
+  ]);
+  const data = { craftables: [], recipeByItemId: recipes, iconByItemId: new Map(), skillByName: new Map() };
+  const { tree, summary } = computeCalculation({
+    data,
+    rootItemId: 1,
+    desiredQty: 2,
+    levels: new Map(),
+    materialEfficiency: null,
+    books: unlimitedBooks([
+      [2, 1],
+      [3, 1000],
+      [4, 1],
+    ]),
+    priceOverrides: new Map(),
+    auto: false,
+    manualBuildSet: new Set([3]),
+  });
+
+  it("the reverse job's own materials: expected (× 2/0.4 = 5 attempts) and if every attempt succeeds (× 2)", () => {
+    const relic = tree.children.find((c) => c.itemId === 2)!;
+    expect(relic.quantity).toBe(20);
+    expect(relic.noFailQty).toBe(8);
+    const part = tree.children.find((c) => c.itemId === 3)!;
+    expect(part.noFailQty).toBe(2);
+    // deeper nodes carry no own value
+    expect(part.children[0].noFailQty).toBeUndefined();
+  });
+
+  it("shopping list: exact for the job's materials, scaled by runs/attempts deeper down", () => {
+    const line = (id: number) => summary.shoppingList.find((m) => m.itemId === id)!;
+    expect(line(2)).toMatchObject({ quantity: 20, noFailQuantity: 8 });
+    expect(line(4)).toMatchObject({ quantity: 50, noFailQuantity: 20 });
+  });
+});

@@ -158,6 +158,12 @@ const en: Resource = {
     mode: "Mode",
     blueprint: "blueprint",
     reverseTag: "reverse ×{{runs}} (≈{{attempts}} attempts)",
+    reverseNoFailHint: "No failures ({{runs}} attempts): ≈{{cost}}.",
+    noFailQty: "no failures: {{qty}}",
+    noFailHint:
+      "Top: the average need, counting the success chance (× average attempts). Bottom: if every attempt succeeds (what the runs you want consume).",
+    reverseRiskHint:
+      "Success chance {{chance}}%. Cost and time are for the average number of attempts (≈{{attempts}}). With {{pct}}% probability {{sure}} attempts are enough: ≈{{cost}} instead of {{avg}}, job time ≈{{time}}. Approximate: same material prices.",
     craftTag: "craft ×{{runs}}",
     buyTag: "buy",
     priceUnknown: "not on market",
@@ -210,6 +216,12 @@ const en: Resource = {
     liveButton: "Refresh live",
     snapshotMissing: "Market order snapshot unavailable — press “Refresh live”.",
     snapshot: "Prices — market order snapshot from {{time}}",
+    fresh: "+ {{count}} items fresher (calculator / refresh selected)",
+    refreshSelected: "Refresh selected ({{count}})",
+    refreshSelectedHint:
+      "Live orders only for the items of the selected categories and subcategories (and the search) with their whole ingredient chains — {{count}} requests. The rest stays from the snapshot.",
+    liveFailedSome: "Could not load {{count}} items — their previous orders are kept",
+    subcategories: "Subcategories",
     item: "Item",
     category: "Category",
     sellPrice: "Sell price",

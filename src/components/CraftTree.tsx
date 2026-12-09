@@ -4,12 +4,52 @@ import { Link } from "react-router-dom";
 import type { ColumnsType } from "antd/es/table";
 import type { BuildNode } from "../domain/tree";
 import { formatDuration, formatISK, formatISKExact, formatQuantity } from "../domain/format";
+import { attemptsForConfidence, PESSIMISTIC_CONFIDENCE } from "../domain/reverseRisk";
 import { ItemIcon } from "./ItemIcon";
 import { FreshnessDot } from "./FreshnessDot";
 import { MarketPopover } from "./MarketPopover";
 import type { PriceEntry } from "../api/prices";
 
 const { Text } = Typography;
+
+/**
+ * Reverse node: the expected attempts (what the costs are priced at) and the pessimistic side —
+ * how many attempts suffice with 90% probability, and what the node would cost then.
+ */
+function ReverseTag({ node }: { node: BuildNode }) {
+  const { t } = useTranslation();
+  const sure = attemptsForConfidence(node.runs, node.passRate);
+  // The subtree scales with attempts; the part bought instead of crafted does not.
+  const scale = node.attempts > 0 ? sure / node.attempts : 1;
+  const crafted = node.nodeTotal - node.buyCost;
+  const pct = Math.round(PESSIMISTIC_CONFIDENCE * 100);
+  return (
+    <Tooltip
+      title={
+        <>
+          {t("tree.reverseRiskHint", {
+            chance: (node.passRate * 100).toFixed(1).replace(/\.0$/, ""),
+            attempts: node.attempts.toFixed(1),
+            pct,
+            sure,
+            cost: formatISK(node.buyCost + crafted * scale),
+            avg: formatISK(node.nodeTotal),
+            time: formatDuration(node.jobTime * scale),
+          })}{" "}
+          {t("tree.reverseNoFailHint", {
+            runs: node.runs,
+            cost: formatISK(node.buyCost + crafted * (node.attempts > 0 ? node.runs / node.attempts : 1)),
+          })}
+        </>
+      }
+    >
+      <Tag color="purple" style={{ marginInlineEnd: 0 }}>
+        {t("tree.reverseTag", { runs: node.runs, attempts: node.attempts.toFixed(1) })}
+        {node.passRate < 1 && ` · ${pct}%: ≤${sure}`}
+      </Tag>
+    </Tooltip>
+  );
+}
 
 interface Props {
   tree: BuildNode;
@@ -77,9 +117,7 @@ export function CraftTree({
           )}
           {node.mode === "build" ? (
             node.recipeKind === "reverse" ? (
-              <Tag color="purple" style={{ marginInlineEnd: 0 }}>
-                {t("tree.reverseTag", { runs: node.runs, attempts: node.attempts.toFixed(1) })}
-              </Tag>
+              <ReverseTag node={node} />
             ) : (
               <Tag color="blue" style={{ marginInlineEnd: 0 }}>
                 {t("tree.craftTag", { runs: node.runs })}
@@ -130,7 +168,17 @@ export function CraftTree({
       key: "quantity",
       align: "right",
       width: 130,
-      render: (q: number) => formatQuantity(q),
+      render: (q: number, node: BuildNode) =>
+        node.noFailQty != null && node.noFailQty !== q ? (
+          <Tooltip title={t("tree.noFailHint")}>
+            <div>{formatQuantity(q)}</div>
+            <Text type="secondary" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
+              {t("tree.noFailQty", { qty: formatQuantity(node.noFailQty) })}
+            </Text>
+          </Tooltip>
+        ) : (
+          formatQuantity(q)
+        ),
     },
     {
       title: t("tree.unitPrice"),

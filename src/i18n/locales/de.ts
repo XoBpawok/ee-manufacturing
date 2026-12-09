@@ -159,6 +159,12 @@ const de: Resource = {
     mode: "Modus",
     blueprint: "Blaupause",
     reverseTag: "Reverse ×{{runs}} (≈{{attempts}} Versuche)",
+    reverseNoFailHint: "Ohne Fehlschläge ({{runs}} Versuche): ≈{{cost}}.",
+    noFailQty: "ohne Fehlschläge: {{qty}}",
+    noFailHint:
+      "Oben: durchschnittlicher Bedarf mit Erfolgschance (× durchschnittliche Versuche). Unten: wenn jeder Versuch gelingt (Verbrauch der gewünschten Durchläufe).",
+    reverseRiskHint:
+      "Erfolgschance {{chance}} %. Kosten und Zeit gelten für die durchschnittliche Zahl der Versuche (≈{{attempts}}). Mit {{pct}} % Wahrscheinlichkeit reichen {{sure}} Versuche: ≈{{cost}} statt {{avg}}, Jobzeit ≈{{time}}. Näherung: gleiche Materialpreise.",
     craftTag: "herstellen ×{{runs}}",
     buyTag: "kaufen",
     priceUnknown: "nicht auf dem Markt",
@@ -211,6 +217,12 @@ const de: Resource = {
     liveButton: "Live aktualisieren",
     snapshotMissing: "Snapshot der Marktaufträge nicht verfügbar — „Live aktualisieren“ drücken.",
     snapshot: "Preise — Snapshot der Marktaufträge vom {{time}}",
+    fresh: "+ {{count}} Gegenstände aktueller (Rechner / Auswahl aktualisieren)",
+    refreshSelected: "Auswahl aktualisieren ({{count}})",
+    refreshSelectedHint:
+      "Live-Aufträge nur für Gegenstände der gewählten Kategorien und Unterkategorien (und der Suche) samt allen Zutaten der Kette — {{count}} Anfragen. Der Rest bleibt aus dem Snapshot.",
+    liveFailedSome: "{{count}} Gegenstände konnten nicht geladen werden — ihre bisherigen Aufträge bleiben",
+    subcategories: "Unterkategorien",
     item: "Gegenstand",
     category: "Kategorie",
     sellPrice: "Verkaufspreis",

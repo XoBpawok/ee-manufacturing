@@ -158,6 +158,12 @@ const tr: Resource = {
     mode: "Mod",
     blueprint: "blueprint",
     reverseTag: "tersine ×{{runs}} (≈{{attempts}} deneme)",
+    reverseNoFailHint: "Başarısızlık olmadan ({{runs}} deneme): ≈{{cost}}.",
+    noFailQty: "başarısızlık olmadan: {{qty}}",
+    noFailHint:
+      "Üstte: başarı şansıyla ortalama ihtiyaç (× ortalama deneme). Altta: her deneme başarılı olursa (istenen çalıştırmaların tükettiği).",
+    reverseRiskHint:
+      "Başarı şansı %{{chance}}. Maliyet ve süre ortalama deneme sayısına göre (≈{{attempts}}). %{{pct}} olasılıkla {{sure}} deneme yeter: {{avg}} yerine ≈{{cost}}, iş süresi ≈{{time}}. Yaklaşık: malzeme fiyatları aynı.",
     craftTag: "üret ×{{runs}}",
     buyTag: "satın al",
     priceUnknown: "pazarda yok",
@@ -210,6 +216,12 @@ const tr: Resource = {
     liveButton: "Canlı yenile",
     snapshotMissing: "Emir anlık görüntüsü yok — «Canlı yenile»ye basın.",
     snapshot: "Fiyatlar — {{time}} tarihli emir anlık görüntüsü",
+    fresh: "+ {{count}} öğe daha güncel (hesaplayıcı / seçileni yenile)",
+    refreshSelected: "Seçileni yenile ({{count}})",
+    refreshSelectedHint:
+      "Yalnızca seçili kategori ve alt kategorilerdeki (ve aramadaki) öğeler için, tüm malzeme zinciriyle canlı emirler — {{count}} istek. Gerisi anlık görüntüden kalır.",
+    liveFailedSome: "{{count}} öğe yüklenemedi — önceki emirleri korunuyor",
+    subcategories: "Alt kategoriler",
     item: "Öğe",
     category: "Kategori",
     sellPrice: "Satış fiyatı",

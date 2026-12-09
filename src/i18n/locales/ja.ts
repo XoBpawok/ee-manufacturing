@@ -155,6 +155,12 @@ const ja: Resource = {
     mode: "モード",
     blueprint: "ブループリント",
     reverseTag: "リバース ×{{runs}}（≈{{attempts}} 回試行）",
+    reverseNoFailHint: "失敗なし（{{runs}} 回）：≈{{cost}}。",
+    noFailQty: "失敗なし: {{qty}}",
+    noFailHint:
+      "上：成功率を考慮した平均必要量（× 平均試行回数）。下：すべての試行が成功した場合（希望する回数分の消費量）。",
+    reverseRiskHint:
+      "成功率 {{chance}}%。コストと時間は平均試行回数（≈{{attempts}}）で計算。{{pct}}% の確率で {{sure}} 回で足ります：{{avg}} の代わりに ≈{{cost}}、ジョブ時間 ≈{{time}}。概算：材料価格は同じ。",
     craftTag: "製造 ×{{runs}}",
     buyTag: "購入",
     priceUnknown: "市場になし",
@@ -207,6 +213,12 @@ const ja: Resource = {
     liveButton: "ライブ更新",
     snapshotMissing: "市場注文スナップショットがありません —「ライブ更新」を押してください。",
     snapshot: "価格 — {{time}} の市場注文スナップショット",
+    fresh: "+ {{count}} 件はより新しいデータ（計算機 / 選択分を更新）",
+    refreshSelected: "選択分を更新 ({{count}})",
+    refreshSelectedHint:
+      "選択したカテゴリ・サブカテゴリ（と検索）の品目とその材料チェーン全体のみをライブ取得 — {{count}} 件のリクエスト。残りはスナップショットのまま。",
+    liveFailedSome: "{{count}} 件を読み込めませんでした — 以前の注文を保持します",
+    subcategories: "サブカテゴリ",
     item: "アイテム",
     category: "カテゴリ",
     sellPrice: "販売価格",
