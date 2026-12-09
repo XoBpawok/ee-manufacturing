@@ -46,6 +46,11 @@ const SHARED_FRESH_MIN = 60;
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
 const MAX_RETRIES = 6;
+/** One request; echoes.mobi answers in ~8 s even when its game link is down. */
+const REQUEST_TIMEOUT_MS = 60_000;
+/** Extra passes over the items that still failed, after a pause (the API may recover meanwhile). */
+const RETRY_ROUNDS = 3;
+const RETRY_PAUSE_MS = 15_000;
 /** More failures than this share → exit 1 (CI fails instead of shipping a hollow rating). */
 const MAX_FAILURE_SHARE = 0.05;
 
@@ -89,17 +94,31 @@ async function allItemIds() {
   return [...ids].filter((id) => Number.isFinite(id) && id > 0);
 }
 
-async function fetchBook(id) {
+/** Page 0 of an item's book as JSON. 429, 5xx, network errors, timeouts and broken JSON are retried
+ * with backoff (Retry-After when given); other HTTP errors fail at once. */
+async function fetchJson(id) {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(URL(id), { headers: { Accept: "application/json", "User-Agent": UA } });
-    if (res.status === 429 || res.status >= 500) {
-      if (attempt >= MAX_RETRIES) throw new Error(`HTTP ${res.status}`);
+    let wait = 1000 * 2 ** attempt;
+    try {
+      const res = await fetch(URL(id), {
+        headers: { Accept: "application/json", "User-Agent": UA },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (res.ok) return await res.json();
+      if (res.status !== 429 && res.status < 500) throw Object.assign(new Error(`HTTP ${res.status}`), { final: true });
       const ra = Number(res.headers.get("retry-after"));
-      await sleep(Number.isFinite(ra) && ra > 0 ? ra * 1000 : 1000 * 2 ** attempt);
-      continue;
+      if (Number.isFinite(ra) && ra > 0) wait = ra * 1000;
+      if (attempt >= MAX_RETRIES) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      if (err.final || attempt >= MAX_RETRIES) throw err;
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const j = await res.json();
+    await sleep(Math.min(wait, 60_000));
+  }
+}
+
+async function fetchBook(id) {
+  {
+    const j = await fetchJson(id);
     const sells = (j.orders ?? []).filter((o) => o.bid === 0 && o.price > 0);
     for (const o of sells) {
       if (o.vol_remaining_unlimited || o.npc || o.vol_entered_unlimited) continue;
@@ -223,6 +242,28 @@ async function main() {
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
   const notReached = ids.slice(next);
+
+  // Failed items: a few more rounds after a pause, slower (fewer in parallel).
+  for (let round = 1; round <= RETRY_ROUNDS && failedIds.length > 0 && Date.now() - started < BUDGET_MS; round++) {
+    const retry = failedIds.splice(0);
+    console.log(`fetch-orderbook: retry round ${round}: ${retry.length} failed items`);
+    await sleep(RETRY_PAUSE_MS);
+    let i = 0;
+    const retryWorker = async () => {
+      while (i < retry.length) {
+        const id = retry[i++];
+        try {
+          const b = await fetchBook(id);
+          if (b) books[id] = b;
+          toShare.push({ type_id: id, at: new Date().toISOString(), book: b ?? { m: 0, o: [] } });
+        } catch (err) {
+          failedIds.push(id);
+          if (round === RETRY_ROUNDS) console.warn(`fetch-orderbook: ${id} — still failing: ${err.message}`);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.max(1, Math.floor(CONCURRENCY / 4)) }, retryWorker));
+  }
 
   // Not fetched live (shared, failed, out of time): the shared book, else the previous snapshot's.
   let fromShared = 0;

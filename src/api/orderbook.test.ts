@@ -76,10 +76,14 @@ describe("parseSnapshot", () => {
 describe("fetchAllBooks", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("loads every book, reports progress, keeps the snapshot book when a request fails", async () => {
+  it("loads every book, retries failures, keeps the snapshot book when a request keeps failing", async () => {
+    vi.useFakeTimers();
+    const calls = new Map<number, number>();
     vi.stubGlobal("fetch", async (url: string) => {
       const id = Number(url.match(/orderbook\/(\d+)\//)![1]);
-      if (id === 102) return { ok: false, status: 500 } as Response;
+      calls.set(id, (calls.get(id) ?? 0) + 1);
+      if (id === 102) return { ok: false, status: 500, headers: new Headers() } as Response;
+      if (id === 104 && calls.get(id)! <= 2) throw new TypeError("network error");
       return {
         ok: true,
         status: 200,
@@ -90,12 +94,20 @@ describe("fetchAllBooks", () => {
     });
     const fallback = new Map([[102, { orders: [], hasMore: false }]]);
     const progress: number[] = [];
-    const { snapshot, failed } = await fetchAllBooks([101, 102, 103], fallback, (d) => progress.push(d));
+    const run = fetchAllBooks([101, 102, 103, 104], fallback, (d) => progress.push(d));
+    await vi.runAllTimersAsync();
+    const { snapshot, failed } = await run;
+    vi.useRealTimers();
     expect(failed).toBe(1);
     expect(snapshot.books.get(101)!.orders[0].price).toBe(101);
     expect(snapshot.books.get(102)).toBe(fallback.get(102));
     expect(snapshot.books.get(103)!.orders[0].price).toBe(103);
-    expect(progress[progress.length - 1]).toBe(3);
+    // A network error is retried: the third request succeeds.
+    expect(snapshot.books.get(104)!.orders[0].price).toBe(104);
+    expect(calls.get(104)).toBe(3);
+    // 500: 1 + 4 retries, then the second pass does it again.
+    expect(calls.get(102)).toBe(10);
+    expect(progress[progress.length - 1]).toBe(4);
   });
 
   it("stops requesting once cancelled", async () => {

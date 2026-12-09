@@ -14,6 +14,9 @@ const TTL_MS = 5 * 60 * 1000;
 /** Latency-bound when echoes.mobi's game link is down (~8 s a request), so more in flight helps. */
 const MAX_CONCURRENT = 16;
 const MAX_RETRIES = 4;
+const REQUEST_TIMEOUT_MS = 60_000;
+/** Pause before the refresh's second pass over failed items. */
+const RETRY_PAUSE_MS = 10_000;
 
 export interface OrderBookPage {
   orders: SellOrder[];
@@ -107,17 +110,37 @@ async function limited<T>(fn: () => Promise<T>): Promise<T> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Thrown for HTTP errors that a retry won't fix (4xx other than 429). */
+class FinalError extends Error {}
+
+/**
+ * One page. 429 (Retry-After when given), 5xx, network errors, timeouts and broken JSON are retried
+ * with backoff; other HTTP errors fail at once.
+ */
 async function fetchPageRaw(typeId: number, page: number): Promise<OrderBookPage> {
   for (let attempt = 0; ; attempt++) {
-    const res = await limited(() => fetch(ORDERBOOK_URL(typeId, page), { headers: { Accept: "application/json" } }));
-    if (res.status === 429) {
-      if (attempt >= MAX_RETRIES) throw new RateLimitedError();
+    let wait = 1000 * 2 ** attempt;
+    try {
+      const res = await limited(() =>
+        fetch(ORDERBOOK_URL(typeId, page), {
+          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        }),
+      );
+      if (res.ok) return parseOrderBook((await res.json()) as RawResponse);
+      if (res.status !== 429 && res.status < 500)
+        throw new FinalError(`orderbook ${typeId}/${page} → HTTP ${res.status}`);
       const retryAfter = Number(res.headers.get("Retry-After"));
-      await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1000 * 2 ** attempt);
-      continue;
+      if (Number.isFinite(retryAfter) && retryAfter > 0) wait = retryAfter * 1000;
+      if (attempt >= MAX_RETRIES) {
+        throw res.status === 429
+          ? new RateLimitedError()
+          : new Error(`orderbook ${typeId}/${page} → HTTP ${res.status}`);
+      }
+    } catch (e) {
+      if (e instanceof FinalError || attempt >= MAX_RETRIES) throw e;
     }
-    if (!res.ok) throw new Error(`orderbook ${typeId}/${page} → HTTP ${res.status}`);
-    return parseOrderBook((await res.json()) as RawResponse);
+    await sleep(Math.min(wait, 30_000));
   }
 }
 
@@ -231,23 +254,35 @@ export async function fetchAllBooks(
   let done = 0;
   let failed = 0;
   let next = 0;
+  const retry: number[] = [];
+  const load = async (id: number): Promise<boolean> => {
+    try {
+      const book = mergePages([await fetchBookPage(id, 0)]);
+      books.set(id, book);
+      onBook?.(id, book, Date.now());
+      return true;
+    } catch {
+      return false;
+    }
+  };
   // A pool of workers (not one promise per item) so cancelling stops queued requests too.
   const worker = async () => {
     while (next < itemIds.length && !isCancelled()) {
       const id = itemIds[next++];
-      try {
-        const book = mergePages([await fetchBookPage(id, 0)]);
-        books.set(id, book);
-        onBook?.(id, book, Date.now());
-      } catch {
-        failed++;
-        const fb = fallback?.get(id);
-        if (fb) books.set(id, fb);
-      }
+      if (!(await load(id))) retry.push(id);
       onProgress(++done, itemIds.length);
     }
   };
   await Promise.all(Array.from({ length: MAX_CONCURRENT }, worker));
+  // Failed items: one more pass after a pause (each request already retried itself), then the fallback.
+  if (retry.length > 0 && !isCancelled()) await sleep(RETRY_PAUSE_MS);
+  for (const id of retry) {
+    if (isCancelled() || !(await load(id))) {
+      failed++;
+      const fb = fallback?.get(id);
+      if (fb) books.set(id, fb);
+    }
+  }
   return { snapshot: { fetchedAt: startedAt, books }, failed };
 }
 
