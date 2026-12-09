@@ -239,6 +239,8 @@ export function CalculatorPage() {
                     editable={calc.manualPrices}
                     desiredQty={calc.desiredQty}
                     productionLines={calc.productionLines}
+                    salesPerDay={calc.finishedSalesPerDay}
+                    supply={calc.finishedSupply}
                     afterStats={
                       calc.profitLimit && (
                         <ProfitLimitCard
@@ -247,6 +249,7 @@ export function CalculatorPage() {
                           profitAtDesired={profitAtDesired}
                           onApply={calc.setDesiredQty}
                           salesPerDay={calc.finishedSalesPerDay}
+                          supply={calc.finishedSupply}
                           productionLines={calc.productionLines}
                           loadingMore={calc.ordersLoadingMore > 0 && calc.profitLimit.needsMore.size > 0}
                         />

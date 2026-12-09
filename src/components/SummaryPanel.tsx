@@ -9,6 +9,8 @@ import { FreshnessDot } from "./FreshnessDot";
 import { MarketPopover } from "./MarketPopover";
 import type { PriceEntry } from "../api/prices";
 import { saleProfit } from "../domain/fees";
+import type { SupplyInfo } from "../domain/supply";
+import { BatchDays } from "./BatchDays";
 import { useSaleFees } from "../store/saleFees";
 import { useEffect, useState } from "react";
 import { loadSales } from "../api/sales";
@@ -38,6 +40,9 @@ interface Props {
   productionLines?: number;
   /** Shown between the stat cards and the shopping list. */
   afterStats?: React.ReactNode;
+  /** Finished item: units/day the market buys and units listed (days to sell the batch). */
+  salesPerDay?: number | null;
+  supply?: SupplyInfo | null;
 }
 
 export function SummaryPanel({
@@ -54,6 +59,8 @@ export function SummaryPanel({
   desiredQty = 1,
   productionLines = 1,
   afterStats,
+  salesPerDay = null,
+  supply = null,
 }: Props) {
   const { t } = useTranslation();
   const { feeFraction } = useSaleFees();
@@ -426,6 +433,7 @@ export function SummaryPanel({
                 </Text>
               </Tooltip>
             )}
+            <BatchDays qty={desiredQty} supply={supply} salesPerDay={salesPerDay} />
           </Card>
         </Col>
       </Row>

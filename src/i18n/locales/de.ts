@@ -44,7 +44,6 @@ const de: Resource = {
     linesHint:
       "Wie viele Produktionslinien du hast. Die Jobs werden gleichmäßig verteilt, die echte Zeit ≈ Gesamtzeit / Linien (ungefähr).",
     onLines: "auf {{n}} Linien ≈ {{time}}",
-    sellDays: "{{qty}} Stk. verkaufst du in ≈ {{days}} T.",
     runLine: "Produktion von {{qty}} Stk.: ≈ {{time}} auf {{lines}} Linien, Gewinn ≈ {{perDay}}/Tag",
   },
   lang: {

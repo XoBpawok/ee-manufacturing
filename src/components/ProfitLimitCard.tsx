@@ -7,7 +7,8 @@ import { formatDuration, formatISK, formatISKExact, formatQuantity, formatSalesP
 import { ItemIcon } from "./ItemIcon";
 import { MarketPopover } from "./MarketPopover";
 import { ProfitCurve } from "./ProfitCurve";
-import { formatDays } from "../domain/supply";
+import type { SupplyInfo } from "../domain/supply";
+import { BatchDays } from "./BatchDays";
 
 const { Text, Paragraph } = Typography;
 
@@ -19,6 +20,8 @@ interface Props {
   onApply: (qty: number) => void;
   /** Finished item's estimated sales per day (null = unknown). */
   salesPerDay: number | null;
+  /** Units of the finished item listed on the market. */
+  supply?: SupplyInfo | null;
   /** Parallel production lines. */
   productionLines?: number;
   /** Deeper order pages are loading: the answer may still grow. */
@@ -35,6 +38,7 @@ export function ProfitLimitCard({
   profitAtDesired,
   onApply,
   salesPerDay,
+  supply = null,
   productionLines = 1,
   loadingMore,
 }: Props) {
@@ -210,16 +214,19 @@ export function ProfitLimitCard({
           />
         )}
         {limit.qty > 0 && salesPerDay != null && (
-          <Tooltip title={t("limit.demandHint")}>
-            <Text type={salesPerDay < limit.qty ? "warning" : "secondary"}>
-              {t("limit.demand", { n: formatSalesPerDay(salesPerDay) })}
-              {salesPerDay > 0 &&
-                ` ${t("production.sellDays", {
-                  qty: formatQuantity(limit.qty),
-                  days: formatDays(limit.qty / salesPerDay),
-                })}`}
-            </Text>
-          </Tooltip>
+          <>
+            <Tooltip title={t("limit.demandHint")}>
+              <Text type={salesPerDay < limit.qty ? "warning" : "secondary"}>
+                {t("limit.demand", { n: formatSalesPerDay(salesPerDay) })}
+              </Text>
+            </Tooltip>
+            <BatchDays
+              qty={limit.qty}
+              supply={supply}
+              salesPerDay={salesPerDay}
+              type={salesPerDay < limit.qty ? "warning" : "secondary"}
+            />
+          </>
         )}
         {limit.qty > 0 && limit.time > 0 && (
           <Tooltip title={t("production.linesHint")}>

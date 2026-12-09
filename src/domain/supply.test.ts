@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Book } from "./orderbook";
 import { order } from "./testBooks";
-import { batchDays, bookSupply, formatDays, supplyDays, supplyTone, type SupplyInfo } from "./supply";
+import { batchDays, bookSupply, formatDayRange, formatDays, supplyDays, supplyTone, type SupplyInfo } from "./supply";
 
 const page = (hasMore = false): Book => ({ orders: [order(10, 20), order(11, 10)], hasMore });
 const info = (units: number, extra: Partial<SupplyInfo> = {}): SupplyInfo => ({
@@ -85,5 +85,12 @@ describe("formatDays", () => {
     expect(formatDays(0.4)).toBe("1");
     expect(formatDays(2.34)).toBe("2.3");
     expect(formatDays(12.6)).toBe("13");
+  });
+});
+
+describe("formatDayRange", () => {
+  it("shows one number when both ends round the same", () => {
+    expect(formatDayRange({ min: 0.5, max: 10.5 })).toBe("1–11");
+    expect(formatDayRange({ min: 0.2, max: 0.6 })).toBe("1");
   });
 });

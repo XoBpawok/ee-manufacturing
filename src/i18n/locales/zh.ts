@@ -39,7 +39,6 @@ const zh: Resource = {
     lines: "生产线数量",
     linesHint: "你有多少条生产线。任务会平均分配，所以实际时间 ≈ 总时间 / 生产线数（近似值）。",
     onLines: "{{n}} 条线上 ≈ {{time}}",
-    sellDays: "{{qty}} 件约 {{days}} 天卖完",
     runLine: "生产 {{qty}} 件：{{lines}} 条线 ≈ {{time}}，利润 ≈ {{perDay}}/天",
   },
   lang: {

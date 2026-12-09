@@ -42,7 +42,6 @@ const ko: Resource = {
     lines: "생산 라인 수",
     linesHint: "가진 생산 라인 수입니다. 작업이 균등하게 나뉘므로 실제 시간 ≈ 총 시간 / 라인 수(대략).",
     onLines: "{{n}}개 라인 ≈ {{time}}",
-    sellDays: "{{qty}}개는 약 {{days}}일이면 팔립니다",
     runLine: "{{qty}}개 생산: {{lines}}개 라인 ≈ {{time}}, 이익 ≈ {{perDay}}/일",
   },
   lang: {

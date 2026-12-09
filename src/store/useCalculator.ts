@@ -6,6 +6,7 @@ import { mergeOwned } from "../domain/myStock";
 import { useMyStock } from "./myStock";
 import { computeCalculation, subtreeItemIds, type BuildNode, type TreeSummary } from "../domain/tree";
 import { lowestAsks, salesPerDay } from "../domain/orderbook";
+import { bookSupply, type SupplyInfo } from "../domain/supply";
 import { bestPerDay, observedPerDay, type SalesData } from "../domain/sales";
 import { loadSales } from "../api/sales";
 import { findProfitLimit, type ProfitLimit } from "../domain/limit";
@@ -195,6 +196,8 @@ export interface Calculator {
   profitLimit: ProfitLimit | null;
   /** Estimated units/day the market buys of the finished item (lower bound; null = unknown). */
   finishedSalesPerDay: number | null;
+  /** Units of the finished item listed on the market (null = no book). */
+  finishedSupply: SupplyInfo | null;
   productionLines: number;
   setProductionLines: (n: number) => void;
 }
@@ -384,6 +387,8 @@ export function useCalculator(): Calculator {
     () => bestPerDay(salesPerDay(market.books.get(rootItemId), Date.now()), observedPerDay(sales, rootItemId)),
     [market.books, rootItemId, sales],
   );
+  // Supply of the finished item on the market (raw book: corp stock is not competition).
+  const finishedSupply = useMemo(() => bookSupply(market.books.get(rootItemId)), [market.books, rootItemId]);
   const [productionLines, setProductionLines] = useProductionLines();
 
   return {
@@ -427,6 +432,7 @@ export function useCalculator(): Calculator {
     summary,
     profitLimit,
     finishedSalesPerDay,
+    finishedSupply,
     productionLines,
     setProductionLines,
   };

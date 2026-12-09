@@ -42,7 +42,6 @@ const ja: Resource = {
     lines: "生産ライン数",
     linesHint: "持っている生産ラインの数。ジョブは均等に分けられるため、実時間 ≈ 合計時間 / ライン数（概算）。",
     onLines: "{{n}}ライン ≈ {{time}}",
-    sellDays: "{{qty}}個は約{{days}}日で売れます",
     runLine: "{{qty}}個の生産: {{lines}}ライン ≈ {{time}}、利益 ≈ {{perDay}}/日",
   },
   lang: {

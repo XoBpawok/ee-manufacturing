@@ -72,3 +72,10 @@ export function supplyTone(days: number | null): "success" | "danger" | undefine
   if (days >= 30) return "danger";
   return undefined;
 }
+
+/** "X–Y" days, or one number when both ends format the same. */
+export function formatDayRange(r: { min: number; max: number }): string {
+  const a = formatDays(r.min);
+  const b = formatDays(r.max);
+  return a === b ? a : `${a}–${b}`;
+}
