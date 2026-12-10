@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bands, changes, dailyFromTicks, signal, sma, spliceDaily, trend } from "./plexSeries";
+import { bands, changes, dailyFromTicks, periodRange, signal, sma, spliceDaily, trend } from "./plexSeries";
 import type { PlexTick, PricePoint } from "./plexTypes";
 
 const DAY = 86_400_000;
@@ -117,5 +117,29 @@ describe("changes", () => {
   });
   it("no ticks → all null", () => {
     expect(changes([], 0)).toEqual({ h24: null, d7: null, d30: null });
+  });
+});
+
+describe("periodRange", () => {
+  const first = Date.UTC(2020, 7, 18);
+  const last = Date.UTC(2026, 11, 10);
+  it("presets count back from the last point", () => {
+    expect(periodRange({ preset: "m3" }, first, last)).toEqual({ from: last - 91 * DAY, to: last });
+    expect(periodRange({ preset: "y1" }, first, last)).toEqual({ from: last - 365 * DAY, to: last });
+    expect(periodRange({ preset: "y3" }, first, last)).toEqual({ from: last - 3 * 365 * DAY, to: last });
+  });
+  it("all = the whole history; a preset longer than the history starts at the first point", () => {
+    expect(periodRange({ preset: "all" }, first, last)).toEqual({ from: first, to: last });
+    expect(periodRange({ preset: "y3" }, last - 100 * DAY, last)).toEqual({ from: last - 100 * DAY, to: last });
+  });
+  it("custom is clamped to the history and ordered", () => {
+    const r = periodRange({ preset: "custom", from: first - 50 * DAY, to: Date.UTC(2023, 0, 1) }, first, last);
+    expect(r).toEqual({ from: first, to: Date.UTC(2023, 0, 1) });
+    const swapped = periodRange(
+      { preset: "custom", from: Date.UTC(2024, 0, 1), to: Date.UTC(2023, 0, 1) },
+      first,
+      last,
+    );
+    expect(swapped).toEqual({ from: Date.UTC(2023, 0, 1), to: Date.UTC(2024, 0, 1) });
   });
 });

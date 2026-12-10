@@ -534,6 +534,17 @@ const es: Resource = {
     unavailable: "Los comentarios no están disponibles por ahora.",
   },
   plex: {
+    period: {
+      label: "Periodo de análisis",
+      m3: "3 m",
+      m6: "6 m",
+      y1: "1 año",
+      y3: "3 años",
+      all: "todo",
+      custom: "propio",
+      launchNote:
+        "El primer año del servidor (hasta {{date}}) no entra en la estacionalidad ni en el backtest: el precio aún se estaba formando.",
+    },
     loading: "Cargando historial de PLEX…",
     title: "PLEX",
     description:
@@ -564,11 +575,8 @@ const es: Resource = {
       noData: "Señal: pocos datos",
     },
     trend: {
+      brushHint: "Arrastre sobre el gráfico para elegir un periodo; vuelva con los botones de periodo de arriba.",
       title: "Tendencia",
-      m3: "3 m",
-      m6: "6 m",
-      m12: "12 m",
-      all: "todo",
       log: "escala log.",
       sma: "media de {{n}} sem.",
       price: "Precio",
@@ -590,9 +598,6 @@ const es: Resource = {
       noTicks: "aún no hay capturas nuestras",
     },
     backtest: {
-      y1: "1 año",
-      y3: "3 años",
-      all: "desde 2021",
       title: "¿Vale la pena comerciar?",
       breakEven: "Comisiones {{fee}}%: el precio debe moverse ≥ {{be}}% solo para no perder.",
       defaultFees: "(el interruptor «Comisiones» está apagado — 12% de impuesto + 1% de bróker)",

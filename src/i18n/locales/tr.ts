@@ -534,6 +534,17 @@ const tr: Resource = {
     unavailable: "Geri bildirim şu anda kullanılamıyor.",
   },
   plex: {
+    period: {
+      label: "Analiz dönemi",
+      m3: "3 ay",
+      m6: "6 ay",
+      y1: "1 yıl",
+      y3: "3 yıl",
+      all: "tümü",
+      custom: "özel",
+      launchNote:
+        "Sunucunun ilk yılı ({{date}} tarihine kadar) mevsimselliğe ve backteste dahil değil — fiyat henüz oluşuyordu.",
+    },
     loading: "PLEX geçmişi yükleniyor…",
     title: "PLEX",
     description:
@@ -564,11 +575,9 @@ const tr: Resource = {
       noData: "Sinyal: yetersiz veri",
     },
     trend: {
+      brushHint:
+        "Dönem seçmek için grafik üzerinde sürükleyin; geri dönmek için yukarıdaki dönem düğmelerini kullanın.",
       title: "Trend",
-      m3: "3 ay",
-      m6: "6 ay",
-      m12: "12 ay",
-      all: "tümü",
       log: "log ölçek",
       sma: "{{n}} haftalık ort.",
       price: "Fiyat",
@@ -590,9 +599,6 @@ const tr: Resource = {
       noTicks: "henüz kendi anlık görüntümüz yok",
     },
     backtest: {
-      y1: "1 yıl",
-      y3: "3 yıl",
-      all: "2021'den beri",
       title: "Ticarete değer mi",
       breakEven: "Komisyon %{{fee}}: sadece başa baş için fiyatın ≥ %{{be}} hareket etmesi gerekir.",
       defaultFees: "(«Komisyonlar» anahtarı kapalı — %12 vergi + %1 aracı)",

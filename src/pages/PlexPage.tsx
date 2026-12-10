@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
+import dayjs from "dayjs";
 import {
   Alert,
   Card,
   Col,
+  DatePicker,
   Grid,
   Row,
   Segmented,
@@ -20,7 +22,18 @@ import type { ColumnsType } from "antd/es/table";
 import { loadPlexHistory, type PlexHistory } from "../api/plexHistory";
 import { fetchPlexTicks } from "../api/plexTicks";
 import type { PlexTick } from "../domain/plexTypes";
-import { bands, changes, dailyFromTicks, signal, sma, spliceDaily, trend } from "../domain/plexSeries";
+import {
+  bands,
+  changes,
+  dailyFromTicks,
+  periodRange,
+  signal,
+  sma,
+  spliceDaily,
+  trend,
+  type Period,
+  type PeriodPreset,
+} from "../domain/plexSeries";
 import { byDayOfMonth, byMonth, byWeekday } from "../domain/plexSeasonality";
 import { backtestAll, breakEven, verdict, type BacktestResult } from "../domain/plexBacktest";
 import { DEFAULT_SALE_FEES, saleFeeFraction } from "../domain/fees";
@@ -32,11 +45,7 @@ import { GREEN, MAGENTA } from "../components/charts/chartKit";
 
 const { Text, Paragraph } = Typography;
 const DAY = 86_400_000;
-const WINDOWS = { m3: 91, m6: 182, m12: 365, all: Infinity } as const;
-type WindowKey = keyof typeof WINDOWS;
-/** Backtest periods, years back from the last weekly point. */
-const PERIODS = { y1: 1, y3: 3, all: Infinity } as const;
-type PeriodKey = keyof typeof PERIODS;
+const PRESETS: PeriodPreset[] = ["m3", "m6", "y1", "y3", "all"];
 /**
  * The server's first year (Aug 2020 → Aug 2021) was price discovery from ~10K ISK to millions: it is left out of
  * the month seasonality and the backtest (it would make "buy and hold" +70 000%).
@@ -57,9 +66,9 @@ export function PlexPage() {
   const fee = fees.enabled ? feeFraction : saleFeeFraction({ ...DEFAULT_SALE_FEES, enabled: true });
   const [history, setHistory] = useState<PlexHistory | null>(null);
   const [ticks, setTicks] = useState<PlexTick[] | null>(null);
-  const [win, setWin] = useState<WindowKey>("m12");
   const [log, setLog] = useState(false);
-  const [period, setPeriod] = useState<PeriodKey>("y3");
+  /** One analysed period for the trend, the month seasonality and the backtest ("Зараз" stays current). */
+  const [period, setPeriod] = useState<Period>({ preset: "y3" });
   const screens = Grid.useBreakpoint();
   const wide = screens.md !== false; // before the first measurement: desktop
 
@@ -93,17 +102,21 @@ export function PlexPage() {
       signal: signal(series),
       sma: { s4: sma(prices, 28), s13: sma(prices, 91), s26: sma(prices, 182) },
       band: bands(prices, 91, 2),
-      months: byMonth(settled),
       dom: byDayOfMonth(ticks),
       wd: byWeekday(ticks),
     };
   }, [history, ticks]);
 
-  const tested = useMemo(() => {
-    if (!data || !data.settled.length) return [];
-    const end = data.settled[data.settled.length - 1].t;
-    return data.settled.filter((w) => w.t >= end - PERIODS[period] * 365 * DAY);
+  const range = useMemo(() => {
+    if (!data || !data.series.length) return { from: 0, to: 0 };
+    return periodRange(period, data.series[0].t, data.series[data.series.length - 1].t);
   }, [data, period]);
+  /** Weekly points after the launch year inside the period: month seasonality and backtest. */
+  const tested = useMemo(
+    () => (data ? data.settled.filter((w) => w.t >= range.from && w.t <= range.to) : []),
+    [data, range],
+  );
+  const months = useMemo(() => byMonth(tested), [tested]);
   const results = useMemo(() => (tested.length >= 2 ? backtestAll(tested, fee) : []), [tested, fee]);
 
   if (!data) {
@@ -118,9 +131,12 @@ export function PlexPage() {
 
   const date = (ms: number) =>
     new Date(ms).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
-  const last = data.series.length ? data.series[data.series.length - 1].t : 0;
-  const from = Math.max(data.series[0]?.t ?? 0, last - WINDOWS[win] * DAY);
-  const tr = trend(data.series, from);
+  const { from, to } = range;
+  const tr = trend(
+    data.series.filter((p) => p.t <= to),
+    from,
+  );
+  const launchEnd = data.weekly.length ? data.weekly[0].t + LAUNCH_SKIP_MS : null;
   const sig = data.signal;
   const lt = data.lastTick;
   const fill = (depth: string) => lt?.fill?.[depth] ?? null;
@@ -184,6 +200,35 @@ export function PlexPage() {
         </Typography.Title>
         <Text type="secondary">{t("plex.description")}</Text>
       </div>
+
+      <Card size="small">
+        <Space wrap align="center">
+          <Text strong>{t("plex.period.label")}</Text>
+          <Segmented
+            value={period.preset}
+            onChange={(v) => setPeriod(v === "custom" ? { preset: "custom", from, to } : { preset: v as PeriodPreset })}
+            options={[...PRESETS, "custom" as const].map((k) => ({ value: k, label: t(`plex.period.${k}`) }))}
+          />
+          <DatePicker.RangePicker
+            allowClear={false}
+            value={[dayjs(from), dayjs(to)]}
+            disabledDate={(d) =>
+              !data.series.length ||
+              d.valueOf() < data.series[0].t - DAY ||
+              d.valueOf() > data.series[data.series.length - 1].t + DAY
+            }
+            onChange={(v) => {
+              if (v?.[0] && v[1])
+                setPeriod({ preset: "custom", from: v[0].startOf("day").valueOf(), to: v[1].endOf("day").valueOf() });
+            }}
+          />
+        </Space>
+        {launchEnd != null && from < launchEnd && (
+          <div style={{ marginTop: 8 }}>
+            <Text type="secondary">{t("plex.period.launchNote", { date: date(launchEnd) })}</Text>
+          </div>
+        )}
+      </Card>
 
       <Card title={t("plex.now.title")} size="small">
         {!lt && data.last && (
@@ -268,17 +313,9 @@ export function PlexPage() {
         title={t("plex.trend.title")}
         size="small"
         extra={
-          <Space wrap>
-            <Segmented
-              size="small"
-              value={win}
-              onChange={(v) => setWin(v as WindowKey)}
-              options={(Object.keys(WINDOWS) as WindowKey[]).map((k) => ({ value: k, label: t(`plex.trend.${k}`) }))}
-            />
-            <Space size={4}>
-              <Switch size="small" checked={log} onChange={setLog} />
-              <Text>{t("plex.trend.log")}</Text>
-            </Space>
+          <Space size={4}>
+            <Switch size="small" checked={log} onChange={setLog} />
+            <Text>{t("plex.trend.log")}</Text>
           </Space>
         }
       >
@@ -310,6 +347,8 @@ export function PlexPage() {
               trendLine={tr?.line ?? null}
               width={wide ? 1000 : 600}
               from={from}
+              to={to}
+              onSelect={(a, b) => setPeriod({ preset: "custom", from: a, to: b })}
               log={log}
               locale={locale}
               labels={{
@@ -319,6 +358,9 @@ export function PlexPage() {
                 trend: t("plex.trend.trendLine"),
               }}
             />
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {t("plex.trend.brushHint")}
+            </Text>
             {tr && (
               <Paragraph style={{ marginTop: 8, marginBottom: 0 }}>
                 {t("plex.trend.slope", { slope: pct(tr.slopePerMonth) })}
@@ -336,7 +378,7 @@ export function PlexPage() {
         <Text strong>{t("plex.season.months")}</Text>
         {data.settled.length ? (
           <DeviationBars
-            buckets={data.months}
+            buckets={months}
             width={wide ? 1000 : 400}
             label={monthName}
             samples={(n) => t("plex.season.years", { n })}
@@ -388,18 +430,7 @@ export function PlexPage() {
         </Row>
       </Card>
 
-      <Card
-        title={t("plex.backtest.title")}
-        size="small"
-        extra={
-          <Segmented
-            size="small"
-            value={period}
-            onChange={(v) => setPeriod(v as PeriodKey)}
-            options={(Object.keys(PERIODS) as PeriodKey[]).map((k) => ({ value: k, label: t(`plex.backtest.${k}`) }))}
-          />
-        }
-      >
+      <Card title={t("plex.backtest.title")} size="small">
         <Paragraph>
           {t("plex.backtest.breakEven", { fee: (fee * 100).toFixed(1), be: (be * 100).toFixed(1) })}
           {!fees.enabled && <Text type="secondary"> {t("plex.backtest.defaultFees")}</Text>}

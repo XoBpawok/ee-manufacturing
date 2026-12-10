@@ -138,3 +138,18 @@ export function changes(ticks: PlexTick[], now: number): { h24: number | null; d
   };
   return { h24: change(24 * HOUR), d7: change(7 * DAY), d30: change(30 * DAY) };
 }
+
+export type PeriodPreset = "m3" | "m6" | "y1" | "y3" | "all";
+export type Period = { preset: PeriodPreset } | { preset: "custom"; from: number; to: number };
+const PRESET_DAYS: Record<Exclude<PeriodPreset, "all">, number> = { m3: 91, m6: 182, y1: 365, y3: 3 * 365 };
+
+/** The analysed range [from, to] (ms) within the history [first, last]: a preset back from `last`, or custom dates. */
+export function periodRange(p: Period, first: number, last: number): { from: number; to: number } {
+  if (p.preset === "custom") {
+    const a = Math.min(Math.max(Math.min(p.from, p.to), first), last);
+    const b = Math.min(Math.max(Math.max(p.from, p.to), first), last);
+    return { from: a, to: b };
+  }
+  if (p.preset === "all") return { from: first, to: last };
+  return { from: Math.max(first, last - PRESET_DAYS[p.preset] * DAY), to: last };
+}

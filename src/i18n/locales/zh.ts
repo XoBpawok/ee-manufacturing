@@ -509,6 +509,16 @@ const zh: Resource = {
     unavailable: "反馈暂时不可用。",
   },
   plex: {
+    period: {
+      label: "分析时段",
+      m3: "3 个月",
+      m6: "6 个月",
+      y1: "1 年",
+      y3: "3 年",
+      all: "全部",
+      custom: "自定义",
+      launchNote: "服务器第一年（至 {{date}}）不计入周期性和回测 — 当时价格仍在形成。",
+    },
     loading: "正在加载 PLEX 历史…",
     title: "PLEX",
     description:
@@ -539,11 +549,8 @@ const zh: Resource = {
       noData: "信号：数据不足",
     },
     trend: {
+      brushHint: "在图表上拖动以选择时段；用上方的时段按钮返回。",
       title: "趋势",
-      m3: "3 个月",
-      m6: "6 个月",
-      m12: "12 个月",
-      all: "全部",
       log: "对数刻度",
       sma: "{{n}} 周均线",
       price: "价格",
@@ -564,9 +571,6 @@ const zh: Resource = {
       noTicks: "尚无我们的快照",
     },
     backtest: {
-      y1: "1 年",
-      y3: "3 年",
-      all: "自 2021 年",
       title: "值得交易吗",
       breakEven: "费用 {{fee}}%：价格需变动 ≥ {{be}}% 才能保本。",
       defaultFees: "（“费用”开关关闭 — 使用 12% 税 + 1% 经纪费）",

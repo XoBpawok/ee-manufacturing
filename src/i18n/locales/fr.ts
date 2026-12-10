@@ -535,6 +535,17 @@ const fr: Resource = {
     unavailable: "Le retour est actuellement indisponible.",
   },
   plex: {
+    period: {
+      label: "Période analysée",
+      m3: "3 mois",
+      m6: "6 mois",
+      y1: "1 an",
+      y3: "3 ans",
+      all: "tout",
+      custom: "personnalisée",
+      launchNote:
+        "La première année du serveur (jusqu'au {{date}}) est exclue de la saisonnalité et du backtest : le prix se formait encore.",
+    },
     loading: "Chargement de l'historique PLEX…",
     title: "PLEX",
     description:
@@ -565,11 +576,9 @@ const fr: Resource = {
       noData: "Signal : pas assez de données",
     },
     trend: {
+      brushHint:
+        "Faites glisser sur le graphique pour choisir une période ; revenez avec les boutons de période en haut.",
       title: "Tendance",
-      m3: "3 mois",
-      m6: "6 mois",
-      m12: "12 mois",
-      all: "tout",
       log: "échelle log.",
       sma: "moyenne {{n}} sem.",
       price: "Prix",
@@ -591,9 +600,6 @@ const fr: Resource = {
       noTicks: "pas encore d'instantanés",
     },
     backtest: {
-      y1: "1 an",
-      y3: "3 ans",
-      all: "depuis 2021",
       title: "Le trading vaut-il la peine ?",
       breakEven: "Frais {{fee}} % : le prix doit bouger d'au moins {{be}} % rien que pour rentrer dans ses frais.",
       defaultFees: "(l'interrupteur « Frais » est désactivé — taxe 12 % + courtier 1 %)",

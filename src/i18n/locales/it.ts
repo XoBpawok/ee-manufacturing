@@ -535,6 +535,17 @@ const it: Resource = {
     unavailable: "Il feedback non è al momento disponibile.",
   },
   plex: {
+    period: {
+      label: "Periodo di analisi",
+      m3: "3 mesi",
+      m6: "6 mesi",
+      y1: "1 anno",
+      y3: "3 anni",
+      all: "tutto",
+      custom: "personalizzato",
+      launchNote:
+        "Il primo anno del server (fino al {{date}}) è escluso da stagionalità e backtest: il prezzo si stava ancora formando.",
+    },
     loading: "Caricamento storico PLEX…",
     title: "PLEX",
     description:
@@ -565,11 +576,8 @@ const it: Resource = {
       noData: "Segnale: dati insufficienti",
     },
     trend: {
+      brushHint: "Trascina sul grafico per scegliere un periodo; torna indietro con i pulsanti del periodo in alto.",
       title: "Tendenza",
-      m3: "3 mesi",
-      m6: "6 mesi",
-      m12: "12 mesi",
-      all: "tutto",
       log: "scala log.",
       sma: "media {{n}} sett.",
       price: "Prezzo",
@@ -591,9 +599,6 @@ const it: Resource = {
       noTicks: "nessuna nostra istantanea ancora",
     },
     backtest: {
-      y1: "1 anno",
-      y3: "3 anni",
-      all: "dal 2021",
       title: "Conviene fare trading?",
       breakEven: "Commissioni {{fee}}%: il prezzo deve muoversi ≥ {{be}}% solo per andare in pari.",
       defaultFees: "(interruttore «Commissioni» spento — tassa 12% + broker 1%)",

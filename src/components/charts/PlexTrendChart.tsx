@@ -3,6 +3,7 @@ import type { PricePoint } from "../../domain/plexTypes";
 import { formatISK } from "../../domain/format";
 import { formatISKShort } from "../../domain/shortNumber";
 import { BLUE, GREY, GRID, INK, LegendItem, TipBox, shortDate } from "./chartKit";
+import { brushRange } from "./brush";
 
 const H_PER_W = 0.34;
 const M = { l: 48, r: 12, t: 12, b: 24 };
@@ -26,10 +27,14 @@ interface Props {
   lines: TrendLine[];
   band: { upper: (number | null)[]; lower: (number | null)[] } | null;
   trendLine: PricePoint[] | null;
+  /** Shown range (ms); the moving averages are computed on the whole series. */
   from: number;
+  to: number;
   log: boolean;
   locale: string;
   labels: { price: string; ours: string; band: string; trend: string };
+  /** Drag across the plot selects [from, to] (ms). */
+  onSelect?: (from: number, to: number) => void;
   /** viewBox width: about the width it is shown at, so text keeps its size (1000 on desktop, ~600 on a phone). */
   width?: number;
 }
@@ -44,18 +49,20 @@ export function PlexTrendChart({
   band,
   trendLine,
   from,
+  to,
   log,
   locale,
   labels,
+  onSelect,
   width: W = 1000,
 }: Props) {
   const H = Math.round(Math.max(260, W * H_PER_W));
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<Hover | null>(null);
-  const start = series.findIndex((p) => p.t >= from);
-  if (start < 0 || series.length - start < 2) return null;
-  const idx = Array.from({ length: series.length - start }, (_, i) => start + i);
-  const to = series[series.length - 1].t;
+  /** Drag in progress: start and current x (viewBox). */
+  const [drag, setDrag] = useState<{ x0: number; x1: number } | null>(null);
+  const idx = series.flatMap((p, i) => (p.t >= from && p.t <= to ? [i] : []));
+  if (idx.length < 2) return null;
 
   const vals: number[] = [];
   for (const i of idx) {
@@ -64,7 +71,7 @@ export function PlexTrendChart({
     if (band?.upper[i] != null) vals.push(band.upper[i]!);
     if (band?.lower[i] != null && band.lower[i]! > 0) vals.push(band.lower[i]!);
   }
-  for (const p of trendLine ?? []) if (p.t >= from) vals.push(p.price);
+  for (const p of trendLine ?? []) if (p.t >= from && p.t <= to) vals.push(p.price);
   const f = (v: number) => (log ? Math.log(Math.max(v, 1)) : v);
   let yMin = Math.min(...vals.map(f));
   let yMax = Math.max(...vals.map(f));
@@ -109,14 +116,31 @@ export function PlexTrendChart({
   }
 
   const trendD = (trendLine ?? [])
-    .filter((p) => p.t >= from)
+    .filter((p) => p.t >= from && p.t <= to)
     .map((p, k) => `${k ? "L" : "M"}${x(p.t).toFixed(1)},${clampY(p.price).toFixed(1)}`)
     .join(" ");
 
-  const onMove = (e: MouseEvent<SVGSVGElement>) => {
+  const viewX = (e: MouseEvent<SVGSVGElement>) => {
     const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const vx = ((e.clientX - rect.left) / rect.width) * W;
+    return rect ? ((e.clientX - rect.left) / rect.width) * W : null;
+  };
+  const plot = { left: M.l, right: W - M.r, from, to };
+  const onDown = (e: MouseEvent<SVGSVGElement>) => {
+    const vx = viewX(e);
+    if (!onSelect || e.button !== 0 || vx == null || vx < M.l || vx > W - M.r) return;
+    setDrag({ x0: vx, x1: vx });
+  };
+  const onUp = () => {
+    if (!drag) return;
+    const r = brushRange(drag.x0, drag.x1, plot);
+    setDrag(null);
+    if (r && onSelect) onSelect(r.from, r.to);
+  };
+
+  const onMove = (e: MouseEvent<SVGSVGElement>) => {
+    const vx = viewX(e);
+    if (vx == null) return;
+    if (drag) setDrag({ ...drag, x1: vx });
     if (vx < M.l || vx > W - M.r) return setHover(null);
     const t = from + ((vx - M.l) / (W - M.l - M.r)) * (to - from);
     let best = idx[0];
@@ -137,7 +161,7 @@ export function PlexTrendChart({
     const fv = yMin + k * (yMax - yMin);
     return log ? Math.exp(fv) : fv;
   });
-  const ours = seam != null && seam >= from ? seam : null;
+  const ours = seam != null && seam >= from && seam <= to ? seam : null;
   return (
     <div>
       <svg
@@ -148,7 +172,12 @@ export function PlexTrendChart({
         aria-label={labels.price}
         style={{ userSelect: "none", cursor: "crosshair", display: "block" }}
         onMouseMove={onMove}
-        onMouseLeave={() => setHover(null)}
+        onMouseDown={onDown}
+        onMouseUp={onUp}
+        onMouseLeave={() => {
+          setHover(null);
+          setDrag(null);
+        }}
       >
         <rect x={M.l} y={M.t} width={W - M.l - M.r} height={H - M.t - M.b} fill="transparent" />
         {ticks.map((v) => (
@@ -199,7 +228,20 @@ export function PlexTrendChart({
             strokeDasharray={l.dash}
           />
         ))}
-        {hover && (
+        {drag && Math.abs(drag.x1 - drag.x0) > 0 && (
+          <rect
+            x={Math.max(M.l, Math.min(drag.x0, drag.x1))}
+            y={M.t}
+            width={Math.min(W - M.r, Math.max(drag.x0, drag.x1)) - Math.max(M.l, Math.min(drag.x0, drag.x1))}
+            height={H - M.t - M.b}
+            fill={BLUE}
+            fillOpacity={0.12}
+            stroke={BLUE}
+            strokeOpacity={0.5}
+            pointerEvents="none"
+          />
+        )}
+        {hover && !drag && (
           <>
             <line
               x1={hover.x}

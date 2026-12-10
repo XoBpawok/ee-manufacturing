@@ -534,6 +534,17 @@ const pt: Resource = {
     unavailable: "O feedback está indisponível no momento.",
   },
   plex: {
+    period: {
+      label: "Período de análise",
+      m3: "3 m",
+      m6: "6 m",
+      y1: "1 ano",
+      y3: "3 anos",
+      all: "tudo",
+      custom: "personalizado",
+      launchNote:
+        "O primeiro ano do servidor (até {{date}}) fica fora da sazonalidade e do backtest — o preço ainda estava se formando.",
+    },
     loading: "Carregando histórico de PLEX…",
     title: "PLEX",
     description:
@@ -564,11 +575,8 @@ const pt: Resource = {
       noData: "Sinal: poucos dados",
     },
     trend: {
+      brushHint: "Arraste sobre o gráfico para escolher um período; volte com os botões de período acima.",
       title: "Tendência",
-      m3: "3 m",
-      m6: "6 m",
-      m12: "12 m",
-      all: "tudo",
       log: "escala log.",
       sma: "média de {{n}} sem.",
       price: "Preço",
@@ -590,9 +598,6 @@ const pt: Resource = {
       noTicks: "ainda sem instantâneos nossos",
     },
     backtest: {
-      y1: "1 ano",
-      y3: "3 anos",
-      all: "desde 2021",
       title: "Vale a pena negociar?",
       breakEven: "Taxas {{fee}}%: o preço precisa mover ≥ {{be}}% só para empatar.",
       defaultFees: "(o interruptor «Taxas» está desligado — imposto 12% + corretagem 1%)",

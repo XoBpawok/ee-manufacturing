@@ -525,6 +525,16 @@ const ko: Resource = {
     unavailable: "피드백을 현재 사용할 수 없습니다.",
   },
   plex: {
+    period: {
+      label: "분석 기간",
+      m3: "3개월",
+      m6: "6개월",
+      y1: "1년",
+      y3: "3년",
+      all: "전체",
+      custom: "직접 선택",
+      launchNote: "서버 첫해({{date}}까지)는 주기성과 백테스트에서 제외 — 가격이 아직 형성 중이었습니다.",
+    },
     loading: "PLEX 기록을 불러오는 중…",
     title: "PLEX",
     description:
@@ -555,11 +565,8 @@ const ko: Resource = {
       noData: "신호: 데이터 부족",
     },
     trend: {
+      brushHint: "그래프 위를 드래그해 기간을 선택하세요. 되돌리려면 위의 기간 버튼을 사용하세요.",
       title: "추세",
-      m3: "3개월",
-      m6: "6개월",
-      m12: "12개월",
-      all: "전체",
       log: "로그 스케일",
       sma: "{{n}}주 평균",
       price: "가격",
@@ -580,9 +587,6 @@ const ko: Resource = {
       noTicks: "아직 스냅샷이 없습니다",
     },
     backtest: {
-      y1: "1년",
-      y3: "3년",
-      all: "2021년부터",
       title: "거래할 가치가 있을까",
       breakEven: "수수료 {{fee}}%: 본전이 되려면 가격이 ≥ {{be}}% 움직여야 합니다.",
       defaultFees: "(«수수료» 스위치 꺼짐 — 세금 12% + 중개 1% 적용)",

@@ -533,6 +533,17 @@ const pl: Resource = {
     unavailable: "Opinie są chwilowo niedostępne.",
   },
   plex: {
+    period: {
+      label: "Okres analizy",
+      m3: "3 mies.",
+      m6: "6 mies.",
+      y1: "1 rok",
+      y3: "3 lata",
+      all: "wszystko",
+      custom: "własny",
+      launchNote:
+        "Pierwszy rok serwera (do {{date}}) nie wchodzi do cykliczności i backtestu — cena dopiero się kształtowała.",
+    },
     loading: "Wczytuję historię PLEX…",
     title: "PLEX",
     description:
@@ -563,11 +574,8 @@ const pl: Resource = {
       noData: "Sygnał: za mało danych",
     },
     trend: {
+      brushHint: "Przeciągnij po wykresie, aby wybrać okres; wróć przyciskami okresu u góry.",
       title: "Trend",
-      m3: "3 mies.",
-      m6: "6 mies.",
-      m12: "12 mies.",
-      all: "wszystko",
       log: "skala log.",
       sma: "średnia {{n}} tyg.",
       price: "Cena",
@@ -589,9 +597,6 @@ const pl: Resource = {
       noTicks: "brak jeszcze naszych zrzutów",
     },
     backtest: {
-      y1: "1 rok",
-      y3: "3 lata",
-      all: "od 2021",
       title: "Czy warto handlować",
       breakEven: "Opłaty {{fee}}%: cena musi się zmienić o ≥ {{be}}%, żeby tylko wyjść na zero.",
       defaultFees: "(przełącznik „Opłaty” wyłączony — podatek 12% + broker 1%)",

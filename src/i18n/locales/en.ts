@@ -535,6 +535,17 @@ const en: Resource = {
     unavailable: "Feedback is currently unavailable.",
   },
   plex: {
+    period: {
+      label: "Analysis period",
+      m3: "3 mo",
+      m6: "6 mo",
+      y1: "1 year",
+      y3: "3 years",
+      all: "all",
+      custom: "custom",
+      launchNote:
+        "The server's first year (until {{date}}) is left out of seasonality and the backtest — the price was still being discovered.",
+    },
     loading: "Loading PLEX history…",
     title: "PLEX",
     description:
@@ -565,11 +576,8 @@ const en: Resource = {
       noData: "Signal: not enough data",
     },
     trend: {
+      brushHint: "Drag across the chart to pick a period; use the period buttons above to go back.",
       title: "Trend",
-      m3: "3 mo",
-      m6: "6 mo",
-      m12: "12 mo",
-      all: "all",
       log: "log scale",
       sma: "{{n}}-week mean",
       price: "Price",
@@ -591,9 +599,6 @@ const en: Resource = {
       noTicks: "no snapshots of ours yet",
     },
     backtest: {
-      y1: "1 year",
-      y3: "3 years",
-      all: "since 2021",
       title: "Is trading worth it",
       breakEven: "Fees {{fee}}%: the price must move ≥ {{be}}% just to break even.",
       defaultFees: "(the “Fees” switch is off — using 12% tax + 1% broker)",

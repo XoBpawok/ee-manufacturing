@@ -536,6 +536,17 @@ const de: Resource = {
     unavailable: "Feedback ist derzeit nicht verfügbar.",
   },
   plex: {
+    period: {
+      label: "Analysezeitraum",
+      m3: "3 Mon.",
+      m6: "6 Mon.",
+      y1: "1 Jahr",
+      y3: "3 Jahre",
+      all: "alles",
+      custom: "eigener",
+      launchNote:
+        "Das erste Serverjahr (bis {{date}}) fließt nicht in Saisonalität und Backtest ein — der Preis bildete sich erst.",
+    },
     loading: "PLEX-Verlauf wird geladen…",
     title: "PLEX",
     description:
@@ -566,11 +577,9 @@ const de: Resource = {
       noData: "Signal: zu wenig Daten",
     },
     trend: {
+      brushHint:
+        "Ziehen Sie über das Diagramm, um einen Zeitraum zu wählen; zurück über die Zeitraum-Schaltflächen oben.",
       title: "Trend",
-      m3: "3 Mon.",
-      m6: "6 Mon.",
-      m12: "12 Mon.",
-      all: "alles",
       log: "log. Skala",
       sma: "{{n}}-Wochen-Mittel",
       price: "Preis",
@@ -592,9 +601,6 @@ const de: Resource = {
       noTicks: "noch keine eigenen Schnappschüsse",
     },
     backtest: {
-      y1: "1 Jahr",
-      y3: "3 Jahre",
-      all: "seit 2021",
       title: "Lohnt sich der Handel?",
       breakEven: "Gebühren {{fee}}%: Der Preis muss sich um ≥ {{be}}% bewegen, nur um plus/minus null zu erreichen.",
       defaultFees: "(Schalter „Gebühren“ aus — 12% Steuer + 1% Makler)",

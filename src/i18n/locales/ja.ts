@@ -527,6 +527,16 @@ const ja: Resource = {
     unavailable: "フィードバックは現在利用できません。",
   },
   plex: {
+    period: {
+      label: "分析期間",
+      m3: "3か月",
+      m6: "6か月",
+      y1: "1年",
+      y3: "3年",
+      all: "全期間",
+      custom: "カスタム",
+      launchNote: "サーバー初年度（{{date}} まで）は周期性とバックテストから除外 — 価格がまだ形成中でした。",
+    },
     loading: "PLEXの履歴を読み込み中…",
     title: "PLEX",
     description:
@@ -557,11 +567,8 @@ const ja: Resource = {
       noData: "シグナル: データ不足",
     },
     trend: {
+      brushHint: "グラフ上をドラッグして期間を選択。戻すには上の期間ボタンを使います。",
       title: "トレンド",
-      m3: "3か月",
-      m6: "6か月",
-      m12: "12か月",
-      all: "全期間",
       log: "対数スケール",
       sma: "{{n}}週平均",
       price: "価格",
@@ -582,9 +589,6 @@ const ja: Resource = {
       noTicks: "まだスナップショットがありません",
     },
     backtest: {
-      y1: "1年",
-      y3: "3年",
-      all: "2021年以降",
       title: "取引する価値は？",
       breakEven: "手数料 {{fee}}%: 損益ゼロにするだけで価格が ≥ {{be}}% 動く必要があります。",
       defaultFees: "（「手数料」スイッチがオフ — 税 12% + 仲介 1% を使用）",
