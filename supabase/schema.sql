@@ -7,8 +7,11 @@ create table if not exists public.prices (
 
 alter table public.prices enable row level security;
 
+drop policy if exists "anon read prices" on public.prices;
 create policy "anon read prices"   on public.prices for select to anon using (true);
+drop policy if exists "anon insert prices" on public.prices;
 create policy "anon insert prices" on public.prices for insert to anon with check (true);
+drop policy if exists "anon update prices" on public.prices;
 create policy "anon update prices" on public.prices for update to anon using (true) with check (true);
 
 create table if not exists public.feedback (
@@ -21,7 +24,9 @@ create table if not exists public.feedback (
 alter table public.feedback enable row level security;
 
 -- Anyone may read all feedback and append a new entry; no update/delete from the client.
+drop policy if exists "anon read feedback" on public.feedback;
 create policy "anon read feedback"   on public.feedback for select to anon using (true);
+drop policy if exists "anon insert feedback" on public.feedback;
 create policy "anon insert feedback" on public.feedback for insert to anon with check (true);
 
 -- Sales history state (scripts/track-sales.mjs): one row, written by CI with the service-role key.
@@ -50,8 +55,11 @@ create index if not exists market_books_at on public.market_books (at);
 
 alter table public.market_books enable row level security;
 
+drop policy if exists "anon read market_books" on public.market_books;
 create policy "anon read market_books"   on public.market_books for select to anon using (true);
+drop policy if exists "anon insert market_books" on public.market_books;
 create policy "anon insert market_books" on public.market_books for insert to anon with check (true);
+drop policy if exists "anon update market_books" on public.market_books;
 create policy "anon update market_books" on public.market_books for update to anon using (true) with check (true);
 
 create or replace function public.market_books_guard() returns trigger
@@ -76,3 +84,29 @@ end $$;
 drop trigger if exists market_books_guard on public.market_books;
 create trigger market_books_guard before insert or update on public.market_books
   for each row execute function public.market_books_guard();
+
+-- PLEX ticks: one row per item per hourly run (scripts/fetch-plex.mjs). Anyone reads; only CI (service role) writes.
+create table if not exists public.plex_ticks (
+  type_id  bigint not null,
+  at       timestamptz not null,
+  ask      double precision,           -- cheapest player sell order
+  fill     jsonb,                      -- {"100": avg, "1000": avg, "10000": avg|null}
+  units    bigint,                     -- player units on all pages
+  orders   integer,                    -- player orders on all pages
+  sold     bigint,                     -- confirmed sales since the previous tick (null = unknown)
+  probable bigint,                     -- vanished orders' remaining units
+  vwap     double precision,           -- of confirmed sold units
+  stale    boolean not null default false,
+  primary key (type_id, at)
+);
+alter table public.plex_ticks enable row level security;
+drop policy if exists "anon read plex_ticks" on public.plex_ticks;
+create policy "anon read plex_ticks" on public.plex_ticks for select to anon using (true);
+
+-- Last seen PLEX orders, for sales between runs. No policies: anon can't see it.
+create table if not exists public.plex_state (
+  id         integer primary key default 1,
+  state      jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.plex_state enable row level security;
