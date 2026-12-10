@@ -67,6 +67,26 @@ async function fetchFile(file, requiredKey) {
   return text;
 }
 
+const PLEX_HISTORY = "plex-history.json";
+const PLEX_HISTORY_URL = "https://echoes.mobi/api/market/history/28007000000";
+
+/** Weekly PLEX history for the PLEX page (src/api/plexHistory.ts); a failure only warns — CI must not fail on it. */
+async function fetchPlexHistory() {
+  try {
+    const res = await fetch(PLEX_HISTORY_URL, {
+      headers: { Accept: "application/json", "User-Agent": UA },
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    if (!Array.isArray(JSON.parse(text).points)) throw new Error('missing "points"');
+    await writeFile(join(OUT_DIR, PLEX_HISTORY), text);
+    console.log(`fetch-data: ${PLEX_HISTORY} ← ${text.length} bytes`);
+  } catch (err) {
+    console.warn(`fetch-data: warning — ${PLEX_HISTORY} not fetched: ${err.message}`);
+  }
+}
+
 async function main() {
   const ifMissing = process.argv.includes("--if-missing");
   await mkdir(OUT_DIR, { recursive: true });
@@ -75,6 +95,7 @@ async function main() {
     const present = await Promise.all(Object.keys(FILES).map((f) => exists(join(OUT_DIR, f))));
     if (present.every(Boolean)) {
       console.log("fetch-data: all files present, skipping (--if-missing)");
+      if (!(await exists(join(OUT_DIR, PLEX_HISTORY)))) await fetchPlexHistory();
       return;
     }
   }
@@ -84,6 +105,7 @@ async function main() {
     await writeFile(join(OUT_DIR, file), text);
     console.log(`fetch-data: ${file} ← ${text.length} bytes`);
   }
+  await fetchPlexHistory();
 }
 
 main().catch((err) => {
