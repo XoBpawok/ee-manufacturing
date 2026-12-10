@@ -15,6 +15,12 @@ const ja: Resource = {
     calculator: "計算機",
     rating: "高収益ランキング",
   },
+  theme: {
+    label: "テーマ",
+    system: "システム",
+    light: "ライト",
+    dark: "ダーク",
+  },
   fees: {
     label: "販売手数料",
     labelOn: "手数料 −{{pct}}%",

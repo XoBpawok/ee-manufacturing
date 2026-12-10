@@ -15,6 +15,12 @@ const en: Resource = {
     calculator: "Calculator",
     rating: "Top profitable",
   },
+  theme: {
+    label: "Theme",
+    system: "System",
+    light: "Light",
+    dark: "Dark",
+  },
   fees: {
     label: "Selling fees",
     labelOn: "Fees −{{pct}}%",

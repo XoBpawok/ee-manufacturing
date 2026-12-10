@@ -8,7 +8,7 @@ import { brushRange } from "./brush";
 const H_PER_W = 0.34;
 const M = { l: 48, r: 12, t: 12, b: 24 };
 /** Fourth series hue (validated with chartKit's blue / magenta / green, light surface). */
-export const ORANGE = "#d46b08";
+export const ORANGE = "var(--ec-orange)";
 
 export interface TrendLine {
   key: string;
@@ -252,7 +252,15 @@ export function PlexTrendChart({
               strokeOpacity={0.4}
               pointerEvents="none"
             />
-            <circle cx={hover.x} cy={hover.y} r={4} fill={BLUE} stroke="#fff" strokeWidth={2} pointerEvents="none" />
+            <circle
+              cx={hover.x}
+              cy={hover.y}
+              r={4}
+              fill={BLUE}
+              stroke="var(--ec-surface)"
+              strokeWidth={2}
+              pointerEvents="none"
+            />
             <TipBox x={hover.x} y={hover.y} lines={hover.lines} left={M.l} right={W - M.r} />
           </>
         )}

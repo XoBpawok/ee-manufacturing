@@ -1,15 +1,15 @@
 // Shared bits of the market card charts (hand-drawn SVG, like ProfitCurve.tsx).
-// Palette checked with the dataviz validator (light surface, all checks pass):
+// Palette checked with the dataviz validator on the light surface; colours are CSS variables (theme.css), re-tuned for dark:
 // ask line blue, deals green, deal VWAP magenta (also dashed — identity is never color alone).
 
 export const W = 600;
-export const BLUE = "#1677ff";
-export const GREEN = "#389e0d";
-export const GREEN_LIGHT = "#95de64";
-export const MAGENTA = "#c41d7f";
-export const GREY = "rgba(0,0,0,0.45)";
-export const GRID = "rgba(0,0,0,0.08)";
-export const INK = "rgba(0,0,0,0.88)";
+export const BLUE = "var(--ec-blue)";
+export const GREEN = "var(--ec-green)";
+export const GREEN_LIGHT = "var(--ec-green-light)";
+export const MAGENTA = "var(--ec-magenta)";
+export const GREY = "var(--ec-grey)";
+export const GRID = "var(--ec-grid)";
+export const INK = "var(--ec-ink)";
 
 /** Short local date ("7 груд."). */
 export function shortDate(t: number, locale: string): string {
@@ -41,7 +41,7 @@ export function TipBox({
   const by = y - boxH - 10 < 2 ? y + 10 : y - boxH - 10;
   return (
     <g pointerEvents="none">
-      <rect x={bx} y={by} width={boxW} height={boxH} rx={4} fill="#fff" stroke="rgba(0,0,0,0.15)" />
+      <rect x={bx} y={by} width={boxW} height={boxH} rx={4} fill="var(--ec-surface)" stroke="var(--ec-border)" />
       {lines.map((l, i) => (
         <text
           key={i}

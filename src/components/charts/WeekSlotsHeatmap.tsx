@@ -21,7 +21,10 @@ export function WeekSlotsHeatmap({ slots, weekdays, labels }: Props) {
   const max = Math.max(0, ...slots.flat());
   const cellW = (W - M.l - M.r) / 4;
   // Sequential single hue: green at rising opacity over the light surface.
-  const fill = (v: number) => (v <= 0 || max <= 0 ? "rgba(0,0,0,0.03)" : `rgba(56,158,13,${0.12 + 0.88 * (v / max)})`);
+  const fill = (v: number) =>
+    v <= 0 || max <= 0
+      ? "var(--ec-cell-empty)"
+      : `color-mix(in srgb, var(--ec-green) ${Math.round((0.12 + 0.88 * (v / max)) * 100)}%, transparent)`;
 
   return (
     <svg

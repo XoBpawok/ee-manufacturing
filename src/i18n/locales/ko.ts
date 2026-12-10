@@ -15,6 +15,12 @@ const ko: Resource = {
     calculator: "계산기",
     rating: "수익 상위",
   },
+  theme: {
+    label: "테마",
+    system: "시스템",
+    light: "라이트",
+    dark: "다크",
+  },
   fees: {
     label: "판매 수수료",
     labelOn: "수수료 −{{pct}}%",

@@ -20,10 +20,10 @@ interface Props {
 const W = 600;
 const H = 180;
 const M = { l: 110, r: 16, t: 26, b: 30 };
-const GREEN = "#3f8600";
-const RED = "#cf1322";
-const BLUE = "#1677ff";
-const GREY = "rgba(0,0,0,0.45)";
+const GREEN = "var(--ec-pos)";
+const RED = "var(--ec-neg)";
+const BLUE = "var(--ec-blue)";
+const GREY = "var(--ec-grey)";
 
 /** Line chart of total profit (y) by quantity crafted (x); hover to read, click to pick. */
 export function ProfitCurve({ curve, limitQty, currentQty, onSelect, xLabel, yLabel, tip, currentLabel }: Props) {
@@ -72,7 +72,7 @@ export function ProfitCurve({ curve, limitQty, currentQty, onSelect, xLabel, yLa
       {/* plot area catches the mouse between points */}
       <rect x={M.l} y={M.t} width={W - M.l - M.r} height={H - M.t - M.b} fill="transparent" />
       <line x1={M.l} x2={W - M.r} y1={y(0)} y2={y(0)} stroke={GREY} strokeDasharray="4 3" />
-      <line x1={M.l} x2={M.l} y1={M.t} y2={H - M.b} stroke="rgba(0,0,0,0.15)" />
+      <line x1={M.l} x2={M.l} y1={M.t} y2={H - M.b} stroke="var(--ec-border)" />
       {showCurrent && (
         <>
           <line x1={x(currentQty!)} x2={x(currentQty!)} y1={M.t} y2={H - M.b} stroke={GREY} strokeDasharray="2 3" />
@@ -135,9 +135,9 @@ function HoverTip({ x, y, lines, color }: { x: number; y: number; lines: [string
   return (
     <g pointerEvents="none">
       <line x1={x} x2={x} y1={M.t} y2={H - M.b} stroke={color} strokeOpacity={0.4} />
-      <circle cx={x} cy={y} r={5} fill="#fff" stroke={color} strokeWidth={2} />
-      <rect x={bx} y={by} width={boxW} height={boxH} rx={4} fill="#fff" stroke="rgba(0,0,0,0.15)" />
-      <text x={bx + 8} y={by + 14} fontSize={11} fill="rgba(0,0,0,0.88)" fontWeight={600}>
+      <circle cx={x} cy={y} r={5} fill="var(--ec-surface)" stroke={color} strokeWidth={2} />
+      <rect x={bx} y={by} width={boxW} height={boxH} rx={4} fill="var(--ec-surface)" stroke="var(--ec-border)" />
+      <text x={bx + 8} y={by + 14} fontSize={11} fill="var(--ec-ink)" fontWeight={600}>
         {lines[0]}
       </text>
       <text x={bx + 8} y={by + 27} fontSize={10} fill={color}>

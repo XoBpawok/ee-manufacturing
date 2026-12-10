@@ -14,6 +14,12 @@ const zh: Resource = {
     calculator: "计算器",
     rating: "高收益排行",
   },
+  theme: {
+    label: "主题",
+    system: "跟随系统",
+    light: "浅色",
+    dark: "深色",
+  },
   fees: {
     label: "销售费用",
     labelOn: "费用 −{{pct}}%",

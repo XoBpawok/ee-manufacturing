@@ -121,7 +121,7 @@ export function RatingPriceDrawer({
                   title={feeFraction > 0 ? t("fees.profitAfterFees", { pct: feePct }) : t("drawer.profit")}
                   value={Math.round(profit)}
                   suffix="ISK"
-                  valueStyle={{ color: profit >= 0 ? "#3f8600" : "#cf1322" }}
+                  valueStyle={{ color: profit >= 0 ? "var(--ec-pos)" : "var(--ec-neg)" }}
                 />
               </Col>
               <Col xs={12} md={8}>

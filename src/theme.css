@@ -1,0 +1,41 @@
+/* Theme variables for hand-drawn SVG charts and inline styles; antd components follow ConfigProvider's algorithm. */
+:root {
+  --ec-surface: #fff;
+  --ec-grey: rgba(0, 0, 0, 0.45);
+  --ec-grey-faint: rgba(0, 0, 0, 0.25);
+  --ec-grid: rgba(0, 0, 0, 0.08);
+  --ec-ink: rgba(0, 0, 0, 0.88);
+  --ec-border: rgba(0, 0, 0, 0.15);
+  --ec-blue: #1677ff;
+  --ec-green: #389e0d;
+  --ec-green-light: #95de64;
+  --ec-magenta: #c41d7f;
+  --ec-orange: #d46b08;
+  --ec-pos: #3f8600;
+  --ec-neg: #cf1322;
+  --ec-cell-empty: rgba(0, 0, 0, 0.03);
+  --ec-owned-full: #f6ffed;
+  --ec-owned-part: #fbfff5;
+}
+:root[data-theme="dark"] {
+  --ec-surface: #1f1f1f;
+  --ec-grey: rgba(255, 255, 255, 0.55);
+  --ec-grey-faint: rgba(255, 255, 255, 0.3);
+  --ec-grid: rgba(255, 255, 255, 0.1);
+  --ec-ink: rgba(255, 255, 255, 0.88);
+  --ec-border: rgba(255, 255, 255, 0.2);
+  --ec-blue: #4c9aff;
+  --ec-green: #73d13d;
+  --ec-green-light: #3d6b22;
+  --ec-magenta: #f759ab;
+  --ec-orange: #ffa940;
+  --ec-pos: #73d13d;
+  --ec-neg: #ff7875;
+  --ec-cell-empty: rgba(255, 255, 255, 0.04);
+  --ec-owned-full: #162312;
+  --ec-owned-part: #131a10;
+}
+:root[data-theme="dark"] body {
+  background: #000;
+  color: rgba(255, 255, 255, 0.85);
+}

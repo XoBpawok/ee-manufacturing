@@ -343,9 +343,9 @@ export function CraftTree({
   return (
     <>
       <style>{`
-        .craft-owned-full > td { background: #f6ffed !important; }
-        .craft-owned-part > td { background: #fbfff5 !important; }
-        .craft-qty { cursor: pointer; border-bottom: 1px dashed rgba(0, 0, 0, 0.25); display: inline-block; }
+        .craft-owned-full > td { background: var(--ec-owned-full) !important; }
+        .craft-owned-part > td { background: var(--ec-owned-part) !important; }
+        .craft-qty { cursor: pointer; border-bottom: 1px dashed var(--ec-grey-faint); display: inline-block; }
       `}</style>
       <Table<BuildNode>
         columns={columns}

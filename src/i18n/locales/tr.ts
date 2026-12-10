@@ -15,6 +15,12 @@ const tr: Resource = {
     calculator: "Hesaplayıcı",
     rating: "En kârlılar",
   },
+  theme: {
+    label: "Tema",
+    system: "Sistem",
+    light: "Açık",
+    dark: "Koyu",
+  },
   fees: {
     label: "Satış ücretleri",
     labelOn: "Ücretler −%{{pct}}",

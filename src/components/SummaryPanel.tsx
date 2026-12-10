@@ -293,7 +293,7 @@ export function SummaryPanel({
               <Statistic
                 title={t("summary.totalCraft")}
                 value={t("summary.infeasibleShort")}
-                valueStyle={{ color: "#cf1322" }}
+                valueStyle={{ color: "var(--ec-neg)" }}
               />
             )}
           </Card>
@@ -322,7 +322,7 @@ export function SummaryPanel({
               <Text type="secondary">{t("summary.buyFinished")}</Text>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                 <MarketPopover itemId={rootItemId} name={rootName} />
-                {editable && <EditOutlined style={{ color: "rgba(0,0,0,0.25)", fontSize: 12 }} />}
+                {editable && <EditOutlined style={{ color: "var(--ec-grey-faint)", fontSize: 12 }} />}
               </span>
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginTop: 2 }}>
@@ -394,7 +394,7 @@ export function SummaryPanel({
                 title={savings >= 0 ? t("summary.savings") : t("summary.moreExpensive")}
                 value={Math.abs(Math.round(savings))}
                 suffix="ISK"
-                valueStyle={{ color: savings >= 0 ? "#3f8600" : "#cf1322" }}
+                valueStyle={{ color: savings >= 0 ? "var(--ec-pos)" : "var(--ec-neg)" }}
               />
             ) : (
               <Statistic title={t("summary.savings")} value="—" />
@@ -423,7 +423,7 @@ export function SummaryPanel({
                 title={feeFraction > 0 ? t("fees.saleProfitAfterFees", { pct: feePct }) : t("fees.saleProfit")}
                 value={profit != null ? Math.round(profit) : "—"}
                 suffix={profit != null ? "ISK" : undefined}
-                valueStyle={profit != null ? { color: profit >= 0 ? "#3f8600" : "#cf1322" } : undefined}
+                valueStyle={profit != null ? { color: profit >= 0 ? "var(--ec-pos)" : "var(--ec-neg)" } : undefined}
               />
             </Tooltip>
             {realProfit != null && real && (

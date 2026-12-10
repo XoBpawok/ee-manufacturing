@@ -140,7 +140,7 @@ export function MarketHistoryModal({ target, onClose }: { target: MarketHistoryT
             />
             <LegendItem swatch={<circle cx={9} cy={5} r={4} fill={GREEN} />} label={t("history.deal")} />
             <LegendItem
-              swatch={<circle cx={9} cy={5} r={3.5} fill="#fff" stroke={GREEN} strokeWidth={2} />}
+              swatch={<circle cx={9} cy={5} r={3.5} fill="var(--ec-surface)" stroke={GREEN} strokeWidth={2} />}
               label={t("history.probable")}
             />
             <LegendItem

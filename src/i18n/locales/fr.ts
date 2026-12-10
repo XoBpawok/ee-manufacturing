@@ -15,6 +15,12 @@ const fr: Resource = {
     calculator: "Calculateur",
     rating: "Plus rentables",
   },
+  theme: {
+    label: "Thème",
+    system: "Système",
+    light: "Clair",
+    dark: "Sombre",
+  },
   fees: {
     label: "Frais de vente",
     labelOn: "Frais −{{pct}}%",

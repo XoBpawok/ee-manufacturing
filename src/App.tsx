@@ -20,7 +20,9 @@ import { FeedbackButton } from "./components/FeedbackButton";
 import { SaleFeesControl } from "./components/SaleFeesControl";
 import { CorpStockControl } from "./components/CorpStockControl";
 import { MyStockControl } from "./components/MyStockControl";
+import { ThemeControl } from "./components/ThemeControl";
 import { useManualPrices } from "./store/manualPrices";
+import { useTheme } from "./store/theme";
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
@@ -43,6 +45,7 @@ export default function App() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const { manual, setManual } = useManualPrices();
+  const { dark } = useTheme();
   const screens = Grid.useBreakpoint();
   // Before the first measurement every breakpoint is undefined: assume desktop.
   const mobile = screens.md === false;
@@ -84,13 +87,13 @@ export default function App() {
     <ConfigProvider
       locale={antdLocaleFor(i18n.language)}
       theme={{
-        algorithm: theme.defaultAlgorithm,
+        algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
         components: {
           Card: { bodyPadding: 16, bodyPaddingSM: 12, headerPaddingSM: 12 },
           Table: {
             cellPaddingBlockSM: 4,
             cellPaddingInlineSM: 8,
-            headerBg: "rgba(0,0,0,0.02)",
+            headerBg: dark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.02)",
           },
           Statistic: { contentFontSize: 22 },
           Collapse: { contentPadding: "12px 16px" },
@@ -135,6 +138,7 @@ export default function App() {
               <MyStockControl />
               <SaleFeesControl />
               <LanguageSwitcher />
+              <ThemeControl />
             </>
           )}
         </Header>
@@ -207,6 +211,7 @@ export default function App() {
                 <MyStockControl />
                 <SaleFeesControl />
                 <LanguageSwitcher />
+                <ThemeControl />
               </Space>
             </Drawer>
           </>

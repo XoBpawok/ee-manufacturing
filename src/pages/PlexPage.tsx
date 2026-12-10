@@ -265,7 +265,7 @@ export function PlexPage() {
             </Text>
           </Col>
           <Col xs={12} md={6}>
-            <div style={{ color: "rgba(0,0,0,0.45)", marginBottom: 4 }}>{t("plex.now.changes")}</div>
+            <div style={{ color: "var(--ec-grey)", marginBottom: 4 }}>{t("plex.now.changes")}</div>
             <Space size="middle" wrap>
               <span>
                 24 {t("plex.h")}: <ChangeValue v={data.changes.h24} />
@@ -279,7 +279,7 @@ export function PlexPage() {
             </Space>
           </Col>
           <Col xs={12} md={6}>
-            <div style={{ color: "rgba(0,0,0,0.45)", marginBottom: 4 }}>{t("plex.now.market")}</div>
+            <div style={{ color: "var(--ec-grey)", marginBottom: 4 }}>{t("plex.now.market")}</div>
             <div>
               {lt?.units != null
                 ? t("plex.now.supply", { units: formatQuantity(lt.units), orders: lt.orders ?? "—" })

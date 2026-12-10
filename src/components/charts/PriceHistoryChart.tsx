@@ -143,9 +143,9 @@ export function PriceHistoryChart({ asks, deals, vwap, vwapAt, from, to, locale,
           cx={x(d.at)}
           cy={y(d.price)}
           r={radius(d.units)}
-          fill={d.probable ? "#fff" : GREEN}
+          fill={d.probable ? "var(--ec-surface)" : GREEN}
           fillOpacity={d.probable ? 1 : 0.85}
-          stroke={d.probable ? GREEN : "#fff"}
+          stroke={d.probable ? GREEN : "var(--ec-surface)"}
           strokeWidth={2}
         />
       ))}

@@ -21,6 +21,15 @@
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9023727781512133"
       crossorigin="anonymous"
     ></script>
+    <script>
+      // Apply the saved/system theme before first paint (no white flash).
+      try {
+        var m = localStorage.getItem("ec-manufacturing:theme:v1");
+        var d = m === "dark" || (m !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = d ? "dark" : "light";
+        document.documentElement.style.colorScheme = d ? "dark" : "light";
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

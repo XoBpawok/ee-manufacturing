@@ -13,6 +13,12 @@ const uk = {
     calculator: "Калькулятор",
     rating: "Топ прибуткових",
   },
+  theme: {
+    label: "Тема",
+    system: "Системна",
+    light: "Світла",
+    dark: "Темна",
+  },
   fees: {
     label: "Комісії продажу",
     labelOn: "Комісії −{{pct}}%",

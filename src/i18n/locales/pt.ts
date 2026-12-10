@@ -15,6 +15,12 @@ const pt: Resource = {
     calculator: "Calculadora",
     rating: "Mais lucrativos",
   },
+  theme: {
+    label: "Tema",
+    system: "Sistema",
+    light: "Claro",
+    dark: "Escuro",
+  },
   fees: {
     label: "Taxas de venda",
     labelOn: "Taxas −{{pct}}%",

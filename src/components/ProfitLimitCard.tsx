@@ -128,7 +128,7 @@ export function ProfitLimitCard({
     headline = (
       <Text style={{ fontSize: 16 }}>
         {t(limit.status === "capped" ? "limit.capped" : "limit.ok", { qty: formatQuantity(limit.qty) })}{" "}
-        <Text strong style={{ color: "#3f8600", fontSize: 16 }}>
+        <Text strong style={{ color: "var(--ec-pos)", fontSize: 16 }}>
           {t("limit.profit", { profit: formatISK(limit.profit) })}
         </Text>
       </Text>
@@ -160,7 +160,7 @@ export function ProfitLimitCard({
         <Space>
           {t("limit.title")}
           <Tooltip title={t("limit.titleHint")}>
-            <QuestionCircleOutlined style={{ color: "rgba(0,0,0,0.45)" }} />
+            <QuestionCircleOutlined style={{ color: "var(--ec-grey)" }} />
           </Tooltip>
         </Space>
       }

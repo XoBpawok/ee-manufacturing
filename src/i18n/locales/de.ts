@@ -15,6 +15,12 @@ const de: Resource = {
     calculator: "Rechner",
     rating: "Top-Profitabel",
   },
+  theme: {
+    label: "Design",
+    system: "System",
+    light: "Hell",
+    dark: "Dunkel",
+  },
   fees: {
     label: "Verkaufsgebühren",
     labelOn: "Gebühren −{{pct}}%",
