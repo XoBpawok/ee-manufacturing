@@ -24,9 +24,11 @@ import { enabledTotal, type StockStation } from "../domain/myStock";
 import { useMyStock } from "../store/myStock";
 import { StockImportModal } from "../components/StockImportModal";
 import { ItemIcon } from "../components/ItemIcon";
+import { StockBlueprints } from "../components/StockBlueprints";
 
 const { Text, Paragraph } = Typography;
 const TOTAL = "total";
+const BLUEPRINTS = "blueprints";
 const EMPTY_NAMES = new Map<number, string>();
 
 interface Row {
@@ -46,7 +48,7 @@ export function StockPage() {
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [tab, setTab] = useState<string>(() => stations[0]?.id ?? TOTAL);
-  const activeKey = tab === TOTAL || stations.some((s) => s.id === tab) ? tab : TOTAL;
+  const activeKey = tab === TOTAL || tab === BLUEPRINTS || stations.some((s) => s.id === tab) ? tab : TOTAL;
 
   useEffect(() => {
     let active = true;
@@ -122,6 +124,12 @@ export function StockPage() {
               label: t("stock.total"),
               closable: false,
               children: <TotalTable data={data} stations={stations} />,
+            },
+            {
+              key: BLUEPRINTS,
+              label: t("stock.bp.tab"),
+              closable: false,
+              children: <StockBlueprints data={data} />,
             },
             ...stations.map((s, i) => ({
               key: s.id,
