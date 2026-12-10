@@ -1,4 +1,4 @@
-// PLEX seasonality: mean deviation of the price from its trailing mean, by month of year (weekly history), by day
+// PLEX seasonality: mean deviation of the price from its centered mean, by month of year (weekly history), by day
 // of month ("payday" hypothesis) and by weekday (our daily asks). Thin buckets → null ("мало даних").
 import { dailyFromTicks } from "./plexSeries";
 import type { PlexTick, PricePoint } from "./plexTypes";
@@ -7,7 +7,7 @@ const DAY = 86_400_000;
 
 export interface Bucket {
   key: number;
-  /** Mean of price / trailing mean − 1; null when too few samples. */
+  /** Mean of price / centered geometric mean − 1; null when too few samples. */
   meanDev: number | null;
   /** Samples: distinct years for months, days for day-of-month / weekday. */
   n: number;
@@ -20,29 +20,38 @@ export interface TickSeasonality {
   buckets: Bucket[];
 }
 
-/** Weekly points: deviation from the mean of the previous 13 weeks (needs ≥ 4 of them). */
-const TRAIL_WEEKS = 13;
-/** Daily points: deviation from the mean of the previous 7 days (needs ≥ 3 of them). */
-const TRAIL_DAYS = 7;
-const MIN_TRAIL = { weeks: 4, days: 3 };
+/**
+ * Deviation of a point = price / geometric mean of its neighbours within ±half span (itself excluded) − 1.
+ * Centered and geometric, so a steady exponential trend (PLEX follows ISK inflation) shows no deviation; a
+ * trailing mean would make every month of a rising market look dear. A point needs neighbours on both sides.
+ */
+const HALF_WEEKS = 13;
+const HALF_DAYS = 3;
+const MIN_SIDE = { weeks: 4, days: 2 };
 export const DAY_OF_MONTH_READY_DAYS = 60;
 export const WEEKDAY_READY_DAYS = 28;
 
 const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
 
-function deviations(points: PricePoint[], spanMs: number, minTrail: number): { t: number; dev: number }[] {
+function deviations(points: PricePoint[], halfMs: number, minSide: number): { t: number; dev: number }[] {
   const out: { t: number; dev: number }[] = [];
   for (let i = 0; i < points.length; i++) {
-    const prev: number[] = [];
-    for (let j = i - 1; j >= 0 && points[j].t >= points[i].t - spanMs; j--) prev.push(points[j].price);
-    if (prev.length >= minTrail) out.push({ t: points[i].t, dev: points[i].price / mean(prev) - 1 });
+    let before = 0;
+    let after = 0;
+    while (i - before - 1 >= 0 && points[i - before - 1].t >= points[i].t - halfMs) before++;
+    while (i + after + 1 < points.length && points[i + after + 1].t <= points[i].t + halfMs) after++;
+    const k = Math.min(before, after); // as many neighbours on each side: no tilt at the ends of the series
+    if (k < minSide) continue;
+    let sum = 0;
+    for (let j = 1; j <= k; j++) sum += Math.log(points[i - j].price) + Math.log(points[i + j].price);
+    out.push({ t: points[i].t, dev: points[i].price / Math.exp(sum / (2 * k)) - 1 });
   }
   return out;
 }
 
 /** 12 buckets (0 = January); each year's month weighs the same; null under 2 years. */
 export function byMonth(weekly: PricePoint[]): Bucket[] {
-  const devs = deviations(weekly, TRAIL_WEEKS * 7 * DAY, MIN_TRAIL.weeks);
+  const devs = deviations(weekly, HALF_WEEKS * 7 * DAY, MIN_SIDE.weeks);
   const byYear = Array.from({ length: 12 }, () => new Map<number, number[]>());
   for (const { t, dev } of devs) {
     const d = new Date(t);
@@ -58,7 +67,7 @@ export function byMonth(weekly: PricePoint[]): Bucket[] {
 function byDayKey(ticks: PlexTick[], keys: number, keyOf: (d: Date) => number, readyDays: number): TickSeasonality {
   const daily = dailyFromTicks(ticks);
   const buckets: number[][] = Array.from({ length: keys }, () => []);
-  for (const { t, dev } of deviations(daily, TRAIL_DAYS * DAY, MIN_TRAIL.days)) buckets[keyOf(new Date(t))].push(dev);
+  for (const { t, dev } of deviations(daily, HALF_DAYS * DAY, MIN_SIDE.days)) buckets[keyOf(new Date(t))].push(dev);
   const first = daily[0]?.t ?? null;
   const last = daily[daily.length - 1]?.t ?? null;
   return {

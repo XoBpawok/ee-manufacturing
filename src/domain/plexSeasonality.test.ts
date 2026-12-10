@@ -31,6 +31,12 @@ describe("byMonth", () => {
     expect(b[11].meanDev).toBeCloseTo(0.1, 1);
     expect(b[5].meanDev).toBeCloseTo(0, 2);
   });
+  it("steady growth (+2%/week, no season) → no month looks dearer: deviation from a centered mean", () => {
+    const start = Date.UTC(2022, 0, 3);
+    const w = Array.from({ length: 52 * 3 }, (_, i) => ({ t: start + i * 7 * DAY, price: 100 * 1.02 ** i }));
+    for (const b of byMonth(w)) expect(Math.abs(b.meanDev!)).toBeLessThan(0.01);
+  });
+
   it("one year only → every month null", () => {
     const b = byMonth(weeklyWithDecember(Date.UTC(2022, 0, 3), 52));
     expect(b.every((x) => x.meanDev === null)).toBe(true);
