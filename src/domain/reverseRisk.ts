@@ -27,3 +27,24 @@ export function attemptsForConfidence(runs: number, passRate: number, confidence
   }
   return k;
 }
+
+/**
+ * Largest M such that at least M of `attempts` attempts succeed with probability ≥ `confidence`
+ * (binomial distribution; `attempts` is floored) — the pessimistic yield of a fixed number of attempts.
+ */
+export function successesAtConfidence(attempts: number, passRate: number, confidence = PESSIMISTIC_CONFIDENCE): number {
+  const n = Math.floor(attempts);
+  if (n <= 0 || passRate <= 0) return 0;
+  if (passRate >= 1) return n;
+  // P(X = k) in logs, summed from k = n down: the tail P(X ≥ k) grows until it reaches `confidence`.
+  const logP = Math.log(passRate);
+  const logQ = Math.log(1 - passRate);
+  let logC = 0; // log C(n, k), starting at k = n
+  let tail = 0;
+  for (let k = n; k >= 0; k--) {
+    tail += Math.exp(logC + k * logP + (n - k) * logQ);
+    if (tail >= confidence - 1e-12) return k;
+    logC += Math.log(k) - Math.log(n - k + 1); // C(n, k−1) = C(n, k) · k / (n − k + 1)
+  }
+  return 0;
+}

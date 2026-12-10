@@ -44,7 +44,8 @@ export interface Flat {
  * Flattens the craft chain of one run the way the rating prices it (every craftable
  * material is built, raw ones bought; a manufacture blueprint is bought if the market has
  * one, else crafted) into raw quantities plus job costs per run, so k runs can be priced
- * off the books in one go.
+ * off the books in one go. Items in `free` (owned blueprints) are neither bought nor crafted:
+ * they cost nothing wherever they appear in the chain.
  */
 export function flattenRun(
   data: GameData,
@@ -52,6 +53,7 @@ export function flattenRun(
   overrides: Map<number, number>,
   levels: SkillLevels,
   rootId: number,
+  free: ReadonlySet<number> = new Set(),
 ): Flat {
   const flat: Flat = { buys: new Map(), jobs: 0, known: true };
   const inProgress = new Set<number>();
@@ -68,12 +70,15 @@ export function flattenRun(
         recipe.kind === "manufacture"
           ? effectiveQuantity(m.quantity, recipe, levels, data.skillByName, null)
           : m.quantity;
+      if (free.has(m.id)) continue;
       if (data.recipeByItemId.has(m.id) && !inProgress.has(m.id)) visit(m.id, perRun * attempts);
       else addBuy(m.id, perRun * attempts);
     }
     if (recipe.kind === "manufacture" && recipe.blueprintId !== 0) {
       const bpId = recipe.blueprintId;
-      if (buyCost(books, overrides, bpId, 1).known) addBuy(bpId, attempts);
+      if (free.has(bpId)) {
+        // owned: costs nothing
+      } else if (buyCost(books, overrides, bpId, 1).known) addBuy(bpId, attempts);
       else if (data.recipeByItemId.has(bpId) && !inProgress.has(bpId)) visit(bpId, attempts);
       else flat.known = false;
     }
