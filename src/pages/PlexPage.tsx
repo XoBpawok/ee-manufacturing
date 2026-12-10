@@ -35,7 +35,7 @@ import {
   type PeriodPreset,
 } from "../domain/plexSeries";
 import { byDayOfMonth, byMonth, byWeekday } from "../domain/plexSeasonality";
-import { backtestAll, breakEven, verdict, type BacktestResult } from "../domain/plexBacktest";
+import { backtestAll, breakEven, breakEvenDown, verdict, type Base, type BacktestResult } from "../domain/plexBacktest";
 import { DEFAULT_SALE_FEES, saleFeeFraction } from "../domain/fees";
 import { formatISK, formatQuantity, formatSalesPerDay } from "../domain/format";
 import { useSaleFees } from "../store/saleFees";
@@ -67,6 +67,8 @@ export function PlexPage() {
   const [history, setHistory] = useState<PlexHistory | null>(null);
   const [ticks, setTicks] = useState<PlexTick[] | null>(null);
   const [log, setLog] = useState(false);
+  /** What the backtest starts holding: ISK (bet on a rise) or PLEX (bet on a fall). */
+  const [base, setBase] = useState<Base>("isk");
   /** One analysed period for the trend, the month seasonality and the backtest ("Зараз" stays current). */
   const [period, setPeriod] = useState<Period>({ preset: "y3" });
   const screens = Grid.useBreakpoint();
@@ -117,7 +119,7 @@ export function PlexPage() {
     [data, range],
   );
   const months = useMemo(() => byMonth(tested), [tested]);
-  const results = useMemo(() => (tested.length >= 2 ? backtestAll(tested, fee) : []), [tested, fee]);
+  const results = useMemo(() => (tested.length >= 2 ? backtestAll(tested, fee, base) : []), [tested, fee, base]);
 
   if (!data) {
     return (
@@ -140,21 +142,24 @@ export function PlexPage() {
   const sig = data.signal;
   const lt = data.lastTick;
   const fill = (depth: string) => lt?.fill?.[depth] ?? null;
-  const be = breakEven(fee);
+  const be = base === "isk" ? breakEven(fee) : breakEvenDown(fee);
+  /** Strategy texts: the PLEX holder has its own for those that read differently. */
+  const sk = (group: "strategy" | "strategyHint", s: string) =>
+    base === "plex" && i18n.exists(`plex.${group}Plex.${s}`) ? `plex.${group}Plex.${s}` : `plex.${group}.${s}`;
 
-  const name = (s: BacktestResult["strategy"]) => t(`plex.strategy.${s}`);
+  const name = (s: BacktestResult["strategy"]) => t(sk("strategy", s));
   const columns: ColumnsType<BacktestResult> = [
     {
       title: t("plex.backtest.strategy"),
       dataIndex: "strategy",
       render: (s: BacktestResult["strategy"]) => (
-        <Tooltip title={t(`plex.strategyHint.${s}`)}>
+        <Tooltip title={t(sk("strategyHint", s))}>
           <span style={{ borderBottom: "1px dotted" }}>{name(s)}</span>
         </Tooltip>
       ),
     },
     {
-      title: t("plex.backtest.result"),
+      title: t("plex.backtest.resultIn", { cur: base === "isk" ? "ISK" : "PLEX" }),
       dataIndex: "finalMultiple",
       align: "right",
       render: (v: number) => <Text type={v > 1 ? "success" : v < 1 ? "danger" : undefined}>{pct(v - 1)}</Text>,
@@ -186,7 +191,7 @@ export function PlexPage() {
     trades: best?.trades ?? 0,
     hold: v.hold ? pct(v.hold.finalMultiple - 1) : "",
   };
-  const verdictText = results.length ? t(`plex.verdict.${v.kind}`, vars) : null;
+  const verdictText = results.length ? t(`plex.${base === "isk" ? "verdict" : "verdictPlex"}.${v.kind}`, vars) : null;
 
   const monthName = (k: number) => new Date(Date.UTC(2024, k, 1)).toLocaleDateString(locale, { month: "short" });
   const weekdayName = (k: number) =>
@@ -430,9 +435,29 @@ export function PlexPage() {
         </Row>
       </Card>
 
-      <Card title={t("plex.backtest.title")} size="small">
+      <Card
+        title={t("plex.backtest.title")}
+        size="small"
+        extra={
+          <Space size={8}>
+            <Text>{t("plex.backtest.base")}</Text>
+            <Segmented
+              size="small"
+              value={base}
+              onChange={(x) => setBase(x as Base)}
+              options={[
+                { value: "isk", label: "ISK" },
+                { value: "plex", label: "PLEX" },
+              ]}
+            />
+          </Space>
+        }
+      >
         <Paragraph>
-          {t("plex.backtest.breakEven", { fee: (fee * 100).toFixed(1), be: (be * 100).toFixed(1) })}
+          {t(base === "isk" ? "plex.backtest.breakEven" : "plex.backtest.breakEvenDown", {
+            fee: (fee * 100).toFixed(1),
+            be: (be * 100).toFixed(1),
+          })}
           {!fees.enabled && <Text type="secondary"> {t("plex.backtest.defaultFees")}</Text>}
         </Paragraph>
         {tested.length < 2 ? (
@@ -441,9 +466,14 @@ export function PlexPage() {
           <>
             {verdictText && (
               <Alert
-                type={v.kind === "best" ? "success" : "warning"}
+                type={v.kind === "best" && best && best.trades >= 3 ? "success" : "warning"}
                 showIcon
                 message={verdictText}
+                description={
+                  v.kind === "best" && best && best.trades < 3
+                    ? t("plex.backtest.fewTrades", { n: best.trades })
+                    : undefined
+                }
                 style={{ marginBottom: 12 }}
               />
             )}
@@ -457,6 +487,7 @@ export function PlexPage() {
             />
             <Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>
               {t("plex.backtest.footnote", {
+                cur: base === "isk" ? "ISK" : "PLEX",
                 from: date(tested[0].t),
                 to: date(tested[tested.length - 1].t),
               })}

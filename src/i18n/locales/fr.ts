@@ -535,6 +535,25 @@ const fr: Resource = {
     unavailable: "Le retour est actuellement indisponible.",
   },
   plex: {
+    strategyPlex: {
+      cash: "Garder le PLEX",
+      hold: "Vendre et garder les ISK",
+      shortDip: "Vendre dans la baisse",
+    },
+    strategyHintPlex: {
+      cash: "Ne rien faire : 1 PLEX reste 1 PLEX.",
+      hold: "Vendre tout le PLEX la première semaine, racheter à la fin.",
+      maCross: "Vendre quand la moyenne 4 sem. croise la 13 sem. à la baisse ; racheter au croisement à la hausse.",
+      bollinger: "Vendre au-dessus de la bande haute (13 sem., 2σ), racheter sous la bande basse.",
+      shortDip: "Vendre quand le prix est 15 % sous son plus haut sur 26 sem. ; racheter 20 % sous le prix de vente.",
+    },
+    verdictPlex: {
+      best: "Meilleure — {{best}} : {{result}} PLEX sur {{trades}} allers-retours après frais.",
+      hold: "« Vendre et garder les ISK » ({{hold}} PLEX) n'est pas pire que le trading actif ({{best}}).",
+      holdOnly:
+        "Le trading actif a perdu (meilleure — {{best}} : {{result}}) ; seul « vendre et garder les ISK » a donné plus de PLEX : {{hold}}.",
+      none: "Aucune stratégie ne finit avec plus de PLEX que de simplement le garder (meilleure — {{best}} : {{result}}). D'après cet historique, parier sur la baisse ne rapporte pas.",
+    },
     period: {
       label: "Période analysée",
       m3: "3 mois",
@@ -600,17 +619,21 @@ const fr: Resource = {
       noTicks: "pas encore d'instantanés",
     },
     backtest: {
+      fewTrades: "Seulement {{n}} allers-retours sur la période — trop peu pour s'y fier.",
+      base: "Je détiens",
+      resultIn: "Résultat, {{cur}}",
+      breakEvenDown:
+        "Frais {{fee}} % : en détenant du PLEX, le prix doit baisser d'au moins {{be}} % pour vendre et racheter autant (l'achat est sans frais).",
       title: "Le trading vaut-il la peine ?",
       breakEven: "Frais {{fee}} % : le prix doit bouger d'au moins {{be}} % rien que pour rentrer dans ses frais.",
       defaultFees: "(l'interrupteur « Frais » est désactivé — taxe 12 % + courtier 1 %)",
       strategy: "Stratégie",
-      result: "Résultat",
       trades: "Allers-retours",
       openAtEnd: "Dernière position encore ouverte — évaluée au prix actuel moins les frais",
       winRate: "Gagnants",
       drawdown: "Baisse max.",
       footnote:
-        "Backtest sur l'historique hebdomadaire {{from}} – {{to}} : achat au prix moyen de la semaine, vente au même prix moins les frais, tout depuis 1 ISK. Les moyennes hebdomadaires sont lissées — les vrais pics et creux sont plus profonds. Le passé ne garantit pas l'avenir.",
+        "Backtest sur l'historique hebdomadaire {{from}} – {{to}} : achat au prix moyen de la semaine, vente au même prix moins les frais, tout depuis 1 {{cur}}. Les moyennes hebdomadaires sont lissées — les vrais pics et creux sont plus profonds. Le passé ne garantit pas l'avenir.",
     },
     strategy: {
       cash: "Garder les ISK",

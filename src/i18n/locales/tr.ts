@@ -534,6 +534,25 @@ const tr: Resource = {
     unavailable: "Geri bildirim şu anda kullanılamıyor.",
   },
   plex: {
+    strategyPlex: {
+      cash: "PLEX tut",
+      hold: "Sat ve ISK tut",
+      shortDip: "Düşüşte sat",
+    },
+    strategyHintPlex: {
+      cash: "Hiçbir şey yapma: 1 PLEX 1 PLEX kalır.",
+      hold: "Tüm PLEX'i ilk hafta sat, sonunda geri al.",
+      maCross: "4 haftalık ortalama 13 haftalığı aşağı kestiğinde sat; yukarı kestiğinde geri al.",
+      bollinger: "Üst bandın (13 hf, 2σ) üstünde sat, alt bandın altında geri al.",
+      shortDip: "Fiyat 26 haftalık zirvenin %15 altına inince sat; satış fiyatının %20 altında geri al.",
+    },
+    verdictPlex: {
+      best: "En iyisi — {{best}}: komisyonlardan sonra {{trades}} turda {{result}} PLEX.",
+      hold: "«Sat ve ISK tut» ({{hold}} PLEX) aktif ticaretten ({{best}}) kötü değil.",
+      holdOnly:
+        "Aktif ticaret kaybettirdi (en iyisi — {{best}}: {{result}}); daha fazla PLEX'i yalnızca «sat ve ISK tut» verdi: {{hold}}.",
+      none: "Hiçbir strateji PLEX'i sadece tutmaktan daha fazla PLEX ile bitmedi (en iyisi — {{best}}: {{result}}). Bu geçmişe göre düşüşe oynamak kazandırmıyor.",
+    },
     period: {
       label: "Analiz dönemi",
       m3: "3 ay",
@@ -599,17 +618,21 @@ const tr: Resource = {
       noTicks: "henüz kendi anlık görüntümüz yok",
     },
     backtest: {
+      fewTrades: "Dönemde yalnızca {{n}} tur — güvenmek için çok az.",
+      base: "Elimde",
+      resultIn: "Sonuç, {{cur}}",
+      breakEvenDown:
+        "Komisyon %{{fee}}: PLEX tutarken, satıp aynı miktarı geri almak için fiyatın ≥ %{{be}} düşmesi gerekir (alış komisyonsuz).",
       title: "Ticarete değer mi",
       breakEven: "Komisyon %{{fee}}: sadece başa baş için fiyatın ≥ %{{be}} hareket etmesi gerekir.",
       defaultFees: "(«Komisyonlar» anahtarı kapalı — %12 vergi + %1 aracı)",
       strategy: "Strateji",
-      result: "Sonuç",
       trades: "Tur",
       openAtEnd: "Son pozisyon hâlâ açık — mevcut fiyattan komisyon düşülerek değerlendi",
       winRate: "Kârlı",
       drawdown: "Maks. düşüş",
       footnote:
-        "Haftalık geçmiş üzerinde backtest {{from}} – {{to}}: haftanın ortalama fiyatından alış, aynısından komisyon düşülerek satış, hepsi 1 ISK ile. Haftalık ortalamalar yumuşatılmıştır — gerçek tepe ve dipler daha derindir. Geçmiş geleceği garanti etmez.",
+        "Haftalık geçmiş üzerinde backtest {{from}} – {{to}}: haftanın ortalama fiyatından alış, aynısından komisyon düşülerek satış, hepsi 1 {{cur}} ile. Haftalık ortalamalar yumuşatılmıştır — gerçek tepe ve dipler daha derindir. Geçmiş geleceği garanti etmez.",
     },
     strategy: {
       cash: "ISK tut",

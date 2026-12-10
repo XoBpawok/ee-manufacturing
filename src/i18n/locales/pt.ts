@@ -534,6 +534,25 @@ const pt: Resource = {
     unavailable: "O feedback está indisponível no momento.",
   },
   plex: {
+    strategyPlex: {
+      cash: "Manter PLEX",
+      hold: "Vender e manter ISK",
+      shortDip: "Vender na queda",
+    },
+    strategyHintPlex: {
+      cash: "Não fazer nada: 1 PLEX continua 1 PLEX.",
+      hold: "Vender todo o PLEX na primeira semana, recomprar no fim.",
+      maCross: "Vender quando a média de 4 sem. cruza a de 13 para baixo; recomprar ao cruzar para cima.",
+      bollinger: "Vender acima da banda superior (13 sem., 2σ), recomprar abaixo da inferior.",
+      shortDip: "Vender quando o preço está 15% abaixo da máxima de 26 sem.; recomprar 20% abaixo do preço de venda.",
+    },
+    verdictPlex: {
+      best: "Melhor — {{best}}: {{result}} PLEX em {{trades}} ciclos após taxas.",
+      hold: "«Vender e manter ISK» ({{hold}} PLEX) não é pior que negociar ativamente ({{best}}).",
+      holdOnly:
+        "A negociação ativa perdeu (melhor — {{best}}: {{result}}); só «vender e manter ISK» deu mais PLEX: {{hold}}.",
+      none: "Nenhuma estratégia terminou com mais PLEX do que simplesmente mantê-lo (melhor — {{best}}: {{result}}). Por este histórico, apostar na queda não compensa.",
+    },
     period: {
       label: "Período de análise",
       m3: "3 m",
@@ -598,17 +617,21 @@ const pt: Resource = {
       noTicks: "ainda sem instantâneos nossos",
     },
     backtest: {
+      fewTrades: "Só {{n}} ciclos no período — poucos demais para confiar.",
+      base: "Tenho",
+      resultIn: "Resultado, {{cur}}",
+      breakEvenDown:
+        "Taxas {{fee}}%: com PLEX, o preço precisa cair ≥ {{be}}% para vender e recomprar a mesma quantidade (comprar não tem taxa).",
       title: "Vale a pena negociar?",
       breakEven: "Taxas {{fee}}%: o preço precisa mover ≥ {{be}}% só para empatar.",
       defaultFees: "(o interruptor «Taxas» está desligado — imposto 12% + corretagem 1%)",
       strategy: "Estratégia",
-      result: "Resultado",
       trades: "Ciclos",
       openAtEnd: "A última posição ainda está aberta — avaliada ao preço atual menos taxas",
       winRate: "Lucrativos",
       drawdown: "Queda máx.",
       footnote:
-        "Backtest no histórico semanal {{from}} – {{to}}: compra ao preço médio da semana, venda ao mesmo menos taxas, tudo a partir de 1 ISK. As médias semanais são suavizadas — picos e vales reais são mais profundos. O passado não garante o futuro.",
+        "Backtest no histórico semanal {{from}} – {{to}}: compra ao preço médio da semana, venda ao mesmo menos taxas, tudo a partir de 1 {{cur}}. As médias semanais são suavizadas — picos e vales reais são mais profundos. O passado não garante o futuro.",
     },
     strategy: {
       cash: "Manter ISK",

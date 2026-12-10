@@ -525,6 +525,24 @@ const ko: Resource = {
     unavailable: "피드백을 현재 사용할 수 없습니다.",
   },
   plex: {
+    strategyPlex: {
+      cash: "PLEX 보유",
+      hold: "팔고 ISK 보유",
+      shortDip: "하락 시 매도",
+    },
+    strategyHintPlex: {
+      cash: "아무것도 안 함: 1 PLEX는 1 PLEX.",
+      hold: "첫 주에 PLEX를 모두 팔고 마지막에 되산다.",
+      maCross: "4주 평균이 13주 평균을 하향 돌파하면 매도, 상향 돌파하면 재매수.",
+      bollinger: "상단 밴드(13주, 2σ) 위에서 매도, 하단 아래에서 재매수.",
+      shortDip: "가격이 26주 고점보다 15% 낮아지면 매도, 매도가보다 20% 낮을 때 재매수.",
+    },
+    verdictPlex: {
+      best: "최고 — {{best}}: 수수료 후 {{trades}}회전에 {{result}} PLEX.",
+      hold: "«팔고 ISK 보유»({{hold}} PLEX)가 적극적 거래({{best}})보다 나쁘지 않습니다.",
+      holdOnly: "적극적 거래는 손실(최고 — {{best}}: {{result}}); PLEX를 늘린 것은 «팔고 ISK 보유»뿐: {{hold}}.",
+      none: "PLEX를 그냥 보유하는 것보다 PLEX가 늘어난 전략이 없습니다(최고 — {{best}}: {{result}}). 이 기록상 하락에 거는 것은 이득이 없습니다.",
+    },
     period: {
       label: "분석 기간",
       m3: "3개월",
@@ -587,17 +605,21 @@ const ko: Resource = {
       noTicks: "아직 스냅샷이 없습니다",
     },
     backtest: {
+      fewTrades: "기간 중 회전이 {{n}}회뿐 — 믿기에는 너무 적습니다.",
+      base: "보유",
+      resultIn: "결과, {{cur}}",
+      breakEvenDown:
+        "수수료 {{fee}}%: PLEX를 보유한 경우, 팔고 같은 양을 되사려면 가격이 ≥ {{be}}% 떨어져야 합니다(매수는 수수료 없음).",
       title: "거래할 가치가 있을까",
       breakEven: "수수료 {{fee}}%: 본전이 되려면 가격이 ≥ {{be}}% 움직여야 합니다.",
       defaultFees: "(«수수료» 스위치 꺼짐 — 세금 12% + 중개 1% 적용)",
       strategy: "전략",
-      result: "결과",
       trades: "회전",
       openAtEnd: "마지막 포지션이 아직 열려 있음 — 현재가에서 수수료를 뺀 값으로 평가",
       winRate: "수익",
       drawdown: "최대 낙폭",
       footnote:
-        "주간 기록 {{from}} – {{to}} 백테스트: 주 평균가로 매수, 같은 가격에서 수수료를 빼고 매도, 1 ISK 전액. 주간 평균은 평활화되어 실제 고점과 저점은 더 깊습니다. 과거는 미래를 보장하지 않습니다.",
+        "주간 기록 {{from}} – {{to}} 백테스트: 주 평균가로 매수, 같은 가격에서 수수료를 빼고 매도, 1 {{cur}} 전액. 주간 평균은 평활화되어 실제 고점과 저점은 더 깊습니다. 과거는 미래를 보장하지 않습니다.",
     },
     strategy: {
       cash: "ISK 보유",

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { backtest, backtestAll, breakEven, verdict, type BacktestResult, type Strategy } from "./plexBacktest";
+import {
+  backtest,
+  backtestAll,
+  breakEven,
+  breakEvenDown,
+  verdict,
+  type BacktestResult,
+  type Strategy,
+} from "./plexBacktest";
 import type { PricePoint } from "./plexTypes";
 
 const WEEK = 7 * 86_400_000;
@@ -94,5 +102,47 @@ describe("verdict", () => {
   });
   it("nothing beats cash → none", () => {
     expect(verdict(set(0.9, 0.7, 0.4, 0.6)).kind).toBe("none");
+  });
+});
+
+describe("holding PLEX (betting on a fall)", () => {
+  it("a fall of exactly the fee breaks even: sell at p × (1 − fee), buy back fee-free", () => {
+    expect(breakEvenDown(0.13)).toBeCloseTo(0.13);
+  });
+
+  it("cash = keep the PLEX → 1 PLEX, no trades", () => {
+    expect(backtest(series([100, 50, 80]), 0.13, "cash", {}, "plex")).toMatchObject({
+      finalMultiple: 1,
+      trades: 0,
+      openAtEnd: false,
+    });
+  });
+
+  it("hold = sell at the start, keep the ISK: 100 → 50 doubles the PLEX minus the fee", () => {
+    const r = backtest(series([100, 70, 50]), 0.13, "hold", {}, "plex");
+    expect(r.finalMultiple).toBeCloseTo((100 * 0.87) / 50);
+    expect(r).toMatchObject({ trades: 1, openAtEnd: true, winRate: 1 });
+  });
+
+  it("shortDip sells after a 15% fall and buys back 20% lower", () => {
+    // max 100 → 80 is −20% (sell at 80 → 69.6 ISK); buy back at ≤ 64 → 60
+    const r = backtest(series([100, 100, 80, 70, 60, 65]), 0.13, "shortDip", { dipLookback: 4 }, "plex");
+    expect(r.finalMultiple).toBeCloseTo((80 * 0.87) / 60);
+    expect(r).toMatchObject({ trades: 1, openAtEnd: false, winRate: 1 });
+  });
+
+  it("equity is counted in PLEX: a rise while in ISK is a drawdown", () => {
+    const r = backtest(series([100, 200, 100]), 0.13, "hold", {}, "plex");
+    expect(r.maxDrawdown).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it("backtestAll for a PLEX holder: cash, hold, maCross, bollinger, shortDip", () => {
+    expect(backtestAll(sine(0.3), 0.13, "plex").map((r) => r.strategy)).toEqual([
+      "cash",
+      "hold",
+      "maCross",
+      "bollinger",
+      "shortDip",
+    ]);
   });
 });

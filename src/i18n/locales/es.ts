@@ -534,6 +534,26 @@ const es: Resource = {
     unavailable: "Los comentarios no están disponibles por ahora.",
   },
   plex: {
+    strategyPlex: {
+      cash: "Mantener PLEX",
+      hold: "Vender y mantener ISK",
+      shortDip: "Vender en la caída",
+    },
+    strategyHintPlex: {
+      cash: "No hacer nada: 1 PLEX sigue siendo 1 PLEX.",
+      hold: "Vender todo el PLEX la primera semana y recomprar al final.",
+      maCross: "Vender cuando la media de 4 sem. cruza a la baja la de 13; recomprar al cruzar al alza.",
+      bollinger: "Vender sobre la banda superior (13 sem., 2σ), recomprar bajo la inferior.",
+      shortDip:
+        "Vender cuando el precio está un 15% bajo el máximo de 26 sem.; recomprar un 20% bajo el precio de venta.",
+    },
+    verdictPlex: {
+      best: "Lo mejor — {{best}}: {{result}} PLEX en {{trades}} ciclos tras comisiones.",
+      hold: "«Vender y mantener ISK» ({{hold}} PLEX) no es peor que el comercio activo ({{best}}).",
+      holdOnly:
+        "El comercio activo perdió (la mejor — {{best}}: {{result}}); solo «vender y mantener ISK» dio más PLEX: {{hold}}.",
+      none: "Ninguna estrategia acabó con más PLEX que simplemente mantenerlo (la mejor — {{best}}: {{result}}). Según este historial, apostar a la baja no compensa.",
+    },
     period: {
       label: "Periodo de análisis",
       m3: "3 m",
@@ -598,17 +618,21 @@ const es: Resource = {
       noTicks: "aún no hay capturas nuestras",
     },
     backtest: {
+      fewTrades: "Solo {{n}} ciclos en el periodo: demasiado pocos para fiarse.",
+      base: "Tengo",
+      resultIn: "Resultado, {{cur}}",
+      breakEvenDown:
+        "Comisiones {{fee}}%: con PLEX, el precio debe caer ≥ {{be}}% para vender y recomprar la misma cantidad (comprar no tiene comisión).",
       title: "¿Vale la pena comerciar?",
       breakEven: "Comisiones {{fee}}%: el precio debe moverse ≥ {{be}}% solo para no perder.",
       defaultFees: "(el interruptor «Comisiones» está apagado — 12% de impuesto + 1% de bróker)",
       strategy: "Estrategia",
-      result: "Resultado",
       trades: "Ciclos",
       openAtEnd: "La última posición sigue abierta — valorada al precio actual menos comisiones",
       winRate: "Rentables",
       drawdown: "Caída máx.",
       footnote:
-        "Backtest sobre el historial semanal {{from}} – {{to}}: compra al precio medio de la semana, venta al mismo menos comisiones, todo desde 1 ISK. Las medias semanales están suavizadas — los picos y valles reales son más profundos. El pasado no garantiza el futuro.",
+        "Backtest sobre el historial semanal {{from}} – {{to}}: compra al precio medio de la semana, venta al mismo menos comisiones, todo desde 1 {{cur}}. Las medias semanales están suavizadas — los picos y valles reales son más profundos. El pasado no garantiza el futuro.",
     },
     strategy: {
       cash: "Mantener ISK",

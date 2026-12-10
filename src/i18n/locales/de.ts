@@ -536,6 +536,27 @@ const de: Resource = {
     unavailable: "Feedback ist derzeit nicht verfügbar.",
   },
   plex: {
+    strategyPlex: {
+      cash: "PLEX halten",
+      hold: "Verkaufen und ISK halten",
+      shortDip: "Im Fall verkaufen",
+    },
+    strategyHintPlex: {
+      cash: "Nichts tun: 1 PLEX bleibt 1 PLEX.",
+      hold: "Alle PLEX in der ersten Woche verkaufen, am Ende zurückkaufen.",
+      maCross:
+        "Verkaufen, wenn das 4-Wochen-Mittel das 13-Wochen-Mittel nach unten kreuzt; zurückkaufen beim Kreuzen nach oben.",
+      bollinger: "Über dem oberen Band (13 Wo., 2σ) verkaufen, unter dem unteren zurückkaufen.",
+      shortDip:
+        "Verkaufen, sobald der Preis 15% unter dem 26-Wochen-Hoch liegt; 20% unter dem Verkaufspreis zurückkaufen.",
+    },
+    verdictPlex: {
+      best: "Am besten — {{best}}: {{result}} PLEX über {{trades}} Runden nach Gebühren.",
+      hold: "„Verkaufen und ISK halten“ ({{hold}} PLEX) ist nicht schlechter als aktiver Handel ({{best}}).",
+      holdOnly:
+        "Aktiver Handel verlor (beste — {{best}}: {{result}}); mehr PLEX brachte nur „Verkaufen und ISK halten“: {{hold}}.",
+      none: "Keine Strategie endete mit mehr PLEX als einfaches Halten (beste — {{best}}: {{result}}). Laut diesem Verlauf lohnt sich die Wette auf fallende Preise nicht.",
+    },
     period: {
       label: "Analysezeitraum",
       m3: "3 Mon.",
@@ -601,17 +622,21 @@ const de: Resource = {
       noTicks: "noch keine eigenen Schnappschüsse",
     },
     backtest: {
+      fewTrades: "Nur {{n}} Runden im Zeitraum — zu wenige, um sich darauf zu verlassen.",
+      base: "Ich halte",
+      resultIn: "Ergebnis, {{cur}}",
+      breakEvenDown:
+        "Gebühren {{fee}}%: Wer PLEX hält, braucht einen Preisrückgang von ≥ {{be}}%, um zu verkaufen und gleich viel zurückzukaufen (Kauf gebührenfrei).",
       title: "Lohnt sich der Handel?",
       breakEven: "Gebühren {{fee}}%: Der Preis muss sich um ≥ {{be}}% bewegen, nur um plus/minus null zu erreichen.",
       defaultFees: "(Schalter „Gebühren“ aus — 12% Steuer + 1% Makler)",
       strategy: "Strategie",
-      result: "Ergebnis",
       trades: "Runden",
       openAtEnd: "Letzte Position noch offen — bewertet zum aktuellen Preis minus Gebühren",
       winRate: "Profitabel",
       drawdown: "Max. Drawdown",
       footnote:
-        "Backtest auf dem Wochenverlauf {{from}} – {{to}}: Kauf zum Wochendurchschnitt, Verkauf dazu minus Gebühren, alles ab 1 ISK. Wochenmittel sind geglättet — echte Spitzen und Täler sind tiefer. Vergangenheit garantiert keine Zukunft.",
+        "Backtest auf dem Wochenverlauf {{from}} – {{to}}: Kauf zum Wochendurchschnitt, Verkauf dazu minus Gebühren, alles ab 1 {{cur}}. Wochenmittel sind geglättet — echte Spitzen und Täler sind tiefer. Vergangenheit garantiert keine Zukunft.",
     },
     strategy: {
       cash: "ISK halten",

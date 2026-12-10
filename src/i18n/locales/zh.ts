@@ -509,6 +509,24 @@ const zh: Resource = {
     unavailable: "反馈暂时不可用。",
   },
   plex: {
+    strategyPlex: {
+      cash: "持有 PLEX",
+      hold: "卖出并持有 ISK",
+      shortDip: "下跌时卖出",
+    },
+    strategyHintPlex: {
+      cash: "什么都不做：1 PLEX 仍是 1 PLEX。",
+      hold: "第一周卖出全部 PLEX，最后买回。",
+      maCross: "4 周均线下穿 13 周均线时卖出；上穿时买回。",
+      bollinger: "高于上轨（13 周，2σ）卖出，低于下轨买回。",
+      shortDip: "价格低于 26 周高点 15% 时卖出；在卖价下方 20% 买回。",
+    },
+    verdictPlex: {
+      best: "最佳 — {{best}}：扣除费用后 {{trades}} 轮 {{result}} PLEX。",
+      hold: "“卖出并持有 ISK”（{{hold}} PLEX）不比主动交易（{{best}}）差。",
+      holdOnly: "主动交易亏损（最佳 — {{best}}：{{result}}）；只有“卖出并持有 ISK”让 PLEX 变多：{{hold}}。",
+      none: "没有策略比单纯持有 PLEX 得到更多 PLEX（最佳 — {{best}}：{{result}}）。按此历史，押注下跌不划算。",
+    },
     period: {
       label: "分析时段",
       m3: "3 个月",
@@ -571,17 +589,20 @@ const zh: Resource = {
       noTicks: "尚无我们的快照",
     },
     backtest: {
+      fewTrades: "该时段仅 {{n}} 轮 — 太少，不足为凭。",
+      base: "我持有",
+      resultIn: "结果（{{cur}}）",
+      breakEvenDown: "费用 {{fee}}%：持有 PLEX 时，价格需下跌 ≥ {{be}}% 才能卖出并买回同样数量（买入无费用）。",
       title: "值得交易吗",
       breakEven: "费用 {{fee}}%：价格需变动 ≥ {{be}}% 才能保本。",
       defaultFees: "（“费用”开关关闭 — 使用 12% 税 + 1% 经纪费）",
       strategy: "策略",
-      result: "结果",
       trades: "轮次",
       openAtEnd: "最后的仓位仍未平仓 — 按当前价格扣除费用估值",
       winRate: "盈利",
       drawdown: "最大回撤",
       footnote:
-        "基于周度历史 {{from}} – {{to}} 的回测：按周均价买入，按同价扣除费用卖出，从 1 ISK 全仓。周均值经过平滑 — 真实的高点和低点更深。过去不代表未来。",
+        "基于周度历史 {{from}} – {{to}} 的回测：按周均价买入，按同价扣除费用卖出，从 1 {{cur}} 全仓。周均值经过平滑 — 真实的高点和低点更深。过去不代表未来。",
     },
     strategy: {
       cash: "持有 ISK",

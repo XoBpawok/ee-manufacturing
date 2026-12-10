@@ -527,6 +527,25 @@ const ja: Resource = {
     unavailable: "フィードバックは現在利用できません。",
   },
   plex: {
+    strategyPlex: {
+      cash: "PLEXを保持",
+      hold: "売ってISKを保持",
+      shortDip: "下落で売る",
+    },
+    strategyHintPlex: {
+      cash: "何もしない: 1 PLEX は 1 PLEX のまま。",
+      hold: "最初の週に PLEX をすべて売り、最後に買い戻す。",
+      maCross: "4週平均が13週平均を下抜けたら売り、上抜けたら買い戻す。",
+      bollinger: "上側バンド（13週, 2σ）を上回ったら売り、下側を下回ったら買い戻す。",
+      shortDip: "価格が26週高値から15%下がったら売り、売値の20%下で買い戻す。",
+    },
+    verdictPlex: {
+      best: "最良 — {{best}}: 手数料後 {{trades}} 往復で {{result}} PLEX。",
+      hold: "「売ってISKを保持」（{{hold}} PLEX）は積極的な取引（{{best}}）に劣りません。",
+      holdOnly:
+        "積極的な取引は損失（最良 — {{best}}: {{result}}）。PLEXが増えたのは「売ってISKを保持」のみ: {{hold}}。",
+      none: "PLEX をただ保持するより PLEX が増えた戦略はありません（最良 — {{best}}: {{result}}）。この履歴では下落に賭けても割に合いません。",
+    },
     period: {
       label: "分析期間",
       m3: "3か月",
@@ -589,17 +608,21 @@ const ja: Resource = {
       noTicks: "まだスナップショットがありません",
     },
     backtest: {
+      fewTrades: "期間中の往復は {{n}} 回のみ — 信頼するには少なすぎます。",
+      base: "保有",
+      resultIn: "結果（{{cur}}）",
+      breakEvenDown:
+        "手数料 {{fee}}%: PLEX を保有している場合、売って同数を買い戻すには価格が ≥ {{be}}% 下がる必要があります（購入は手数料なし）。",
       title: "取引する価値は？",
       breakEven: "手数料 {{fee}}%: 損益ゼロにするだけで価格が ≥ {{be}}% 動く必要があります。",
       defaultFees: "（「手数料」スイッチがオフ — 税 12% + 仲介 1% を使用）",
       strategy: "戦略",
-      result: "結果",
       trades: "往復",
       openAtEnd: "最後のポジションは未決済 — 現在価格から手数料を引いて評価",
       winRate: "勝率",
       drawdown: "最大ドローダウン",
       footnote:
-        "週次履歴 {{from}} – {{to}} でのバックテスト: 週平均価格で購入し、同価格から手数料を引いて売却、1 ISK から全額。週平均は平滑化されており、実際の山と谷はより深い。過去は未来を保証しません。",
+        "週次履歴 {{from}} – {{to}} でのバックテスト: 週平均価格で購入し、同価格から手数料を引いて売却、1 {{cur}} から全額。週平均は平滑化されており、実際の山と谷はより深い。過去は未来を保証しません。",
     },
     strategy: {
       cash: "ISKを保持",

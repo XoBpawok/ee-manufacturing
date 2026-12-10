@@ -535,6 +535,24 @@ const en: Resource = {
     unavailable: "Feedback is currently unavailable.",
   },
   plex: {
+    strategyPlex: {
+      cash: "Hold PLEX",
+      hold: "Sell and hold ISK",
+      shortDip: "Sell into the fall",
+    },
+    strategyHintPlex: {
+      cash: "Do nothing: 1 PLEX stays 1 PLEX.",
+      hold: "Sell all PLEX in the first week, buy back at the end.",
+      maCross: "Sell when the 4-week mean crosses below the 13-week one; buy back when it crosses above.",
+      bollinger: "Sell above the upper band (13 wk, 2σ), buy back below the lower one.",
+      shortDip: "Sell once the price is 15% below its 26-week high; buy back 20% below the sale price.",
+    },
+    verdictPlex: {
+      best: "Best — {{best}}: {{result}} PLEX over {{trades}} round trips after fees.",
+      hold: "“Sell and hold ISK” ({{hold}} PLEX) is no worse than active trading ({{best}}).",
+      holdOnly: "Active trading lost (best — {{best}}: {{result}}); only “sell and hold ISK” gave more PLEX: {{hold}}.",
+      none: "No strategy ended with more PLEX than just holding it (best — {{best}}: {{result}}). By this history, betting on a fall does not pay.",
+    },
     period: {
       label: "Analysis period",
       m3: "3 mo",
@@ -599,17 +617,21 @@ const en: Resource = {
       noTicks: "no snapshots of ours yet",
     },
     backtest: {
+      fewTrades: "Only {{n}} round trips in the period — too few to rely on.",
+      base: "I hold",
+      resultIn: "Result, {{cur}}",
+      breakEvenDown:
+        "Fees {{fee}}%: holding PLEX, the price must fall ≥ {{be}}% to sell and buy back as many (buying is fee-free).",
       title: "Is trading worth it",
       breakEven: "Fees {{fee}}%: the price must move ≥ {{be}}% just to break even.",
       defaultFees: "(the “Fees” switch is off — using 12% tax + 1% broker)",
       strategy: "Strategy",
-      result: "Result",
       trades: "Round trips",
       openAtEnd: "The last position is still open — valued at the current price minus fees",
       winRate: "Profitable",
       drawdown: "Max drawdown",
       footnote:
-        "Backtest on the weekly history {{from}} – {{to}}: buy at the week's average price, sell at it minus fees, all-in from 1 ISK. Weekly averages are smoothed — real peaks and dips are deeper. Past results don't guarantee the future.",
+        "Backtest on the weekly history {{from}} – {{to}}: buy at the week's average price, sell at it minus fees, all-in from 1 {{cur}}. Weekly averages are smoothed — real peaks and dips are deeper. Past results don't guarantee the future.",
     },
     strategy: {
       cash: "Hold ISK",

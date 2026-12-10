@@ -533,6 +533,25 @@ const pl: Resource = {
     unavailable: "Opinie są chwilowo niedostępne.",
   },
   plex: {
+    strategyPlex: {
+      cash: "Trzymać PLEX",
+      hold: "Sprzedaj i trzymaj ISK",
+      shortDip: "Sprzedaj na spadku",
+    },
+    strategyHintPlex: {
+      cash: "Nic nie robić: 1 PLEX zostaje 1 PLEX.",
+      hold: "Sprzedać cały PLEX w pierwszym tygodniu, odkupić na końcu.",
+      maCross: "Sprzedać, gdy średnia 4-tyg. przetnie 13-tyg. od góry; odkupić przy przecięciu od dołu.",
+      bollinger: "Sprzedać powyżej górnej wstęgi (13 tyg., 2σ), odkupić poniżej dolnej.",
+      shortDip: "Sprzedać, gdy cena jest 15% poniżej maksimum z 26 tyg.; odkupić 20% poniżej ceny sprzedaży.",
+    },
+    verdictPlex: {
+      best: "Najlepsza — {{best}}: {{result}} PLEX w {{trades}} cyklach po opłatach.",
+      hold: "„Sprzedaj i trzymaj ISK” ({{hold}} PLEX) nie jest gorsze od aktywnego handlu ({{best}}).",
+      holdOnly:
+        "Aktywny handel stracił (najlepsza — {{best}}: {{result}}); więcej PLEX dało tylko „sprzedaj i trzymaj ISK”: {{hold}}.",
+      none: "Żadna strategia nie dała więcej PLEX niż samo trzymanie (najlepsza — {{best}}: {{result}}). Według tej historii zakład na spadek się nie opłaca.",
+    },
     period: {
       label: "Okres analizy",
       m3: "3 mies.",
@@ -597,17 +616,21 @@ const pl: Resource = {
       noTicks: "brak jeszcze naszych zrzutów",
     },
     backtest: {
+      fewTrades: "Tylko {{n}} cykle w okresie — za mało, by na tym polegać.",
+      base: "Trzymam",
+      resultIn: "Wynik, {{cur}}",
+      breakEvenDown:
+        "Opłaty {{fee}}%: trzymając PLEX, cena musi spaść o ≥ {{be}}%, by sprzedać i odkupić tyle samo (zakup bez opłat).",
       title: "Czy warto handlować",
       breakEven: "Opłaty {{fee}}%: cena musi się zmienić o ≥ {{be}}%, żeby tylko wyjść na zero.",
       defaultFees: "(przełącznik „Opłaty” wyłączony — podatek 12% + broker 1%)",
       strategy: "Strategia",
-      result: "Wynik",
       trades: "Cykle",
       openAtEnd: "Ostatnia pozycja wciąż otwarta — wyceniona po bieżącej cenie minus opłaty",
       winRate: "Zyskowne",
       drawdown: "Maks. obsunięcie",
       footnote:
-        "Backtest na historii tygodniowej {{from}} – {{to}}: zakup po średniej cenie tygodnia, sprzedaż po niej minus opłaty, wszystko od 1 ISK. Średnie tygodniowe są wygładzone — prawdziwe szczyty i dołki są głębsze. Przeszłość nie gwarantuje przyszłości.",
+        "Backtest na historii tygodniowej {{from}} – {{to}}: zakup po średniej cenie tygodnia, sprzedaż po niej minus opłaty, wszystko od 1 {{cur}}. Średnie tygodniowe są wygładzone — prawdziwe szczyty i dołki są głębsze. Przeszłość nie gwarantuje przyszłości.",
     },
     strategy: {
       cash: "Trzymać ISK",
