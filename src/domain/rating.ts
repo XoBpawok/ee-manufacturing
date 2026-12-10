@@ -191,6 +191,26 @@ function makeTime(data: GameData, books: Books, overrides: Map<number, number>, 
 }
 
 /**
+ * Sell price of an item as the rating takes it: override, else (sellBasis "real") the lower of
+ * the cheapest order and the 7-day VWAP of tracked deals, or the cheapest order. null when
+ * there is neither an override nor a sell order.
+ */
+export function itemSellPrice(
+  itemId: number,
+  p: { books: Books; priceOverrides: Map<number, number>; sales?: SalesData | null; sellBasis?: "real" | "ask" },
+): { price: number; market: number | undefined; basis: "real" | "ask-fallback" | null; isOverride: boolean } | null {
+  const market = lowestAsk(p.books, itemId);
+  const override = p.priceOverrides.get(itemId);
+  if (override != null) return { price: override, market, basis: null, isOverride: true };
+  if (market == null) return null;
+  if (p.sellBasis === "real") {
+    const real = realSellPrice(market, p.sales?.real.get(itemId))!;
+    return { price: real.price, market, basis: real.basis, isOverride: false };
+  }
+  return { price: market, market, basis: null, isOverride: false };
+}
+
+/**
  * Ranks craftable items by craft profitability "down to raw materials".
  *
  * Cost = one run of the whole chain (runCost.ts): every craftable material is built, only
@@ -282,11 +302,11 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
   for (const [itemId, recipe] of data.recipeByItemId) {
     if (enabledCategories && !enabledCategories.has(recipe.categoryName)) continue;
     if (include && !include(recipe)) continue;
-    const market = lowestAsk(books, itemId);
-    if (market == null && !priceOverrides.has(itemId)) continue;
+    const sellInfo = itemSellPrice(itemId, { books, priceOverrides, sales, sellBasis });
+    if (!sellInfo) continue;
+    const market = sellInfo.market;
     const real = sales?.real.get(itemId);
-    const realSell = sellBasis === "real" && !priceOverrides.has(itemId) ? realSellPrice(market, real) : null;
-    const sell = priceOverrides.get(itemId) ?? realSell?.price ?? market!;
+    const sell = sellInfo.price;
     let cost = unitCost(itemId, priceOverrides);
     let craftTime = 0;
     let costMarket: number | null = null;
@@ -321,7 +341,7 @@ export function rankCraftProfits(params: RatingParams): CraftProfit[] {
       sellPrice: sell,
       sellPriceMarket: market ?? sell,
       sellIsOverride: priceOverrides.has(itemId),
-      realBasis: realSell?.basis ?? null,
+      realBasis: sellInfo.basis,
       realVwap7d: real?.vwap ?? null,
       realUnits7d: real?.units ?? 0,
       netSellPrice: netSell,

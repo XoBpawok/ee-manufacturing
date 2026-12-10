@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Recipe } from "../api/types";
 import { order, unlimitedBooks, type TestData } from "./testBooks";
 import type { Book } from "./orderbook";
-import { chainItemIds, rankCraftProfits, recipeCategories } from "./rating";
+import { chainItemIds, itemSellPrice, rankCraftProfits, recipeCategories } from "./rating";
 import { profitableRuns } from "./ratingLimit";
 
 function gameData(recipes: Recipe[], prices: [number, number][]): TestData {
@@ -829,5 +829,40 @@ describe("rankCraftProfits include", () => {
       include: (r) => r.groupName === "B",
     });
     expect(rows.map((r) => r.itemId)).toEqual([2]);
+  });
+});
+
+describe("itemSellPrice", () => {
+  const books = unlimitedBooks([[1, 100]]);
+  const sales = {
+    updatedAt: 0,
+    startedAt: 0,
+    items: new Map(),
+    prices: new Map(),
+    probable: new Map(),
+    real: new Map([[1, { vwap: 80, units: 3 }]]),
+  };
+  it("prefers an override", () => {
+    const p = itemSellPrice(1, { books, priceOverrides: new Map([[1, 120]]), sales, sellBasis: "real" });
+    expect(p).toMatchObject({ price: 120, isOverride: true });
+  });
+  it("takes the lower of the ask and the 7-day VWAP with the real basis", () => {
+    expect(itemSellPrice(1, { books, priceOverrides: new Map(), sales, sellBasis: "real" })).toEqual({
+      price: 80,
+      market: 100,
+      basis: "real",
+      isOverride: false,
+    });
+  });
+  it("falls back to the ask without deals", () => {
+    const p = itemSellPrice(1, { books, priceOverrides: new Map(), sales: null, sellBasis: "real" });
+    expect(p).toMatchObject({ price: 100, basis: "ask-fallback" });
+  });
+  it("uses the ask with the ask basis", () => {
+    const p = itemSellPrice(1, { books, priceOverrides: new Map(), sales, sellBasis: "ask" });
+    expect(p).toMatchObject({ price: 100, basis: null });
+  });
+  it("is null without orders or an override", () => {
+    expect(itemSellPrice(2, { books, priceOverrides: new Map(), sales })).toBeNull();
   });
 });
