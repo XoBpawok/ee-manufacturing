@@ -1,0 +1,31 @@
+name: PLEX ticks
+
+# Щогодини: увесь стакан PLEX → рядок у Supabase plex_ticks (сторінка «PLEX» читає їх наживо).
+# Не на :00 — GitHub затримує запуски на початку години.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plex
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # Лише вбудовані модулі Node і локальні .mjs — npm ci не потрібен.
+      - name: Fetch PLEX order book
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/fetch-plex.mjs

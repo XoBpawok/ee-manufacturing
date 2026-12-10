@@ -1,7 +1,10 @@
 // Pure logic of the hourly PLEX job (scripts/fetch-plex.mjs): one row of plex_ticks from the whole sell book.
 // Sales between runs as in sales-tracker.mjs: increase of a known order's (entered − remaining), or the whole
 // `sold` of an order issued after the previous run; a vanished order younger than EXPIRY_GUARD_S → probable.
-// The book is complete (every page), so no has_more exceptions are needed.
+// echoes.mobi's paging cannot pass a price level holding more than one page of orders (it repeats that page with
+// has_more), so the live book may end at a `cutoff` price: everything unseen costs at least that much. `fill` stays
+// exact; units/orders come from the (older) summary when it is larger; orders at or above the cutoff that are not
+// visible now are kept in the state, not taken for probable sales.
 
 import { EXPIRY_GUARD_S } from "./sales-tracker.mjs";
 
@@ -44,11 +47,13 @@ function fillPrice(sorted, depth) {
 
 /**
  * @param {{ typeId: number, nowIso: string, orders: RawOrder[] | null, complete: boolean, stale: boolean,
+ *   cutoff?: number | null, supply?: { units: number, orders: number } | null,
  *   prev: PrevOrders | null, prevAt: string | null }} p
+ *   complete — paging ended (has_more false, or stalled at `cutoff`); supply — player units/orders of the summary
  * @returns {{ tick: PlexTickRow, nextOrders: PrevOrders | null }}
  *   nextOrders null = keep the previous state (book incomplete or stale)
  */
-export function buildTick({ typeId, nowIso, orders, complete, stale, prev, prevAt }) {
+export function buildTick({ typeId, nowIso, orders, complete, stale, cutoff = null, supply = null, prev, prevAt }) {
   const book = (orders ?? []).filter(isPlayerSell).sort((a, b) => a.price - b.price);
   const full = complete && orders != null;
   /** @type {PlexTickRow} */
@@ -67,8 +72,11 @@ export function buildTick({ typeId, nowIso, orders, complete, stale, prev, prevA
   if (!full) return { tick, nextOrders: null };
 
   tick.fill = Object.fromEntries(FILL_DEPTHS.map((d) => [String(d), fillPrice(book, d)]));
-  tick.units = book.reduce((s, o) => s + o.vol_remaining, 0);
-  tick.orders = book.length;
+  tick.units = Math.max(
+    supply?.units ?? 0,
+    book.reduce((s, o) => s + o.vol_remaining, 0),
+  );
+  tick.orders = Math.max(supply?.orders ?? 0, book.length);
   if (stale) return { tick, nextOrders: null };
 
   /** @type {PrevOrders} */
@@ -90,8 +98,14 @@ export function buildTick({ typeId, nowIso, orders, complete, stale, prev, prevA
     isk += delta * price;
   }
   let probable = 0;
-  for (const [id, [, issued, , remaining]] of Object.entries(prev)) {
-    if (nextOrders[id] || issued < 0 || nowS - issued >= EXPIRY_GUARD_S) continue;
+  for (const [id, before] of Object.entries(prev)) {
+    if (nextOrders[id]) continue;
+    const [, issued, price, remaining] = before;
+    if (cutoff != null && price >= cutoff) {
+      nextOrders[id] = before; // beyond the visible book, not gone
+      continue;
+    }
+    if (issued < 0 || nowS - issued >= EXPIRY_GUARD_S) continue;
     probable += remaining;
   }
   tick.sold = sold;

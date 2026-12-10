@@ -20,7 +20,7 @@ const order = (o: O) => ({
   vol_entered_unlimited: false,
 });
 
-const base = { typeId: 28007000000, nowIso: iso(0), complete: true, stale: false };
+const base = { typeId: 28007000000, nowIso: iso(0), complete: true, stale: false, cutoff: null, supply: null };
 
 describe("buildTick", () => {
   it("first run: ask/fill/units set, sold null, nextOrders built", () => {
@@ -110,5 +110,26 @@ describe("buildTick", () => {
     expect(tick.units).toBe(10);
     expect(tick.orders).toBe(1);
     expect(Object.keys(nextOrders ?? {})).toEqual(["3"]);
+  });
+
+  it("units/orders = the larger of summary supply and the visible book", () => {
+    const orders = [order({ id: 1, price: 10, rem: 60, entered: 60, issued: -5 })];
+    const big = buildTick({ ...base, orders, supply: { units: 500, orders: 9 }, prev: null, prevAt: null }).tick;
+    expect(big).toMatchObject({ units: 500, orders: 9 });
+    const small = buildTick({ ...base, orders, supply: { units: 5, orders: 0 }, prev: null, prevAt: null }).tick;
+    expect(small).toMatchObject({ units: 60, orders: 1 });
+  });
+
+  it("paging stalled at a cutoff: vanished orders at or above it are kept, not probable", () => {
+    const orders = [order({ id: 1, price: 10, rem: 50, entered: 50, issued: -5 })];
+    const prev = {
+      1: [0, sec(-5), 10, 50] as [number, number, number, number],
+      2: [0, sec(-24), 20, 40] as [number, number, number, number], // at the cutoff: just not visible now
+      3: [0, sec(-24), 12, 30] as [number, number, number, number], // below it: vanished → probable
+    };
+    const { tick, nextOrders } = buildTick({ ...base, cutoff: 20, orders, prev, prevAt: iso(-1) });
+    expect(tick.probable).toBe(30);
+    expect(nextOrders?.[2]).toEqual(prev[2]);
+    expect(nextOrders?.[3]).toBeUndefined();
   });
 });
