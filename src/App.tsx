@@ -4,6 +4,7 @@ import {
   BankOutlined,
   CalculatorOutlined,
   CloseOutlined,
+  DollarOutlined,
   ExperimentOutlined,
   FallOutlined,
   InboxOutlined,
@@ -29,6 +30,7 @@ const NAV_HEIGHT = 56;
 function navKey(pathname: string): string {
   return pathname === "/rating" ||
     pathname === "/cheap" ||
+    pathname === "/plex" ||
     pathname === "/skills" ||
     pathname === "/facility" ||
     pathname === "/stock"
@@ -51,6 +53,7 @@ export default function App() {
     { key: "/", icon: <CalculatorOutlined />, label: t("nav.calculator") },
     { key: "/rating", icon: <TrophyOutlined />, label: t("nav.rating") },
     { key: "/cheap", icon: <FallOutlined />, label: t("nav.cheap") },
+    { key: "/plex", icon: <DollarOutlined />, label: t("nav.plex") },
     { key: "/skills", icon: <ExperimentOutlined />, label: t("nav.skills") },
     { key: "/facility", icon: <BankOutlined />, label: t("nav.facility") },
     { key: "/stock", icon: <InboxOutlined />, label: t("nav.stock") },
@@ -163,6 +166,7 @@ export default function App() {
                     onClick={() => navigate(it.key)}
                     style={{
                       flex: 1,
+                      minWidth: 0, // shrink below the label: with 7 tabs they no longer fit a phone
                       border: 0,
                       background: "transparent",
                       color: active ? "#1677ff" : "rgba(255,255,255,0.75)",
