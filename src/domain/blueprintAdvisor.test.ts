@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameData, Recipe } from "../api/types";
 import { order, unlimitedBooks } from "./testBooks";
 import type { Book, Books } from "./orderbook";
-import { adviseBlueprints, type AdvisorAction, type BlueprintAdvice } from "./blueprintAdvisor";
+import { adviseBlueprints, advisorRefreshRoots, type AdvisorAction, type BlueprintAdvice } from "./blueprintAdvisor";
 
 const mk = (over: Partial<Recipe> & Pick<Recipe, "itemId" | "materials">): Recipe => ({
   name: `Item ${over.itemId}`,
@@ -185,5 +185,12 @@ describe("adviseBlueprints upgrade plan", () => {
     expect(up?.kind === "upgrade" && up.plan).toEqual([
       expect.objectContaining({ kind: "build", productId: 3, runs: expect.closeTo(0.4) }),
     ]);
+  });
+});
+
+describe("advisorRefreshRoots", () => {
+  it("covers every upgrade target and its product, not only chosen ones", () => {
+    const d = gameData([product1, product3, upgrade(5)]);
+    expect(new Set(advisorRefreshRoots(d, [T]))).toEqual(new Set([T, 1, U, 3]));
   });
 });

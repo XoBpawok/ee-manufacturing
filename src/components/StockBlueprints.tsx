@@ -8,7 +8,12 @@ import type { ColumnsType } from "antd/es/table";
 import { iconUrl, type GameData } from "../api/types";
 import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
 import { loadSales } from "../api/sales";
-import { adviseBlueprints, type AdvisorAction, type BlueprintAdvice } from "../domain/blueprintAdvisor";
+import {
+  adviseBlueprints,
+  advisorRefreshRoots,
+  type AdvisorAction,
+  type BlueprintAdvice,
+} from "../domain/blueprintAdvisor";
 import { formatISK, formatQuantity } from "../domain/format";
 import { salesPerDay, type Books } from "../domain/orderbook";
 import { chainItemIds } from "../domain/rating";
@@ -204,16 +209,19 @@ export function StockBlueprints({ data: rawData }: { data: GameData }) {
     [data],
   );
 
-  const refreshIds = useMemo(() => {
-    if (!data) return [];
-    const roots = new Set<number>();
-    for (const r of rows) {
-      roots.add(r.blueprintId);
-      roots.add(r.productId);
-      for (const a of r.actions) if (a.kind === "upgrade") roots.add(a.targetId);
-    }
-    return chainItemIds(data, roots);
-  }, [data, rows]);
+  const refreshIds = useMemo(
+    () =>
+      data
+        ? chainItemIds(
+            data,
+            advisorRefreshRoots(
+              data,
+              rows.map((r) => r.blueprintId),
+            ),
+          )
+        : [],
+    [data, rows],
+  );
   const refresh = useCallback(async () => {
     const { failed } = await refreshSomeBooks(refreshIds);
     if (failed > 0) void message.warning(t("rating.liveFailedSome", { count: failed }));

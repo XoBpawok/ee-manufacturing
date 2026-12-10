@@ -90,9 +90,8 @@ interface Allocation {
   profit: number;
 }
 
-export function adviseBlueprints(p: AdvisorParams): BlueprintAdvice[] {
-  const { data, books, priceOverrides, levels, stock, sales, saleFee, sellBasis } = p;
-
+/** Manufacture blueprint → its product, and → the reverse recipes that take it as the relic. */
+function advisorIndex(data: GameData): { productOf: Map<number, number>; upgradesOf: Map<number, Upgrade[]> } {
   const productOf = new Map<number, number>();
   for (const r of data.recipeByItemId.values()) {
     if (r.kind === "manufacture" && r.blueprintId !== 0) productOf.set(r.blueprintId, r.itemId);
@@ -107,6 +106,31 @@ export function adviseBlueprints(p: AdvisorParams): BlueprintAdvice[] {
       upgradesOf.set(m.id, list);
     }
   }
+  return { productOf, upgradesOf };
+}
+
+/**
+ * Items whose prices drive the advice for these blueprints: each blueprint, its product, and every
+ * upgrade target (chosen or not, down the chain) with its product — roots for chainItemIds.
+ */
+export function advisorRefreshRoots(data: GameData, blueprintIds: Iterable<number>): number[] {
+  const { productOf, upgradesOf } = advisorIndex(data);
+  const roots = new Set<number>();
+  const visit = (bp: number, depth: number) => {
+    if (roots.has(bp)) return;
+    roots.add(bp);
+    const product = productOf.get(bp);
+    if (product != null) roots.add(product);
+    if (depth < MAX_DEPTH) for (const u of upgradesOf.get(bp) ?? []) visit(u.targetId, depth + 1);
+  };
+  for (const bp of blueprintIds) visit(bp, 0);
+  return [...roots];
+}
+
+export function adviseBlueprints(p: AdvisorParams): BlueprintAdvice[] {
+  const { data, books, priceOverrides, levels, stock, sales, saleFee, sellBasis } = p;
+
+  const { productOf, upgradesOf } = advisorIndex(data);
 
   const netPrice = (itemId: number): number | null => {
     const s = itemSellPrice(itemId, { books, priceOverrides, sales, sellBasis });
