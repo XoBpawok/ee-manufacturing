@@ -220,7 +220,11 @@ export function useCalculator(): Calculator {
     if (Number.isFinite(n) && n > 0) return n;
     return loadRootItemId() ?? NAGLFAR_ITEM_ID;
   });
-  const [desiredQty, setDesiredQty] = useState(1);
+  // Quantity passed along with the item (#/?item=<id>&qty=<n>, e.g. from the stock blueprints tab).
+  const [desiredQty, setDesiredQty] = useState(() => {
+    const n = Math.floor(Number(searchParams.get("qty")));
+    return Number.isFinite(n) && n >= 1 ? n : 1;
+  });
   const profile = useSkillProfile();
   const [customLevels, setCustomLevels] = useState<Map<string, number> | null>(null);
   const skillLevels = customLevels ?? profile.levels;
