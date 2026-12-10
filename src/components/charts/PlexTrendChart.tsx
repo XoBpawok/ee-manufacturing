@@ -146,7 +146,7 @@ export function PlexTrendChart({
         width="100%"
         role="img"
         aria-label={labels.price}
-        style={{ maxWidth: W, userSelect: "none", cursor: "crosshair", display: "block" }}
+        style={{ userSelect: "none", cursor: "crosshair", display: "block" }}
         onMouseMove={onMove}
         onMouseLeave={() => setHover(null)}
       >

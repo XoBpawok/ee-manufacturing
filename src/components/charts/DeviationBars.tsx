@@ -36,12 +36,7 @@ export function DeviationBars({ buckets, label, samples, noData, labelEvery = 1,
   const zero = y(0);
   const h = hover != null ? buckets[hover] : null;
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      role="img"
-      style={{ maxWidth: W, display: "block", userSelect: "none" }}
-    >
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" style={{ display: "block", userSelect: "none" }}>
       {[m / 1.15, 0, -m / 1.15].map((v) => (
         <g key={v}>
           <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? GREY : GRID} />
