@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backtest, backtestAll, breakEven } from "./plexBacktest";
+import { backtest, backtestAll, breakEven, verdict, type BacktestResult, type Strategy } from "./plexBacktest";
 import type { PricePoint } from "./plexTypes";
 
 const WEEK = 7 * 86_400_000;
@@ -64,5 +64,35 @@ describe("backtestAll", () => {
       "bollinger",
       "dip",
     ]);
+  });
+});
+
+describe("verdict", () => {
+  const r = (strategy: Strategy, finalMultiple: number): BacktestResult => ({
+    strategy,
+    finalMultiple,
+    trades: 1,
+    winRate: null,
+    maxDrawdown: 0,
+    openAtEnd: false,
+  });
+  const set = (hold: number, ma: number, bb: number, dip: number) => [
+    r("cash", 1),
+    r("hold", hold),
+    r("maCross", ma),
+    r("bollinger", bb),
+    r("dip", dip),
+  ];
+  it("an active strategy beats cash and hold → best", () => {
+    expect(verdict(set(1.1, 1.3, 0.9, 1.2))).toMatchObject({ kind: "best", best: { strategy: "maCross" } });
+  });
+  it("hold beats every active strategy that made money → hold", () => {
+    expect(verdict(set(1.5, 1.3, 0.9, 1.2)).kind).toBe("hold");
+  });
+  it("active strategies all lose but hold made money → holdOnly", () => {
+    expect(verdict(set(1.03, 0.69, 0.4, 0.6))).toMatchObject({ kind: "holdOnly", best: { strategy: "maCross" } });
+  });
+  it("nothing beats cash → none", () => {
+    expect(verdict(set(0.9, 0.7, 0.4, 0.6)).kind).toBe("none");
   });
 });

@@ -124,3 +124,31 @@ export function backtest(weekly: PricePoint[], fee: number, s: Strategy, over: P
 export function backtestAll(weekly: PricePoint[], fee: number): BacktestResult[] {
   return STRATEGIES.map((s) => backtest(weekly, fee, s));
 }
+
+export type VerdictKind = "best" | "hold" | "holdOnly" | "none";
+
+/**
+ * Plain-words answer: an active strategy (maCross / bollinger / dip) beat both cash and hold → "best"; one made
+ * money but hold did at least as well → "hold"; all active ones lost but hold made money → "holdOnly"; else "none".
+ * `best` = the best active strategy.
+ */
+export function verdict(results: BacktestResult[]): {
+  kind: VerdictKind;
+  best: BacktestResult | null;
+  hold: BacktestResult | null;
+} {
+  const hold = results.find((r) => r.strategy === "hold") ?? null;
+  const best = results
+    .filter((r) => r.strategy !== "cash" && r.strategy !== "hold")
+    .reduce<BacktestResult | null>((b, r) => (!b || r.finalMultiple > b.finalMultiple ? r : b), null);
+  const holdGain = hold ? hold.finalMultiple : 0;
+  const kind: VerdictKind =
+    best && best.finalMultiple > 1
+      ? holdGain >= best.finalMultiple
+        ? "hold"
+        : "best"
+      : holdGain > 1
+        ? "holdOnly"
+        : "none";
+  return { kind, best, hold };
+}
