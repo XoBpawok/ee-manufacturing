@@ -8,6 +8,9 @@
 
 import { EXPIRY_GUARD_S } from "./sales-tracker.mjs";
 
+/** A sell order lives 7 days. */
+const ORDER_LIFE_S = 7 * 86_400;
+
 /** Depths (units) of the average buy price in `fill`. */
 export const FILL_DEPTHS = [100, 1000, 10000];
 
@@ -102,7 +105,8 @@ export function buildTick({ typeId, nowIso, orders, complete, stale, cutoff = nu
     if (nextOrders[id]) continue;
     const [, issued, price, remaining] = before;
     if (cutoff != null && price >= cutoff) {
-      nextOrders[id] = before; // beyond the visible book, not gone
+      // Beyond the visible book, not gone — until it is older than an order can live (then it expired or sold).
+      if (issued < 0 || nowS - issued < ORDER_LIFE_S) nextOrders[id] = before;
       continue;
     }
     if (issued < 0 || nowS - issued >= EXPIRY_GUARD_S) continue;

@@ -132,4 +132,17 @@ describe("buildTick", () => {
     expect(nextOrders?.[2]).toEqual(prev[2]);
     expect(nextOrders?.[3]).toBeUndefined();
   });
+
+  it("orders carried beyond the cutoff are dropped once older than an order's 7-day life", () => {
+    const orders = [order({ id: 1, price: 10, rem: 50, entered: 50, issued: -5 })];
+    const prev = {
+      1: [0, sec(-5), 10, 50] as [number, number, number, number],
+      2: [0, sec(-24), 20, 40] as [number, number, number, number],
+      3: [0, sec(-7 * 24 - 1), 20, 40] as [number, number, number, number], // expired by now
+    };
+    const { tick, nextOrders } = buildTick({ ...base, cutoff: 20, orders, prev, prevAt: iso(-1) });
+    expect(nextOrders?.[2]).toEqual(prev[2]);
+    expect(nextOrders?.[3]).toBeUndefined();
+    expect(tick.probable).toBe(0);
+  });
 });
