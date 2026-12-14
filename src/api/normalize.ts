@@ -195,6 +195,7 @@ export function normalizeGameData(raw: RawBundle): GameData {
       list.push(name);
       if (!skillByName.has(name)) {
         skillByName.set(name, {
+          id: s.skill_id,
           name,
           efficiency: s.material_reduction_per_level,
           time: s.time_fraction_per_level,
@@ -214,7 +215,7 @@ export function normalizeGameData(raw: RawBundle): GameData {
       if (!name || money.length === 0) continue;
       list.push(name);
       const known = skillByName.get(name);
-      if (!known) skillByName.set(name, { name, efficiency: [], time: [], money });
+      if (!known) skillByName.set(name, { id: s.skill_id, name, efficiency: [], time: [], money });
       else if (!known.money) known.money = money;
     }
     moneySkillsByAttr.set(attr, list);
@@ -236,7 +237,13 @@ export function normalizeGameData(raw: RawBundle): GameData {
       }
       list.push(name);
       if (!skillByName.has(name)) {
-        skillByName.set(name, { name, efficiency: [], time: s.time_fraction_per_level, rate: s.rate_per_level });
+        skillByName.set(name, {
+          id: s.skill_id,
+          name,
+          efficiency: [],
+          time: s.time_fraction_per_level,
+          rate: s.rate_per_level,
+        });
       }
     }
     rateSkillsByAttr.set(attr, list);

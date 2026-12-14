@@ -35,6 +35,8 @@ const FILES = {
   "facilities.json": "buildings",
   // Weekly average trade prices — only a reference for the cheap-orders page.
   "prices.json": "prices",
+  // Skill ranks (→ skill points) for the skills value page.
+  "skills_catalog.json": "categories",
 };
 
 async function exists(path) {
@@ -87,6 +89,67 @@ async function fetchPlexHistory() {
   }
 }
 
+const SKILL_JOBS = "skill-jobs.json";
+const JOB_ATTRS = { "Max Manufacturing Jobs": "m", "Max Reverse Engineering Jobs": "r" };
+
+/**
+ * Extra job slots industry skills give (e.g. Frigate Manufacture V: +2 manufacturing jobs) — only in
+ * echoes.mobi /api/v1/skills/{id}. Writes {id: {m, r}} (per level, totals) for skills with a bonus.
+ * A failure only warns — the page then counts no line bonuses.
+ */
+async function fetchSkillJobs() {
+  try {
+    const { readFile } = await import("node:fs/promises");
+    const read = async (f) => JSON.parse(await readFile(join(OUT_DIR, f), "utf8"));
+    const skills = await read("skills.json");
+    const reSkills = await read("re-skills.json");
+    const ids = new Set();
+    for (const group of [skills.by_material_attr, skills.by_money_attr ?? {}, reSkills.by_rate_attr])
+      for (const def of Object.values(group)) for (const s of def.skills) ids.add(s.skill_id);
+    const queue = [...ids];
+    const out = {};
+    let failed = 0;
+    const worker = async () => {
+      for (let id = queue.shift(); id != null; id = queue.shift()) {
+        try {
+          let skill;
+          for (let attempt = 0; ; attempt++) {
+            try {
+              const res = await fetch(`https://echoes.mobi/api/v1/skills/${id}`, {
+                headers: { Accept: "application/json", "User-Agent": UA },
+                signal: AbortSignal.timeout(30_000),
+              });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              skill = await res.json();
+              break;
+            } catch (err) {
+              if (attempt >= 4) throw err;
+              await new Promise((r) => setTimeout(r, 1500 * 2 ** attempt)); // rate limit: back off
+            }
+          }
+          const jobs = { m: [0, 0, 0, 0, 0], r: [0, 0, 0, 0, 0] };
+          let any = false;
+          for (const e of skill.effects ?? []) {
+            const key = JOB_ATTRS[e.attribute?.name];
+            if (!key || !Array.isArray(e.per_level)) continue;
+            jobs[key] = e.per_level.map((v) => Number(v) || 0);
+            any ||= jobs[key].some((v) => v !== 0);
+          }
+          if (any) out[id] = jobs;
+        } catch {
+          failed++;
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: 2 }, worker));
+    if (failed > ids.size / 2) throw new Error(`${failed}/${ids.size} requests failed`);
+    await writeFile(join(OUT_DIR, SKILL_JOBS), JSON.stringify(out));
+    console.log(`fetch-data: ${SKILL_JOBS} ← ${Object.keys(out).length} skills with job bonuses (${failed} failed)`);
+  } catch (err) {
+    console.warn(`fetch-data: warning — ${SKILL_JOBS} not fetched: ${err.message}`);
+  }
+}
+
 async function main() {
   const ifMissing = process.argv.includes("--if-missing");
   await mkdir(OUT_DIR, { recursive: true });
@@ -96,6 +159,7 @@ async function main() {
     if (present.every(Boolean)) {
       console.log("fetch-data: all files present, skipping (--if-missing)");
       if (!(await exists(join(OUT_DIR, PLEX_HISTORY)))) await fetchPlexHistory();
+      if (!(await exists(join(OUT_DIR, SKILL_JOBS)))) await fetchSkillJobs();
       return;
     }
   }
@@ -106,6 +170,7 @@ async function main() {
     console.log(`fetch-data: ${file} ← ${text.length} bytes`);
   }
   await fetchPlexHistory();
+  await fetchSkillJobs();
 }
 
 main().catch((err) => {

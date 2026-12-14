@@ -44,6 +44,7 @@ export interface Recipe {
 }
 
 export interface Skill {
+  id?: number; // echoes.mobi skill_id (absent in hand-built test data)
   name: string;
   efficiency: number[]; // % quantity reduction, index 0..4 = level 1..5
   time: number[]; // time-reduction multiplier, index 0..4 = level 1..5
