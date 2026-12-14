@@ -29,6 +29,7 @@ function navKey(pathname: string): string {
     pathname === "/cheap" ||
     pathname === "/plex" ||
     pathname === "/skills" ||
+    pathname === "/skills-value" ||
     pathname === "/facility" ||
     pathname === "/stock"
     ? pathname

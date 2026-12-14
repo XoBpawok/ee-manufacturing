@@ -488,6 +488,14 @@ describe("blueprint craft (craftable блюпрінт через реверс)",
     expect(sum.grandTotal).toBe(sum.totalBuyCost + sum.totalJobCost + sum.totalBlueprintCost);
   });
 
+  it("splits job time by recipe kind", () => {
+    const params = bpParams(new Set([60, 2]));
+    const s = summarizeTree(buildTree(params), params);
+    expect(s.manufactureTime + s.reverseTime).toBe(s.totalTime);
+    expect(s.reverseTime).toBeGreaterThan(0);
+    expect(s.manufactureTime).toBeGreaterThan(0);
+  });
+
   it("реверс-рецепт не нараховує вартість власного блюпрінта", () => {
     const params = { ...bpParams(new Set()), rootItemId: 60 };
     const tree = buildTree(params);

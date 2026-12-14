@@ -425,6 +425,8 @@ export interface TreeSummary {
   producedQty: number;
   unitCraftCost: number; // grandTotal / producedQty — compare THIS with the unit market price
   totalTime: number;
+  manufactureTime: number; // part of totalTime spent in manufacture jobs
+  reverseTime: number; // part of totalTime spent in reverse-engineering jobs (their own queues in game)
   buyFinishedCost: number | null; // cost to buy desiredQty finished items (null = not enough on the market)
   /**
    * buyFinishedCost − unitCraftCost × desiredQty: what crafting the asked quantity saves over
@@ -449,6 +451,8 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
   let totalJobCost = 0;
   let totalBlueprintCost = 0;
   let totalTime = 0;
+  let manufactureTime = 0;
+  let reverseTime = 0;
 
   // Units bought off the market: blueprints into their own bucket, the rest into the list.
   // `factor` = runs / attempts of the reverse jobs above (1 = none): the no-failure share.
@@ -503,6 +507,8 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
       if (node.partialBuyQty > 0) addBought(node, node.partialBuyQty, node.buyCost, true, factor);
       totalJobCost += node.jobCost;
       totalTime += node.jobTime;
+      if (node.recipeKind === "reverse") reverseTime += node.jobTime;
+      else manufactureTime += node.jobTime;
       const recipe = params.data.recipeByItemId.get(node.itemId);
       if (recipe) {
         for (const s of [...recipe.skills, ...(recipe.moneySkills ?? [])]) {
@@ -569,6 +575,8 @@ export function summarizeTree(root: BuildNode, params: TreeParams): TreeSummary 
     producedQty,
     unitCraftCost: grandTotal / producedQty,
     totalTime,
+    manufactureTime,
+    reverseTime,
     savings:
       buyFinishedCost != null && unpricedItems.length === 0 ? buyFinishedCost - (grandTotal / producedQty) * qty : null,
     buyFinishedCost,

@@ -1,4 +1,5 @@
 import type { Resource } from "./uk";
+import en from "./en";
 
 // Polish
 const pl: Resource = {
@@ -8,6 +9,7 @@ const pl: Resource = {
     cheap: "Tanie zlecenia",
     plex: "PLEX",
     skills: "Umiejętności",
+    skillsValue: en.nav.skillsValue, // not translated (user, 2026-12-14)
     settings: "Ustawienia",
     manualPricesHint:
       "Włączone — możesz wpisać własne ceny (wspólne dla wszystkich), zastępują rynkowe. Wyłączone — wszystkie ceny z aktywnych zleceń.",
@@ -688,6 +690,7 @@ const pl: Resource = {
       best: "Najlepsza — {{best}}: {{result}} w {{trades}} cyklach po opłatach.",
     },
   },
+  skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };
 
 export default pl;

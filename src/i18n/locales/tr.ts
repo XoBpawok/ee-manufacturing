@@ -1,4 +1,5 @@
 import type { Resource } from "./uk";
+import en from "./en";
 
 // Turkish
 const tr: Resource = {
@@ -8,6 +9,7 @@ const tr: Resource = {
     cheap: "Ucuz emirler",
     plex: "PLEX",
     skills: "Beceriler",
+    skillsValue: en.nav.skillsValue, // not translated (user, 2026-12-14)
     settings: "Ayarlar",
     manualPricesHint:
       "Açık — kendi fiyatlarınızı girebilirsiniz (herkesle ortak); pazar fiyatlarının yerine geçer. Kapalı — tüm fiyatlar canlı emirlerden.",
@@ -691,6 +693,7 @@ const tr: Resource = {
       best: "En iyisi — {{best}}: komisyonlardan sonra {{trades}} turda {{result}}.",
     },
   },
+  skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };
 
 export default tr;
