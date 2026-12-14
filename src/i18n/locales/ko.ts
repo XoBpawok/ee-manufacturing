@@ -1,4 +1,5 @@
 import type { Resource } from "./uk";
+import en from "./en";
 
 // Korean
 const ko: Resource = {
@@ -8,6 +9,7 @@ const ko: Resource = {
     cheap: "저가 주문",
     plex: "PLEX",
     skills: "스킬",
+    skillsValue: en.nav.skillsValue, // not translated (user, 2026-12-14)
     settings: "설정",
     manualPricesHint:
       "켜짐 — 직접 가격을 입력할 수 있으며(모두와 공유) 시장 가격을 대체합니다. 꺼짐 — 모든 가격은 실시간 시장 주문에서.",
@@ -677,6 +679,7 @@ const ko: Resource = {
       best: "최고 — {{best}}: 수수료 후 {{trades}}회전에 {{result}}.",
     },
   },
+  skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };
 
 export default ko;

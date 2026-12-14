@@ -2,6 +2,7 @@ import {
   BankOutlined,
   ExperimentOutlined,
   InboxOutlined,
+  RiseOutlined,
   SettingOutlined,
   ThunderboltOutlined,
 } from "@ant-design/icons";
@@ -16,7 +17,7 @@ import { ThemeControl } from "./ThemeControl";
 
 const { Text } = Typography;
 
-/** Header gear "Advanced": rarely used pages (skills, structure, stock) and settings (language, theme, calculator
+/** Header gear "Advanced": rarely used pages (skills, skills value, structure, stock) and settings (language, theme, calculator
  *  auto-optimization, manual prices).
  *  A dot on the gear marks a non-default auto-optimization / manual prices. */
 export function AdvancedControl({ label = false }: { label?: boolean }) {
@@ -27,7 +28,7 @@ export function AdvancedControl({ label = false }: { label?: boolean }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   // Its pages left the header menu: the gear lights up on them instead.
-  const onPage = ["/skills", "/facility", "/stock"].includes(pathname);
+  const onPage = ["/skills", "/skills-value", "/facility", "/stock"].includes(pathname);
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
 
@@ -66,6 +67,7 @@ export function AdvancedControl({ label = false }: { label?: boolean }) {
     <Space direction="vertical" size="middle" style={{ width: 300 }}>
       <Space direction="vertical" size={8} style={{ width: "100%" }}>
         {page("/skills", <ExperimentOutlined />, t("nav.skills"))}
+        {page("/skills-value", <RiseOutlined />, t("nav.skillsValue"))}
         {page("/facility", <BankOutlined />, t("nav.facility"))}
         {page("/stock", <InboxOutlined />, t("nav.stock"))}
       </Space>

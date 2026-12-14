@@ -21,6 +21,8 @@ interface SkillProfile {
   levels: SkillLevels;
   /** Stable content key of `levels` (for memo deps / caches). */
   levelsKey: string;
+  /** The player has set at least one level (otherwise every skill counts as 5). */
+  isSet: boolean;
   setLevel: (name: string, level: number) => void;
   setLevels: (levels: SkillLevels) => void;
 }
@@ -48,7 +50,10 @@ export function SkillProfileProvider({ children }: { children: ReactNode }) {
   const setLevels = useCallback((next: SkillLevels) => setLevelsState(new Map(next)), []);
   const levelsKey = useMemo(() => skillLevelsKey(levels), [levels]);
 
-  const value = useMemo(() => ({ levels, levelsKey, setLevel, setLevels }), [levels, levelsKey, setLevel, setLevels]);
+  const value = useMemo(
+    () => ({ levels, levelsKey, isSet: levels.size > 0, setLevel, setLevels }),
+    [levels, levelsKey, setLevel, setLevels],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
