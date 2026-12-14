@@ -12,6 +12,7 @@ const en: Resource = {
     manualPricesHint:
       "On — you can enter your own prices (shared by everyone); they replace market prices. Off — every price comes from live market orders.",
     manualPrices: "Manual prices",
+    advanced: "Advanced",
     calculator: "Calculator",
     rating: "Top profitable",
   },
@@ -84,10 +85,9 @@ const en: Resource = {
     runsNote: "1 run = {{out}} units · runs: {{runs}} → makes {{produced}}",
     runsRounded: "Ingredients and cost are for {{produced}} units: a run cannot be split.",
     autoOptimize: "Auto-optimize",
+    autoOff: "Auto-optimize off",
     autoTooltip:
       "Automatically pick the cheaper option: buy or craft (including reverse engineering) for each component",
-    auto: "auto",
-    manual: "manual",
     skillsShow: "Show",
     skillsHide: "Hide",
     skillsCustomTag: "custom",

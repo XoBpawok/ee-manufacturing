@@ -1,4 +1,4 @@
-import { Alert, Button, Card, Col, Collapse, InputNumber, Row, Space, Spin, Switch, Tooltip, Typography } from "antd";
+import { Alert, Button, Card, Col, Collapse, InputNumber, Row, Space, Spin, Tag, Tooltip, Typography } from "antd";
 import { CloseOutlined, ExperimentOutlined, ReloadOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import { ItemSelector } from "../components/ItemSelector";
 import { SkillsPanel } from "../components/SkillsPanel";
@@ -124,19 +124,6 @@ export function CalculatorPage() {
                 />
               </Space>
               <Space direction="vertical" size={2}>
-                <Text type="secondary">
-                  <ThunderboltOutlined /> {t("calc.autoOptimize")}
-                </Text>
-                <Tooltip title={t("calc.autoTooltip")}>
-                  <Switch
-                    checked={calc.auto}
-                    onChange={calc.setAuto}
-                    checkedChildren={t("calc.auto")}
-                    unCheckedChildren={t("calc.manual")}
-                  />
-                </Tooltip>
-              </Space>
-              <Space direction="vertical" size={2}>
                 <Text type="secondary">{t("calc.skillsTitle")}</Text>
                 <Button
                   icon={<ExperimentOutlined />}
@@ -149,6 +136,13 @@ export function CalculatorPage() {
                 </Button>
               </Space>
               {calc.data && <FacilityBadge data={calc.data} itemId={calc.rootItemId} />}
+              {!calc.auto && (
+                <Tooltip title={t("calc.autoTooltip")}>
+                  <Tag color="orange" icon={<ThunderboltOutlined />}>
+                    {t("calc.autoOff")}
+                  </Tag>
+                </Tooltip>
+              )}
             </Space>
           </Card>
 

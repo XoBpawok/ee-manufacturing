@@ -12,6 +12,7 @@ const ko: Resource = {
     manualPricesHint:
       "켜짐 — 직접 가격을 입력할 수 있으며(모두와 공유) 시장 가격을 대체합니다. 꺼짐 — 모든 가격은 실시간 시장 주문에서.",
     manualPrices: "수동 가격",
+    advanced: "고급",
     calculator: "계산기",
     rating: "수익 상위",
   },
@@ -82,9 +83,8 @@ const ko: Resource = {
     runsNote: "1회 = {{out}}개 · 횟수: {{runs}} → {{produced}}개 생산",
     runsRounded: "재료와 비용은 {{produced}}개 기준입니다(1회 생산은 나눌 수 없음).",
     autoOptimize: "자동 최적화",
+    autoOff: "자동 최적화 꺼짐",
     autoTooltip: "각 구성품에 대해 더 저렴한 옵션(구매 또는 제작, 리버스 엔지니어링 포함)을 자동으로 선택합니다",
-    auto: "자동",
-    manual: "수동",
     skillsShow: "보기",
     skillsHide: "숨기기",
     skillsCustomTag: "사용자",

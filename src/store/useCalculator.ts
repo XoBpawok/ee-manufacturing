@@ -17,6 +17,7 @@ import { usePrices } from "./usePrices";
 import { useMarketBooks } from "./useMarketBooks";
 import { useCorpBooks } from "./corpStock";
 import { corpUnits } from "../domain/corpStock";
+import { useAutoOptimize } from "./autoOptimize";
 import { NO_OVERRIDES, useManualPrices } from "./manualPrices";
 import type { PriceEntry } from "../api/prices";
 import { useSkillProfile } from "./skillProfile";
@@ -230,7 +231,7 @@ export function useCalculator(): Calculator {
   const skillLevels = customLevels ?? profile.levels;
   const [materialEfficiency, setMaterialEfficiency] = useState<number | null>(null);
   const [manualBuildSet, setManualBuildSet] = useState<Set<number>>(new Set());
-  const [auto, setAuto] = useState(true); // auto-optimize by default
+  const { auto, setAuto } = useAutoOptimize(); // global, set in the header's "Advanced" popover
   const [ownedMarks, setOwnedMarks] = useState<Map<number, number>>(new Map());
   const myStock = useMyStock();
   const stockOwned = myStock.enabled ? myStock.stock : null;

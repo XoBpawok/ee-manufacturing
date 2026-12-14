@@ -12,6 +12,7 @@ const de: Resource = {
     manualPricesHint:
       "An — eigene Preise eingeben (für alle geteilt); sie ersetzen Marktpreise. Aus — alle Preise aus Live-Marktaufträgen.",
     manualPrices: "Manuelle Preise",
+    advanced: "Erweitert",
     calculator: "Rechner",
     rating: "Top-Profitabel",
   },
@@ -85,10 +86,9 @@ const de: Resource = {
     runsNote: "1 Lauf = {{out}} Stk. · Läufe: {{runs}} → ergibt {{produced}} Stk.",
     runsRounded: "Zutaten und Kosten gelten für {{produced}} Stk.: ein Lauf ist nicht teilbar.",
     autoOptimize: "Auto-Optimierung",
+    autoOff: "Auto-Optimierung aus",
     autoTooltip:
       "Automatisch die günstigere Option wählen: kaufen oder herstellen (inkl. Reverse Engineering) für jede Komponente",
-    auto: "auto",
-    manual: "manuell",
     skillsShow: "Anzeigen",
     skillsHide: "Ausblenden",
     skillsCustomTag: "eigene",

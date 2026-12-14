@@ -12,6 +12,7 @@ const it: Resource = {
     manualPricesHint:
       "Attivo — puoi inserire prezzi tuoi (condivisi); sostituiscono quelli di mercato. Spento — tutti i prezzi dagli ordini live.",
     manualPrices: "Prezzi manuali",
+    advanced: "Avanzate",
     calculator: "Calcolatore",
     rating: "Più redditizi",
   },
@@ -85,10 +86,9 @@ const it: Resource = {
     runsNote: "1 ciclo = {{out}} pz · cicli: {{runs}} → produce {{produced}}",
     runsRounded: "Ingredienti e costo per {{produced}} pz: un ciclo non si divide.",
     autoOptimize: "Auto-ottimizza",
+    autoOff: "Auto-ottimizzazione disattivata",
     autoTooltip:
       "Scegli automaticamente l'opzione più economica: comprare o costruire (incluso il reverse engineering) per ogni componente",
-    auto: "auto",
-    manual: "manuale",
     skillsShow: "Mostra",
     skillsHide: "Nascondi",
     skillsCustomTag: "personali",

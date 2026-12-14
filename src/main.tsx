@@ -8,6 +8,7 @@ import { blockRussianFederation } from "./geo/blockRussia";
 import App from "./App";
 import { ThemeProvider } from "./store/theme";
 import { ManualPricesProvider } from "./store/manualPrices";
+import { AutoOptimizeProvider } from "./store/autoOptimize";
 import { SaleFeesProvider } from "./store/saleFees";
 import { CorpStockProvider } from "./store/corpStock";
 import { MyStockProvider } from "./store/myStock";
@@ -28,29 +29,31 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ThemeProvider>
       <ManualPricesProvider>
-        <CorpStockProvider>
-          <MyStockProvider>
-            <SaleFeesProvider>
-              <SkillProfileProvider>
-                <FacilityProfileProvider>
-                  <HashRouter>
-                    <Routes>
-                      <Route path="/" element={<App />}>
-                        <Route index element={<CalculatorPage />} />
-                        <Route path="rating" element={<RatingPage />} />
-                        <Route path="cheap" element={<CheapOrdersPage />} />
-                        <Route path="plex" element={<PlexPage />} />
-                        <Route path="skills" element={<SkillsPage />} />
-                        <Route path="facility" element={<FacilityPage />} />
-                        <Route path="stock" element={<StockPage />} />
-                      </Route>
-                    </Routes>
-                  </HashRouter>
-                </FacilityProfileProvider>
-              </SkillProfileProvider>
-            </SaleFeesProvider>
-          </MyStockProvider>
-        </CorpStockProvider>
+        <AutoOptimizeProvider>
+          <CorpStockProvider>
+            <MyStockProvider>
+              <SaleFeesProvider>
+                <SkillProfileProvider>
+                  <FacilityProfileProvider>
+                    <HashRouter>
+                      <Routes>
+                        <Route path="/" element={<App />}>
+                          <Route index element={<CalculatorPage />} />
+                          <Route path="rating" element={<RatingPage />} />
+                          <Route path="cheap" element={<CheapOrdersPage />} />
+                          <Route path="plex" element={<PlexPage />} />
+                          <Route path="skills" element={<SkillsPage />} />
+                          <Route path="facility" element={<FacilityPage />} />
+                          <Route path="stock" element={<StockPage />} />
+                        </Route>
+                      </Routes>
+                    </HashRouter>
+                  </FacilityProfileProvider>
+                </SkillProfileProvider>
+              </SaleFeesProvider>
+            </MyStockProvider>
+          </CorpStockProvider>
+        </AutoOptimizeProvider>
       </ManualPricesProvider>
     </ThemeProvider>
   </React.StrictMode>,

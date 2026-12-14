@@ -12,6 +12,7 @@ const tr: Resource = {
     manualPricesHint:
       "Açık — kendi fiyatlarınızı girebilirsiniz (herkesle ortak); pazar fiyatlarının yerine geçer. Kapalı — tüm fiyatlar canlı emirlerden.",
     manualPrices: "Elle fiyatlar",
+    advanced: "Gelişmiş",
     calculator: "Hesaplayıcı",
     rating: "En kârlılar",
   },
@@ -85,10 +86,9 @@ const tr: Resource = {
     runsNote: "1 çalışma = {{out}} adet · çalışma: {{runs}} → {{produced}} adet çıkar",
     runsRounded: "Malzemeler ve maliyet {{produced}} adet için: bir çalışma bölünemez.",
     autoOptimize: "Otomatik optimize",
+    autoOff: "Otomatik optimizasyon kapalı",
     autoTooltip:
       "Her bileşen için daha ucuz seçeneği (satın alma veya üretim, tersine mühendislik dahil) otomatik olarak seç",
-    auto: "otomatik",
-    manual: "manuel",
     skillsShow: "Göster",
     skillsHide: "Gizle",
     skillsCustomTag: "özel",

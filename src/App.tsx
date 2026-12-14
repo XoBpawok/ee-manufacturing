@@ -1,27 +1,22 @@
 import { useEffect, useState } from "react";
-import { Button, ConfigProvider, Drawer, Grid, Layout, Menu, Space, Switch, Tooltip, Typography, theme } from "antd";
+import { Button, ConfigProvider, Drawer, Grid, Layout, Menu, Space, Typography, theme } from "antd";
 import {
-  BankOutlined,
   CalculatorOutlined,
   CloseOutlined,
   DollarOutlined,
-  ExperimentOutlined,
   FallOutlined,
-  InboxOutlined,
   MenuOutlined,
   TrophyOutlined,
 } from "@ant-design/icons";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { antdLocaleFor } from "./i18n/languages";
-import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { LanguagePrompt } from "./components/LanguagePrompt";
 import { FeedbackButton } from "./components/FeedbackButton";
 import { SaleFeesControl } from "./components/SaleFeesControl";
 import { CorpStockControl } from "./components/CorpStockControl";
 import { MyStockControl } from "./components/MyStockControl";
-import { ThemeControl } from "./components/ThemeControl";
-import { useManualPrices } from "./store/manualPrices";
+import { AdvancedControl } from "./components/AdvancedControl";
 import { useTheme } from "./store/theme";
 
 const { Header, Content } = Layout;
@@ -44,7 +39,6 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const { manual, setManual } = useManualPrices();
   const { dark } = useTheme();
   const screens = Grid.useBreakpoint();
   // Before the first measurement every breakpoint is undefined: assume desktop.
@@ -57,27 +51,7 @@ export default function App() {
     { key: "/rating", icon: <TrophyOutlined />, label: t("nav.rating") },
     { key: "/cheap", icon: <FallOutlined />, label: t("nav.cheap") },
     { key: "/plex", icon: <DollarOutlined />, label: t("nav.plex") },
-    { key: "/skills", icon: <ExperimentOutlined />, label: t("nav.skills") },
-    { key: "/facility", icon: <BankOutlined />, label: t("nav.facility") },
-    { key: "/stock", icon: <InboxOutlined />, label: t("nav.stock") },
   ];
-  const manualSwitch = (
-    <Tooltip title={t("nav.manualPricesHint")}>
-      <label
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 8,
-          color: "rgba(255,255,255,0.85)",
-          whiteSpace: "nowrap",
-          cursor: "pointer",
-        }}
-      >
-        <Switch size="small" checked={manual} onChange={setManual} />
-        {t("nav.manualPrices")}
-      </label>
-    </Tooltip>
-  );
 
   useEffect(() => {
     document.title = `EVE Echoes — ${t("nav.calculator")}`;
@@ -133,12 +107,10 @@ export default function App() {
                 items={navItems}
                 style={{ flex: 1, minWidth: 0 }}
               />
-              {manualSwitch}
               <CorpStockControl />
               <MyStockControl />
               <SaleFeesControl />
-              <LanguageSwitcher />
-              <ThemeControl />
+              <AdvancedControl />
             </>
           )}
         </Header>
@@ -206,12 +178,10 @@ export default function App() {
               }}
             >
               <Space direction="vertical" size="large">
-                {manualSwitch}
                 <CorpStockControl />
                 <MyStockControl />
                 <SaleFeesControl />
-                <LanguageSwitcher />
-                <ThemeControl />
+                <AdvancedControl label />
               </Space>
             </Drawer>
           </>

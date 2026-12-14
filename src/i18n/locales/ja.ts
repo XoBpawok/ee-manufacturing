@@ -12,6 +12,7 @@ const ja: Resource = {
     manualPricesHint:
       "オン — 自分の価格を入力でき（全員で共有）、市場価格の代わりに使われます。オフ — すべての価格はライブ注文から。",
     manualPrices: "手動価格",
+    advanced: "詳細設定",
     calculator: "計算機",
     rating: "高収益ランキング",
   },
@@ -82,10 +83,9 @@ const ja: Resource = {
     runsNote: "1回 = {{out}}個 · 回数: {{runs}} → {{produced}}個",
     runsRounded: "材料とコストは{{produced}}個分です（1回の生産は分割できません）。",
     autoOptimize: "自動最適化",
+    autoOff: "自動最適化オフ",
     autoTooltip:
       "各コンポーネントについて、購入か製造（リバースエンジニアリングを含む）のうち安い方を自動的に選択します",
-    auto: "自動",
-    manual: "手動",
     skillsShow: "表示",
     skillsHide: "隠す",
     skillsCustomTag: "カスタム",

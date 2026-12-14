@@ -254,7 +254,7 @@ Naglfar → 13 Capital Ship Components → кожен компонент — з 
 
 ### Ручні ціни (глобальний перемикач)
 
-Перемикач «Ручні ціни» в шапці (`ManualPricesProvider`, `localStorage` `ec-manufacturing:manualPrices:v1`,
+Перемикач «Ручні ціни» — у поповері-шестерні «Додатково» в шапці (`AdvancedControl`, разом з авто-оптимізацією; крапка на шестерні — не за замовчуванням) (`ManualPricesProvider`, `localStorage` `ec-manufacturing:manualPrices:v1`,
 за замовчуванням **вимкнено**). Вимкнено — override'и ігноруються, ціни лише для читання. Увімкнено — поля цін
 редагуються, override має пріоритет (фіксована ціна, необмежена кількість), ринкова (найдешевший ордер)
 показується поряд. Override'и зберігаються **виключно в Supabase** (таблиця `prices`) — спільні для всіх і для
@@ -430,7 +430,7 @@ Manufacture-job споживає блюпрінт (один на спробу, �
   (`item_reverse_engineering`, `item_id` = id блюпрінта, напр. `60701000201`), тож блюпрінт стає звичайним
   reverse-job; його датакори/debris ідуть у матеріали (`totalBuyCost`), а сам job — у `totalJobCost`.
 
-Авто-оптимізація (`computeOptimalBuildSet`; у калькуляторі **увімкнена за замовчуванням** з 2026-12-06, стан не зберігається) для manufacture-рецептів сама обирає дешевше — купити чи
+Авто-оптимізація (`computeOptimalBuildSet`; у калькуляторі **увімкнена за замовчуванням** з 2026-12-06; перемикач — лише в «Додатково» в шапці, глобальний `AutoOptimizeProvider`, `localStorage` `ec-manufacturing:autoOptimize:v1`, рішення користувача 2026-12-14; вимкнено → тег «Авто-оптимізацію вимкнено» в калькуляторі) для manufacture-рецептів сама обирає дешевше — купити чи
 крафтити блюпрінт. **Реверс блюпрінтів НЕ споживає** (він їх виробляє), тому для `kind === "reverse"`
 блюпрінт-вартість = 0 у `tree.ts`, `optimize.ts` і `rating.ts` (інакше було само-посилання
 `blueprintId === itemId`, що хибно нараховувало ринкову ціну блюпрінта на його ж крафт).
@@ -467,7 +467,7 @@ indeterminate і «N/M». Стан — набір **вимкнених** клю�
 
 ## Тема: світла / темна (рішення користувача 2026-12-10)
 
-Перемикач у шапці (`ThemeControl`; на мобільному — у шухляді налаштувань): «Системна» (за замовч.) / «Світла» / «Темна».
+Перемикач (`ThemeControl`, Segmented) — у поповері-шестерні «Додатково» в шапці разом з мовою (`LanguageSwitcher`), авто-оптимізацією й ручними цінами (рішення користувача 2026-12-14): «Системна» (за замовч.) / «Світла» / «Темна».
 `ThemeProvider` (`store/theme.tsx`, `localStorage` `ec-manufacturing:theme:v1`) слухає `prefers-color-scheme` наживо;
 ставить `data-theme` і `color-scheme` на `<html>` (inline-скрипт у `index.html` робить це до першого малювання — без
 білого спалаху). `App.tsx`: `ConfigProvider` з `theme.darkAlgorithm` / `defaultAlgorithm`. Шапка й нижня панель
@@ -507,7 +507,7 @@ Capital Ship Manufacture (×3 тири) 1,2,3,4,5      0,0,-0.03,-0.06,-0.1
 
 ## Станція, модулі, корп. технології (рішення користувача 2026-12-08)
 
-Окрема сторінка **«Станція»** (`#/facility`, `pages/FacilityPage.tsx` → `components/FacilityCard.tsx`), профіль `store/facilityProfile.tsx`
+Окрема сторінка **«Станція»** (посилання — у шестерні «Додатково» в шапці разом зі «Скілами» і «Складом», рішення 2026-12-14; `#/facility`, `pages/FacilityPage.tsx` → `components/FacilityCard.tsx`), профіль `store/facilityProfile.tsx`
 (`localStorage` `ec-manufacturing:facility:v1`: `{building, levels: {key: тир/рівень}}`). **За замовчуванням — Keepstar
 користувача** (скриншот 2026-12-01): Assembly Workshop IV, Capital Ship Parts Factory IV, Intermediate Product Factory III,
 Structure Assembly Factory III, Analytical Computer IV, Space Lab IV, без Chip-модуля, корп. технології 0

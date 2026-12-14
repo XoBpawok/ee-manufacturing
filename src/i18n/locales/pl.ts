@@ -12,6 +12,7 @@ const pl: Resource = {
     manualPricesHint:
       "Włączone — możesz wpisać własne ceny (wspólne dla wszystkich), zastępują rynkowe. Wyłączone — wszystkie ceny z aktywnych zleceń.",
     manualPrices: "Ceny ręczne",
+    advanced: "Zaawansowane",
     calculator: "Kalkulator",
     rating: "Najbardziej opłacalne",
   },
@@ -85,10 +86,9 @@ const pl: Resource = {
     runsNote: "1 cykl = {{out}} szt. · cykli: {{runs}} → powstanie {{produced}} szt.",
     runsRounded: "Składniki i koszt dla {{produced}} szt.: cyklu nie da się podzielić.",
     autoOptimize: "Auto-optymalizacja",
+    autoOff: "Auto-optymalizacja wyłączona",
     autoTooltip:
       "Automatyczny wybór tańszej opcji: kupić czy wytworzyć (w tym inżynieria wsteczna) dla każdego komponentu",
-    auto: "auto",
-    manual: "ręcznie",
     skillsShow: "Pokaż",
     skillsHide: "Ukryj",
     skillsCustomTag: "własne",
