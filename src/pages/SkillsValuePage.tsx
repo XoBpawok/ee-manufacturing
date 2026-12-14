@@ -45,6 +45,7 @@ import { useReverseLines } from "../store/reverseLines";
 import { loadSellBasis } from "../store/useCalculator";
 import { useSkillsValue } from "../store/useSkillsValue";
 import { ValueBars } from "../components/ValueBars";
+import { skillsValueView } from "./skillsValueState";
 
 const { Title, Paragraph, Text } = Typography;
 const NO_BOOKS: Books = new Map();
@@ -70,6 +71,7 @@ export function SkillsValuePage() {
   const [meta, setMeta] = useState<SkillMeta | null>(null);
   const [plexPrice, setPlexPrice] = useState<number | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const { manual } = useManualPrices();
   const { priceOverrides: stored } = usePrices();
   const priceOverrides = manual ? stored : NO_OVERRIDES;
@@ -84,7 +86,8 @@ export function SkillsValuePage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadGameData(false), loadBooksSnapshot(), loadSales()])
+    setLoadError(null);
+    Promise.all([loadGameData(reloadKey > 0), loadBooksSnapshot(), loadSales()])
       .then(([d, snap, sold]) => {
         if (!active) return;
         setRawData(d);
@@ -99,7 +102,7 @@ export function SkillsValuePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const input = useMemo<SkillsValueInput | null>(
     () =>
@@ -124,6 +127,13 @@ export function SkillsValuePage() {
     [data, picked, corpBooks, overridesKey, sales, levelsKey, feeFraction, sellBasis, lines, revLines, meta, plexPrice],
   );
   const { result, progress, error, run } = useSkillsValue(input);
+  const view = skillsValueView({
+    loadError,
+    workerError: error,
+    loaded: rawData != null,
+    hasBooks: picked != null,
+    hasResult: result != null,
+  });
 
   const fmtDate = (ms: number) => new Date(ms).toLocaleDateString(i18n.language, { day: "numeric", month: "short" });
 
@@ -145,7 +155,15 @@ export function SkillsValuePage() {
           action={<Link to="/skills">{t("skillsValue.openSkills")}</Link>}
         />
       )}
-      {loadError && <Alert type="error" showIcon message={t("skillsValue.error", { message: loadError })} />}
+      {view === "loadError" && (
+        <Alert
+          type="error"
+          showIcon
+          message={t("skillsValue.error", { message: loadError })}
+          action={<Button onClick={() => setReloadKey((k) => k + 1)}>{t("skillsValue.recalc")}</Button>}
+        />
+      )}
+      {view === "noBooks" && <Alert type="warning" showIcon message={t("skillsValue.noBooks")} />}
       {error && (
         <Alert
           type="error"
@@ -198,9 +216,8 @@ export function SkillsValuePage() {
         </Text>
       )}
 
-      {!result ? (
-        !loadError && <Spin />
-      ) : (
+      {view === "loading" && <Spin />}
+      {result && (
         <Results
           result={result}
           lines={lines}

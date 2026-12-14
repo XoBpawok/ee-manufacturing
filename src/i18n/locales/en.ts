@@ -753,6 +753,8 @@ const en: Resource = {
       demand: "Sales/day",
       gain: "+ISK/day",
     },
+    noBooks:
+      "No order book snapshot or live books — nothing to price from. Try later or refresh prices on the rating page.",
     noOptions: "No options with a gain.",
     method: {
       title: "How it is calculated",

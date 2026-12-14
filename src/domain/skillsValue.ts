@@ -291,7 +291,9 @@ export function evaluateSkillsValue(
     for (const target of TARGETS) jobs.push({ kind: "kit", fams: [k.manufacture, ...k.reverse], target });
 
   const options: SkillOption[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, SkillOption>();
+  // A single family's gain at each target, duplicates included (they reach the levels of a listed option).
+  const singleGain = new Map<string, number>();
   let done = 0;
   for (const job of jobs) {
     onProgress?.(done++, jobs.length);
@@ -300,8 +302,11 @@ export function evaluateSkillsValue(
     if (next === levels) continue;
     // Same levels as an option already listed (a family with fewer tiers): skip the duplicate.
     const sig = `${job.kind}|${job.fams.join("+")}|${job.fams.map((f) => levelString(families.get(f) ?? [], next)).join(",")}`;
-    if (seen.has(sig)) continue;
-    seen.add(sig);
+    const same = seen.get(sig);
+    if (same) {
+      if (job.kind === "single") singleGain.set(`${job.fams[0]}:${job.target}`, same.gain.perDay);
+      continue;
+    }
 
     const touched = new Set(job.fams);
     const evals = new Map(base);
@@ -342,7 +347,7 @@ export function evaluateSkillsValue(
     }
     top.sort((a, b) => b.gainPerDay - a.gainPerDay);
 
-    options.push({
+    const option: SkillOption = {
       key: `${job.kind}:${job.fams.join("+")}:${job.target}`,
       kind: job.kind,
       families: job.fams,
@@ -354,14 +359,14 @@ export function evaluateSkillsValue(
       gain: diff(plan, baseline),
       unitGainBest,
       top: top.slice(0, 6),
-    });
+    };
+    seen.set(sig, option);
+    if (job.kind === "single") singleGain.set(`${job.fams[0]}:${job.target}`, option.gain.perDay);
+    options.push(option);
   }
   onProgress?.(jobs.length, jobs.length);
 
   // Synergy of a kit: its gain over the sum of its families' gains alone at the same target.
-  const singleGain = new Map(
-    options.filter((o) => o.kind === "single").map((o) => [`${o.families[0]}:${o.target}`, o.gain.perDay]),
-  );
   for (const o of options) {
     if (o.kind !== "kit") continue;
     o.synergy = o.gain.perDay - o.families.reduce((s, f) => s + (singleGain.get(`${f}:${o.target}`) ?? 0), 0);

@@ -189,11 +189,43 @@ describe("evaluateSkillsValue", () => {
       (o) => o.kind === "single" && o.families[0] === "Rig Manufacture" && o.target === "553",
     )!;
     expect(opt.sp).toBe(upgradePoints([{ rank: 2, from: 4, to: 5 }]));
+    // Advanced 5 unlocks the stored Expert 5: the gain equals training everything from 540 to 555.
+    const from540 = evaluateSkillsValue(
+      input(new Map([...levels, ["Expert Rig Manufacture", 0]]), { rankByName: ranks, jobsByName: new Map() }),
+    );
+    const full = from540.options.find(
+      (o) => o.kind === "single" && o.families[0] === "Rig Manufacture" && o.target === "555",
+    )!;
+    expect(opt.gain.perDay).toBeGreaterThan(0);
+    expect(opt.gain.perDay).toBeCloseTo(full.gain.perDay, 6);
   });
   it("a kit reports synergy over its families alone", () => {
     const r = evaluateSkillsValue(input(allZero()));
     const kit = r.options.find((o) => o.kind === "kit" && o.target === "555")!;
     expect(kit.families).toEqual(["Rig Manufacture", "Minmatar Invention Principles"]);
-    expect(kit.synergy).toBeTypeOf("number");
+    const alone = (f: string) =>
+      r.options.find((o) => o.kind === "single" && o.families[0] === f && o.target === "555")?.gain.perDay ?? 0;
+    expect(kit.synergy).toBeCloseTo(
+      kit.gain.perDay - alone("Rig Manufacture") - alone("Minmatar Invention Principles"),
+      6,
+    );
+  });
+  it("kit synergy uses the family's gain alone even when that option was a duplicate", () => {
+    // Rig 545: 553 already reaches 555 (Expert unlocks), so Rig 554/555 are duplicates and not listed.
+    const levels = new Map([
+      ...allZero(),
+      ["Rig Manufacture", 5],
+      ["Advanced Rig Manufacture", 4],
+      ["Expert Rig Manufacture", 5],
+    ]);
+    const r = evaluateSkillsValue(input(levels));
+    const single = (f: string, t: string) =>
+      r.options.find((o) => o.kind === "single" && o.families[0] === f && o.target === t);
+    expect(single("Rig Manufacture", "554")).toBeUndefined();
+    const rigAlone = single("Rig Manufacture", "553")!.gain.perDay;
+    expect(rigAlone).toBeGreaterThan(0);
+    const kit = r.options.find((o) => o.kind === "kit" && o.target === "554")!;
+    const invAlone = single("Minmatar Invention Principles", "554")?.gain.perDay ?? 0;
+    expect(kit.synergy).toBeCloseTo(kit.gain.perDay - rigAlone - invAlone, 6);
   });
 });
