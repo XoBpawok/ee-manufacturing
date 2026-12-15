@@ -10,6 +10,7 @@ const es: Resource = {
     plex: "PLEX",
     skills: "Habilidades",
     skillsValue: en.nav.skillsValue, // not translated (user, 2026-12-14)
+    batches: en.nav.batches, // not translated (user, 2026-12-14)
     settings: "Ajustes",
     manualPricesHint:
       "Activado — puedes introducir tus precios (compartidos); sustituyen a los del mercado. Desactivado — todos los precios de órdenes en vivo.",
@@ -694,6 +695,7 @@ const es: Resource = {
       best: "Lo mejor — {{best}}: {{result}} en {{trades}} ciclos tras comisiones.",
     },
   },
+  batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };
 

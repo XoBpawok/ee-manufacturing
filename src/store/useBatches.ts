@@ -1,4 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lowestAsk } from "../domain/orderbook";
+import { useMarketBooks } from "./useMarketBooks";
+import { usePrices } from "./usePrices";
+import { useManualPrices } from "./manualPrices";
 import { deleteBatch, getBatch, listBatches, saveBatch, type BatchRow } from "../api/batches";
 import type { Batch } from "../domain/batches";
 
@@ -106,3 +110,22 @@ export function useBatch(id: string) {
 
   return { row, loading, error, reload: load, update, saving, saveError, retry: flush };
 }
+
+/**
+ * Current sell price of batch products, as the calculator takes it: a manual override (when
+ * manual prices are on), else the cheapest live sell order. null = no orders.
+ */
+export function useBatchSellPrices(itemIds: number[]): Map<number, number | null> {
+  const ids = useMemo(() => [...new Set(itemIds)].sort((a, b) => a - b), [itemIds]);
+  const market = useMarketBooks(ids, NO_MORE);
+  const { priceOverrides } = usePrices();
+  const { manual } = useManualPrices();
+  return useMemo(() => {
+    const out = new Map<number, number | null>();
+    for (const id of ids)
+      out.set(id, (manual ? priceOverrides.get(id) : undefined) ?? lowestAsk(market.books, id) ?? null);
+    return out;
+  }, [ids, market.books, priceOverrides, manual]);
+}
+
+const NO_MORE = new Set<number>();

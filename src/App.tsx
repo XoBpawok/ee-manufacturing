@@ -5,6 +5,7 @@ import {
   CloseOutlined,
   DollarOutlined,
   FallOutlined,
+  FileTextOutlined,
   MenuOutlined,
   TrophyOutlined,
 } from "@ant-design/icons";
@@ -25,6 +26,7 @@ const { Title } = Typography;
 const NAV_HEIGHT = 56;
 
 function navKey(pathname: string): string {
+  if (pathname === "/batches" || pathname.startsWith("/batches/")) return "/batches";
   return pathname === "/rating" ||
     pathname === "/cheap" ||
     pathname === "/plex" ||
@@ -50,6 +52,7 @@ export default function App() {
   const navItems = [
     { key: "/", icon: <CalculatorOutlined />, label: t("nav.calculator") },
     { key: "/rating", icon: <TrophyOutlined />, label: t("nav.rating") },
+    { key: "/batches", icon: <FileTextOutlined />, label: t("nav.batches") },
     { key: "/cheap", icon: <FallOutlined />, label: t("nav.cheap") },
     { key: "/plex", icon: <DollarOutlined />, label: t("nav.plex") },
   ];

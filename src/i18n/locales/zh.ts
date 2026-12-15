@@ -10,6 +10,7 @@ const zh: Resource = {
     plex: "PLEX",
     skills: "技能",
     skillsValue: en.nav.skillsValue, // not translated (user, 2026-12-14)
+    batches: en.nav.batches, // not translated (user, 2026-12-14)
     settings: "设置",
     manualPricesHint: "开启 — 可输入自己的价格（所有人共享），替代市场价。关闭 — 所有价格来自实时市场订单。",
     manualPrices: "手动价格",
@@ -663,6 +664,7 @@ const zh: Resource = {
       best: "最佳 — {{best}}：扣除费用后 {{trades}} 轮 {{result}}。",
     },
   },
+  batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };
 
