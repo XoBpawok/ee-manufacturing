@@ -54,6 +54,23 @@ export function saleFeeFraction(f: SaleFees): number {
   return 1 - (1 - fees) * (1 - undercut);
 }
 
+/** A channel's fee rate in %, whatever the fees switch (a sale in the game always pays it). */
+export function channelFeePct(f: SaleFees, channel: SaleChannel): number {
+  const pct = channel === "market" ? f.salesTaxPct + f.brokerPct : f.contractPct;
+  return Math.min(100, Math.max(0, pct));
+}
+
+/**
+ * Production batches: share of the price lost to the channel's fee — always, whatever the fees
+ * switch — plus the undercut when `withUndercut` (a forecast lists below the cheapest order; a
+ * breakeven price does not).
+ */
+export function channelFeeFraction(f: SaleFees, channel: SaleChannel, withUndercut: boolean): number {
+  const fees = channelFeePct(f, channel) / 100;
+  const undercut = withUndercut ? Math.min(50, Math.max(0, f.undercutPct)) / 100 : 0;
+  return 1 - (1 - fees) * (1 - undercut);
+}
+
 /** What the seller receives for `price` after fees. */
 export function netSale(price: number, feeFraction: number): number {
   return price * (1 - feeFraction);
