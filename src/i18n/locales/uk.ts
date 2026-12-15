@@ -702,7 +702,8 @@ const uk = {
     status: { unsold: "Не продано", selling: "Продається", sold: "Продано" },
     col: {
       product: "Продукт",
-      date: "Дата",
+      date: "Створено",
+      closed: "Продано повністю",
       qty: "Шт.",
       cost: "Собівартість",
       unitCost: "За шт.",
@@ -712,6 +713,13 @@ const uk = {
       profit: "Прибуток",
     },
     soldOnlyTag: "лише продане",
+    dates: {
+      created: "Створено",
+      closedOn: "Продано повністю {{date}} — за {{days}} дн.",
+      selling: "У продажу {{days}} дн. (перший продаж {{first}})",
+      openDays: "{{days}} дн. від створення",
+      inDays: "за {{days}} дн.",
+    },
     forecastTag: "прогноз",
     back: "Замовлення",
     notFound: "Замовлення не знайдено (можливо, його видалено).",

@@ -703,7 +703,8 @@ const en: Resource = {
     status: { unsold: "Unsold", selling: "Selling", sold: "Sold" },
     col: {
       product: "Product",
-      date: "Date",
+      date: "Created",
+      closed: "Sold out",
       qty: "Qty",
       cost: "Cost",
       unitCost: "Per unit",
@@ -713,6 +714,13 @@ const en: Resource = {
       profit: "Profit",
     },
     soldOnlyTag: "sold part only",
+    dates: {
+      created: "Created",
+      closedOn: "Sold out {{date}} — in {{days}} d",
+      selling: "Selling for {{days}} d (first sale {{first}})",
+      openDays: "{{days}} d since created",
+      inDays: "in {{days}} d",
+    },
     forecastTag: "forecast",
     back: "Orders",
     notFound: "Order not found (it may have been deleted).",

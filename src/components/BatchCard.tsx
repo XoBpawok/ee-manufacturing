@@ -28,6 +28,7 @@ import { deleteBatch } from "../api/batches";
 import {
   addLine,
   addSale,
+  batchDates,
   batchTotals,
   removeLine,
   removeSale,
@@ -96,6 +97,7 @@ export function BatchCard({ id }: { id: string }) {
 
   const b = row.batch;
   const totals = batchTotals(b, sellPrice, fees);
+  const dates = batchDates(b);
   const set = (fn: (b: Batch) => Batch) => update(fn);
 
   return (
@@ -109,7 +111,30 @@ export function BatchCard({ id }: { id: string }) {
         <Text type="secondary">
           {t("batches.line.marketNow")}: {priceLoading ? "…" : isk(sellPrice)}
         </Text>
-        <Text type="secondary">{new Date(b.createdAt || row.createdAt).toLocaleString()}</Text>
+        <Space size={4}>
+          <Text type="secondary">{t("batches.dates.created")}:</Text>
+          <DatePicker
+            size="small"
+            showTime={{ format: "HH:mm" }}
+            format="DD.MM.YYYY HH:mm"
+            allowClear={false}
+            value={dayjs(b.createdAt || row.createdAt)}
+            onChange={(d) => d && set((x) => ({ ...x, createdAt: d.toISOString() }))}
+          />
+        </Space>
+        <Text type="secondary">
+          {dates.closedAt
+            ? t("batches.dates.closedOn", {
+                date: dayjs(dates.closedAt).toDate().toLocaleDateString(),
+                days: dates.daysToClose,
+              })
+            : dates.firstSaleAt
+              ? t("batches.dates.selling", {
+                  days: dates.daysOpen,
+                  first: dayjs(dates.firstSaleAt).toDate().toLocaleDateString(),
+                })
+              : t("batches.dates.openDays", { days: dates.daysOpen })}
+        </Text>
         <Button href={`#/?item=${b.itemId}&qty=${b.quantity}`}>{t("batches.openInCalc")}</Button>
         <Popconfirm
           title={t("batches.deleteConfirm")}
@@ -653,7 +678,7 @@ function Sales({
         rowKey="id"
         size="small"
         columns={columns}
-        dataSource={batch.sales}
+        dataSource={[...batch.sales].sort((x, y) => x.date.localeCompare(y.date))}
         pagination={false}
         scroll={{ x: "max-content" }}
         locale={{ emptyText: t("batches.sales.empty") }}
