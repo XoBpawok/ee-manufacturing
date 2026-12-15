@@ -6,6 +6,7 @@ import { CraftTree } from "../components/CraftTree";
 import { SummaryPanel } from "../components/SummaryPanel";
 import { ProfitLimitCard } from "../components/ProfitLimitCard";
 import { FacilityBadge } from "../components/FacilityBadge";
+import { SaveBatchButton } from "../components/SaveBatchButton";
 import { useCalculator } from "../store/useCalculator";
 import { useTranslation } from "react-i18next";
 import { useCallback, useState } from "react";
@@ -136,6 +137,14 @@ export function CalculatorPage() {
                 </Button>
               </Space>
               {calc.data && <FacilityBadge data={calc.data} itemId={calc.rootItemId} />}
+              <SaveBatchButton
+                tree={calc.tree}
+                summary={calc.summary}
+                books={calc.books}
+                priceOverrides={calc.priceOverrides}
+                itemId={calc.rootItemId}
+                ordersPending={calc.ordersPending}
+              />
               {!calc.auto && (
                 <Tooltip title={t("calc.autoTooltip")}>
                   <Tag color="orange" icon={<ThunderboltOutlined />}>

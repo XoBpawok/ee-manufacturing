@@ -5,7 +5,7 @@ import type { GameData } from "../api/types";
 import { mergeOwned } from "../domain/myStock";
 import { useMyStock } from "./myStock";
 import { computeCalculation, subtreeItemIds, type BuildNode, type TreeSummary } from "../domain/tree";
-import { lowestAsks, salesPerDay } from "../domain/orderbook";
+import { lowestAsks, salesPerDay, type Books } from "../domain/orderbook";
 import { bookSupply, type SupplyInfo } from "../domain/supply";
 import { bestPerDay, observedPerDay, type SalesData } from "../domain/sales";
 import { loadSales } from "../api/sales";
@@ -191,6 +191,7 @@ export interface Calculator {
   pricesLoading: boolean;
   setPriceOverride: (itemId: number, price: number) => void;
 
+  books: Books; // the calculation's books (corp stock included)
   tree: BuildNode | null;
   summary: TreeSummary | null;
   /** How many units are still worth crafting and selling, and up to which price to buy. */
@@ -424,6 +425,7 @@ export function useCalculator(): Calculator {
     clearOwnedMarks,
     manualPrices,
     priceOverrides,
+    books,
     priceMeta,
     marketPrices,
     corpTake,
