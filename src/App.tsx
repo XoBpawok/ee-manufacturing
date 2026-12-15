@@ -52,9 +52,9 @@ export default function App() {
   const navItems = [
     { key: "/", icon: <CalculatorOutlined />, label: t("nav.calculator") },
     { key: "/rating", icon: <TrophyOutlined />, label: t("nav.rating") },
-    { key: "/batches", icon: <FileTextOutlined />, label: t("nav.batches") },
     { key: "/cheap", icon: <FallOutlined />, label: t("nav.cheap") },
     { key: "/plex", icon: <DollarOutlined />, label: t("nav.plex") },
+    { key: "/batches", icon: <FileTextOutlined />, label: t("nav.batches") },
   ];
 
   useEffect(() => {

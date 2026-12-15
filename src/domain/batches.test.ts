@@ -163,3 +163,71 @@ describe("line operations", () => {
     expect(b.sales[0].id).toBeTruthy();
   });
 });
+
+describe("batchTotals with % lines in Other", () => {
+  // 10 units, fixed cost 1000; fees 13%, undercut 10%.
+  const pctLine = (id: string, pct: number, pctOf: "sale" | "profit"): CostLine => ({
+    id,
+    kind: "other",
+    name: "Middleman",
+    qty: 1,
+    unitPrice: 0,
+    pct,
+    pctOf,
+  });
+  const withPct = (lines: CostLine[], over: Partial<Batch> = {}) =>
+    batch({ lines: [line("a", 4, 100), line("b", 1, 600), ...lines], ...over });
+
+  it("% of the sale: not a fixed cost; the breakeven covers fee and %", () => {
+    const t = batchTotals(withPct([pctLine("m", 5, "sale")]), 150, fees);
+    expect(t.cost).toBe(1000);
+    expect(t.salePct).toBe(5);
+    expect(t.breakeven).toBeCloseTo(100 / (1 - 0.13 - 0.05));
+    const gross = 10 * 150 * 0.9;
+    expect(t.saleBase).toBeCloseTo(gross);
+    expect(t.intermediary).toBeCloseTo(0.05 * gross);
+    expect(t.expectedProfit).toBeCloseTo(gross * 0.87 - 0.05 * gross - 1000);
+  });
+
+  it("% of the profit: taken from the profit, the breakeven unchanged", () => {
+    const t = batchTotals(withPct([pctLine("m", 20, "profit")]), 150, fees);
+    const pre = 10 * 150 * 0.9 * 0.87 - 1000;
+    expect(t.breakeven).toBeCloseTo(100 / 0.87);
+    expect(t.profitBase).toBeCloseTo(pre);
+    expect(t.intermediary).toBeCloseTo(0.2 * pre);
+    expect(t.expectedProfit).toBeCloseTo(0.8 * pre);
+  });
+
+  it("% of the profit is nothing when there is a loss", () => {
+    const t = batchTotals(withPct([pctLine("m", 20, "profit")]), 50, fees);
+    expect(t.intermediary).toBe(0);
+    expect(t.expectedProfit).toBeCloseTo(10 * 50 * 0.9 * 0.87 - 1000);
+  });
+
+  it("both kinds: % of profit counts after the % of the sale", () => {
+    const t = batchTotals(withPct([pctLine("s", 5, "sale"), pctLine("p", 20, "profit")]), 150, fees);
+    const gross = 10 * 150 * 0.9;
+    const pre = gross * 0.87 - 0.05 * gross - 1000;
+    expect(t.expectedProfit).toBeCloseTo(0.8 * pre);
+  });
+
+  it("realized profit on sales: % of sale gross, then % of what is left", () => {
+    const b = withPct([pctLine("s", 5, "sale"), pctLine("p", 20, "profit")], {
+      sales: [{ id: "x", date: "2026-12-15", qty: 4, unitPrice: 200, channel: "market", feePct: 13 }],
+    });
+    const t = batchTotals(b, null, fees);
+    const pre = 800 * 0.87 - 400 - 0.05 * 800;
+    expect(t.realizedProfit).toBeCloseTo(0.8 * pre);
+  });
+
+  it("parseBatch keeps pct (0..100) and its base; old salePct reads as % of the sale", () => {
+    const b = parseBatch({
+      lines: [
+        { id: "m", kind: "other", name: "M", qty: 1, unitPrice: 0, pct: 150, pctOf: "profit" },
+        { id: "o", kind: "other", name: "O", qty: 1, unitPrice: 0, salePct: 7 },
+      ],
+    });
+    expect(b.lines[0]).toMatchObject({ pct: 100, pctOf: "profit" });
+    expect(b.lines[1]).toMatchObject({ pct: 7, pctOf: "sale" });
+  });
+});

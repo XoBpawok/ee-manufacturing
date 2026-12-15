@@ -14,7 +14,15 @@ export interface CostLine {
   marketPrice?: number; // price at snapshot time
   corp?: boolean; // from the corp stock
   override?: boolean; // manual price override
+  /**
+   * "other" line as a percentage instead of a fixed sum (qty/unitPrice unused): `pct`% of the gross
+   * sale price (`pctOf: "sale"`, before market fees) or of the profit (`"profit"`, nothing on a loss).
+   */
+  pct?: number;
+  pctOf?: PctBase;
 }
+
+export type PctBase = "sale" | "profit";
 
 export interface Sale {
   id: string;
@@ -43,6 +51,11 @@ export interface BatchTotals {
   unitCost: number | null;
   breakeven: number | null; // unit price that covers the cost after the channel fee (no undercut)
   feePct: number; // channel fee the breakeven uses
+  salePct: number; // % lines of the sale, summed
+  profitPct: number; // % lines of the profit, summed
+  saleBase: number; // gross sale amount the "% of sale" lines take from: sold + forecast (when known)
+  profitBase: number; // profit the "% of profit" lines take from (≥ 0): expected, else realized
+  intermediary: number; // all % lines together
   soldQty: number;
   revenue: number; // net of each sale's fee
   remaining: number;
@@ -83,6 +96,12 @@ function parseLine(raw: unknown): CostLine | null {
   if (marketPrice != null) line.marketPrice = Math.max(0, marketPrice);
   if (o.corp === true) line.corp = true;
   if (o.override === true) line.override = true;
+  // v1 before 2026-12-15 had `salePct` (% of the sale) for the same thing.
+  const pct = num(o.pct) ?? num(o.salePct);
+  if (pct != null) {
+    line.pct = Math.min(100, Math.max(0, pct));
+    line.pctOf = o.pctOf === "profit" ? "profit" : "sale";
+  }
   return line;
 }
 
@@ -126,33 +145,52 @@ export function parseBatch(raw: unknown): Batch {
  * Fees always follow the channel chosen in the fee settings, whatever the fees switch.
  */
 export function batchTotals(b: Batch, sellPrice: number | null, fees: SaleFees): BatchTotals {
-  const cost = b.lines.reduce((s, l) => s + l.qty * l.unitPrice, 0);
+  const cost = b.lines.reduce((s, l) => s + (l.pct != null ? 0 : l.qty * l.unitPrice), 0);
+  const sumPct = (of: PctBase) =>
+    Math.min(
+      100,
+      b.lines.reduce((s, l) => s + (l.pct != null && l.pctOf === of ? l.pct : 0), 0),
+    );
+  const salePct = sumPct("sale");
+  const profitPct = sumPct("profit");
+  const saleShare = salePct / 100;
+  const profitShare = profitPct / 100;
   const unitCost = b.quantity > 0 ? cost / b.quantity : null;
-  const breakevenFee = channelFeeFraction(fees, fees.channel, false);
-  const breakeven = unitCost != null && breakevenFee < 1 ? unitCost / (1 - breakevenFee) : null;
+  // A share of the profit is 0 at the breakeven: only the fee and the share of the sale count.
+  const keep = 1 - channelFeeFraction(fees, fees.channel, false) - saleShare;
+  const breakeven = unitCost != null && keep > 0 ? unitCost / keep : null;
   const soldQty = b.sales.reduce((s, x) => s + x.qty, 0);
+  const soldGross = b.sales.reduce((s, x) => s + x.qty * x.unitPrice, 0);
   const revenue = b.sales.reduce((s, x) => s + x.qty * x.unitPrice * (1 - x.feePct / 100), 0);
   const remaining = Math.max(0, b.quantity - soldQty);
-  const forecast =
-    remaining === 0
-      ? 0
-      : sellPrice == null
-        ? null
-        : remaining * sellPrice * (1 - channelFeeFraction(fees, fees.channel, true));
-  const realizedProfit = unitCost == null ? null : revenue - unitCost * Math.min(soldQty, b.quantity);
-  const expectedProfit = forecast == null ? null : revenue + forecast - cost;
+  const undercut = Math.min(50, Math.max(0, fees.undercutPct)) / 100;
+  // Gross the rest should fetch: listed below the cheapest order by the undercut.
+  const forecastGross = remaining === 0 ? 0 : sellPrice == null ? null : remaining * sellPrice * (1 - undercut);
+  const forecast = forecastGross == null ? null : forecastGross * (1 - channelFeeFraction(fees, fees.channel, false));
+  const saleBase = soldGross + (forecastGross ?? 0);
+  // Profit before the "% of profit" lines.
+  const realizedPre =
+    unitCost == null ? null : revenue - unitCost * Math.min(soldQty, b.quantity) - saleShare * soldGross;
+  const expectedPre = forecast == null ? null : revenue + forecast - cost - saleShare * saleBase;
+  const afterProfitShare = (pre: number) => pre - profitShare * Math.max(0, pre);
+  const profitBase = Math.max(0, expectedPre ?? realizedPre ?? 0);
   return {
     cost,
     unitCost,
     breakeven,
     feePct: channelFeePct(fees, fees.channel),
+    salePct,
+    profitPct,
+    saleBase,
+    profitBase,
+    intermediary: saleShare * saleBase + profitShare * profitBase,
     soldQty,
     revenue,
     remaining,
     oversold: soldQty > b.quantity,
     forecast,
-    realizedProfit,
-    expectedProfit,
+    realizedProfit: realizedPre == null ? null : afterProfitShare(realizedPre),
+    expectedProfit: expectedPre == null ? null : afterProfitShare(expectedPre),
     status: soldQty <= 0 ? "unsold" : remaining > 0 ? "selling" : "sold",
   };
 }

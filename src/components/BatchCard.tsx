@@ -37,6 +37,8 @@ import {
   type Batch,
   type CostLine,
   type CostLineKind,
+  type BatchTotals,
+  type PctBase,
   type Sale,
 } from "../domain/batches";
 import { channelFeePct, type SaleChannel } from "../domain/fees";
@@ -44,6 +46,7 @@ import { formatISK, formatQuantity } from "../domain/format";
 import { useSaleFees } from "../store/saleFees";
 import { useBatch, useBatchSellPrices } from "../store/useBatches";
 import { isk, profitColor } from "./batchFormat";
+import { MarketPopover } from "./MarketPopover";
 
 const { Title, Text } = Typography;
 
@@ -55,7 +58,16 @@ export function BatchCard({ id }: { id: string }) {
   const { fees } = useSaleFees();
   const { row, loading, error, reload, update, saving, saveError, retry } = useBatch(id);
   const productId = row?.batch.itemId;
-  const itemIds = useMemo(() => (productId != null ? [productId] : []), [productId]);
+  const lineIdsKey = row ? row.batch.lines.map((l) => l.itemId ?? 0).join(",") : "";
+  const itemIds = useMemo(() => {
+    const ids = lineIdsKey
+      ? lineIdsKey
+          .split(",")
+          .map(Number)
+          .filter((x) => x > 0)
+      : [];
+    return productId != null ? [productId, ...ids] : ids;
+  }, [productId, lineIdsKey]);
   const { prices, loading: priceLoading } = useBatchSellPrices(itemIds);
   const sellPrice = prices.get(productId ?? -1) ?? null;
 
@@ -93,6 +105,10 @@ export function BatchCard({ id }: { id: string }) {
         <Title level={3} style={{ margin: 0 }}>
           {b.name}
         </Title>
+        <MarketPopover itemId={b.itemId} name={b.name} />
+        <Text type="secondary">
+          {t("batches.line.marketNow")}: {priceLoading ? "…" : isk(sellPrice)}
+        </Text>
         <Text type="secondary">{new Date(b.createdAt || row.createdAt).toLocaleString()}</Text>
         <Button href={`#/?item=${b.itemId}&qty=${b.quantity}`}>{t("batches.openInCalc")}</Button>
         <Popconfirm
@@ -139,9 +155,18 @@ export function BatchCard({ id }: { id: string }) {
             <Statistic title={t("batches.stat.unitCost")} value={isk(totals.unitCost)} />
           </Col>
           <Col>
-            <Tooltip title={t("batches.stat.breakevenHint", { pct: Number(totals.feePct.toFixed(2)) })}>
+            <Tooltip
+              title={
+                t("batches.stat.breakevenHint", { pct: Number(totals.feePct.toFixed(2)) }) +
+                (totals.salePct > 0
+                  ? ` ${t("batches.stat.breakevenPctHint", { pct: Number(totals.salePct.toFixed(2)) })}`
+                  : "")
+              }
+            >
               <Statistic
-                title={`${t("batches.stat.breakeven")} (${Number(totals.feePct.toFixed(2))}%)`}
+                title={`${t("batches.stat.breakeven")} (${Number(totals.feePct.toFixed(2))}%${
+                  totals.salePct > 0 ? ` + ${Number(totals.salePct.toFixed(2))}%` : ""
+                })`}
                 value={isk(totals.breakeven)}
               />
             </Tooltip>
@@ -155,6 +180,18 @@ export function BatchCard({ id }: { id: string }) {
               })}
             />
           </Col>
+          {totals.salePct + totals.profitPct > 0 && (
+            <Col>
+              <Tooltip
+                title={t("batches.stat.intermediaryHint", {
+                  sale: Number(totals.salePct.toFixed(2)),
+                  profit: Number(totals.profitPct.toFixed(2)),
+                })}
+              >
+                <Statistic title={t("batches.stat.intermediary")} value={isk(totals.intermediary)} />
+              </Tooltip>
+            </Col>
+          )}
           <Col>
             <Statistic title={t("batches.stat.revenue")} value={isk(totals.revenue)} />
           </Col>
@@ -200,7 +237,15 @@ export function BatchCard({ id }: { id: string }) {
       </Card>
 
       {KINDS.map((kind) => (
-        <LineGroup key={kind} kind={kind} batch={b} set={set} />
+        <LineGroup
+          key={kind}
+          kind={kind}
+          batch={b}
+          set={set}
+          prices={prices}
+          priceLoading={priceLoading}
+          totals={totals}
+        />
       ))}
 
       <Sales batch={b} set={set} sellPrice={sellPrice} priceLoading={priceLoading} remaining={totals.remaining} />
@@ -230,11 +275,29 @@ function SaveState({
   return <Text type="secondary">{saving ? t("batches.saving") : t("batches.saved")}</Text>;
 }
 
-function LineGroup({ kind, batch, set }: { kind: CostLineKind; batch: Batch; set: (fn: (b: Batch) => Batch) => void }) {
+function LineGroup({
+  kind,
+  batch,
+  set,
+  prices,
+  priceLoading,
+  totals,
+}: {
+  kind: CostLineKind;
+  batch: Batch;
+  set: (fn: (b: Batch) => Batch) => void;
+  prices: Map<number, number | null>;
+  priceLoading: boolean;
+  totals: BatchTotals;
+}) {
   const { t } = useTranslation();
   const lines = batch.lines.filter((l) => l.kind === kind);
   if (lines.length === 0 && kind !== "other") return null;
-  const sum = lines.reduce((s, l) => s + l.qty * l.unitPrice, 0);
+  // A % line's amount: its share of everything paid to middlemen.
+  const amount = (l: CostLine) =>
+    l.pct != null ? (l.pct / 100) * (l.pctOf === "profit" ? totals.profitBase : totals.saleBase) : l.qty * l.unitPrice;
+  const sum = lines.reduce((s, l) => s + amount(l), 0);
+  const hasItems = lines.some((l) => l.itemId != null && kind !== "job");
   const columns = [
     {
       title: t("batches.line.name"),
@@ -244,12 +307,14 @@ function LineGroup({ kind, batch, set }: { kind: CostLineKind; batch: Batch; set
           {kind === "other" ? (
             <Input
               size="small"
+              placeholder={t("batches.line.otherPlaceholder")}
               value={l.name}
               onChange={(e) => set((b) => updateLine(b, l.id, { name: e.target.value }))}
             />
           ) : (
             <Text>{l.name}</Text>
           )}
+          {l.itemId != null && kind !== "job" && <MarketPopover itemId={l.itemId} name={l.name} needed={l.qty} />}
           {l.corp && <Tag color="purple">{t("batches.line.corp")}</Tag>}
           {l.override && <Tag color="gold">{t("batches.line.manual")}</Tag>}
           {kind === "owned" && l.marketPrice === 0 && <Tag color="orange">{t("batches.line.noPrice")}</Tag>}
@@ -260,48 +325,93 @@ function LineGroup({ kind, batch, set }: { kind: CostLineKind; batch: Batch; set
       title: t("batches.line.qty"),
       key: "qty",
       align: "right" as const,
-      render: (_: unknown, l: CostLine) => (
-        <Space size={4}>
-          <InputNumber
-            size="small"
-            min={0}
-            value={l.qty}
-            onChange={(v) => set((b) => updateLine(b, l.id, { qty: Math.max(0, v ?? 0) }))}
-          />
-          {kind === "job" && <Text type="secondary">{t("batches.line.runs")}</Text>}
-        </Space>
-      ),
+      render: (_: unknown, l: CostLine) =>
+        l.pct != null ? null : (
+          <Space size={4}>
+            <InputNumber
+              size="small"
+              min={0}
+              value={l.qty}
+              onChange={(v) => set((b) => updateLine(b, l.id, { qty: Math.max(0, v ?? 0) }))}
+            />
+            {kind === "job" && <Text type="secondary">{t("batches.line.runs")}</Text>}
+          </Space>
+        ),
     },
     {
       title: t("batches.line.price"),
       key: "price",
       align: "right" as const,
-      render: (_: unknown, l: CostLine) => (
-        <Space size={4}>
-          <InputNumber
-            size="small"
-            min={0}
-            style={{ width: 150 }}
-            value={l.unitPrice}
-            onChange={(v) => set((b) => updateLine(b, l.id, { unitPrice: Math.max(0, v ?? 0) }))}
-          />
-          {l.marketPrice != null && l.marketPrice !== l.unitPrice && (
-            <Text type="secondary">{t("batches.line.market", { price: formatISK(l.marketPrice) })}</Text>
-          )}
-        </Space>
-      ),
+      render: (_: unknown, l: CostLine) =>
+        l.pct != null ? (
+          <Space size={4}>
+            {kind === "other" && <OtherMode line={l} set={set} />}
+            <InputNumber
+              size="small"
+              min={0}
+              max={100}
+              style={{ width: 90 }}
+              addonAfter="%"
+              value={l.pct}
+              onChange={(v) => set((b) => updateLine(b, l.id, { pct: Math.min(100, Math.max(0, v ?? 0)) }))}
+            />
+          </Space>
+        ) : (
+          <Space size={4}>
+            {kind === "other" && <OtherMode line={l} set={set} />}
+            <InputNumber
+              size="small"
+              min={0}
+              style={{ width: 150 }}
+              value={l.unitPrice}
+              onChange={(v) => set((b) => updateLine(b, l.id, { unitPrice: Math.max(0, v ?? 0) }))}
+            />
+            {l.marketPrice != null && l.marketPrice !== l.unitPrice && (
+              <Text type="secondary">{t("batches.line.market", { price: formatISK(l.marketPrice) })}</Text>
+            )}
+          </Space>
+        ),
     },
+    ...(hasItems
+      ? [
+          {
+            title: t("batches.line.marketNow"),
+            key: "now",
+            align: "right" as const,
+            render: (_: unknown, l: CostLine) => {
+              if (l.itemId == null) return null;
+              if (priceLoading) return "…";
+              const now = prices.get(l.itemId) ?? null;
+              if (now == null) return <Text type="secondary">—</Text>;
+              const diff = now - l.unitPrice;
+              return (
+                <Tooltip title={t("batches.line.marketNowHint", { total: formatISK(now * l.qty) })}>
+                  <Space size={4}>
+                    <Text>{formatISK(now)}</Text>
+                    {l.unitPrice > 0 && Math.abs(diff) / l.unitPrice >= 0.005 && (
+                      <Text style={{ color: diff > 0 ? "var(--ec-neg)" : "var(--ec-pos)" }}>
+                        {diff > 0 ? "+" : ""}
+                        {((diff / l.unitPrice) * 100).toFixed(1)}%
+                      </Text>
+                    )}
+                  </Space>
+                </Tooltip>
+              );
+            },
+          },
+        ]
+      : []),
     {
       title: t("batches.line.total"),
       key: "total",
       align: "right" as const,
-      render: (_: unknown, l: CostLine) => formatISK(l.qty * l.unitPrice),
+      render: (_: unknown, l: CostLine) => formatISK(amount(l)),
     },
     {
       key: "actions",
       render: (_: unknown, l: CostLine) => (
         <Space size={0}>
-          {l.qty > 1 && <SplitButton line={l} onSplit={(q) => set((b) => splitLine(b, l.id, q))} />}
+          {l.pct == null && l.qty > 1 && <SplitButton line={l} onSplit={(q) => set((b) => splitLine(b, l.id, q))} />}
           <Tooltip title={t("batches.line.remove")}>
             <Button
               size="small"
@@ -320,9 +430,9 @@ function LineGroup({ kind, batch, set }: { kind: CostLineKind; batch: Batch; set
       addLine(b, {
         kind,
         itemId: kind === "other" ? undefined : first?.itemId,
-        name: kind === "other" ? t("batches.line.newOther") : (first?.name ?? ""),
+        name: kind === "other" ? "" : (first?.name ?? ""),
         qty: kind === "other" ? 1 : 0,
-        unitPrice: first?.unitPrice ?? 0,
+        unitPrice: kind === "other" ? 0 : (first?.unitPrice ?? 0),
       }),
     );
   };
@@ -350,6 +460,31 @@ function LineGroup({ kind, batch, set }: { kind: CostLineKind; batch: Batch; set
         />
       )}
     </Card>
+  );
+}
+
+type OtherModeValue = "isk" | PctBase;
+
+/** "Other" line: a fixed sum in ISK, or a % of the sale / of the profit. */
+function OtherMode({ line, set }: { line: CostLine; set: (fn: (b: Batch) => Batch) => void }) {
+  const { t } = useTranslation();
+  const value: OtherModeValue = line.pct == null ? "isk" : (line.pctOf ?? "sale");
+  return (
+    <Select<OtherModeValue>
+      size="small"
+      style={{ width: 150 }}
+      value={value}
+      onChange={(v) =>
+        set((b) =>
+          updateLine(b, line.id, v === "isk" ? { pct: undefined, pctOf: undefined } : { pct: line.pct ?? 0, pctOf: v }),
+        )
+      }
+      options={[
+        { value: "isk", label: t("batches.line.modeIsk") },
+        { value: "sale", label: t("batches.line.modeSale") },
+        { value: "profit", label: t("batches.line.modeProfit") },
+      ]}
+    />
   );
 }
 
