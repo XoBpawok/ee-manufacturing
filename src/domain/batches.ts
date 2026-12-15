@@ -228,3 +228,42 @@ export function updateSale(b: Batch, saleId: string, patch: Partial<Omit<Sale, "
 export function removeSale(b: Batch, saleId: string): Batch {
   return { ...b, sales: b.sales.filter((s) => s.id !== saleId) };
 }
+
+export interface BatchDates {
+  firstSaleAt: string | null; // YYYY-MM-DD
+  lastSaleAt: string | null;
+  /** Date of the sale that sold the batch's last unit (sales in date order); null = not sold out. */
+  closedAt: string | null;
+  daysToClose: number | null; // creation → close, calendar days
+  daysOpen: number; // creation → close, or → now while not sold out
+}
+
+const dayNumber = (isoDate: string): number => {
+  const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+  return Math.round(Date.UTC(y, (m || 1) - 1, d || 1) / 86_400_000);
+};
+
+/** When the batch was sold: first / last sale, the sale that sold it out, days it took. */
+export function batchDates(b: Batch, now: Date = new Date()): BatchDates {
+  const sales = b.sales.filter((s) => s.date).sort((x, y) => x.date.localeCompare(y.date));
+  let sold = 0;
+  let closedAt: string | null = null;
+  if (b.quantity > 0) {
+    for (const s of sales) {
+      sold += s.qty;
+      if (sold >= b.quantity - 1e-9) {
+        closedAt = s.date;
+        break;
+      }
+    }
+  }
+  const created = b.createdAt ? dayNumber(b.createdAt) : null;
+  const daysToClose = created != null && closedAt ? Math.max(0, dayNumber(closedAt) - created) : null;
+  return {
+    firstSaleAt: sales[0]?.date ?? null,
+    lastSaleAt: sales[sales.length - 1]?.date ?? null,
+    closedAt,
+    daysToClose,
+    daysOpen: daysToClose ?? (created != null ? Math.max(0, dayNumber(now.toISOString()) - created) : 0),
+  };
+}

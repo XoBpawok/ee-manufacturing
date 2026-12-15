@@ -3,6 +3,7 @@ import { DEFAULT_SALE_FEES } from "./fees";
 import {
   addLine,
   addSale,
+  batchDates,
   batchTotals,
   parseBatch,
   removeLine,
@@ -229,5 +230,45 @@ describe("batchTotals with % lines in Other", () => {
     });
     expect(b.lines[0]).toMatchObject({ pct: 100, pctOf: "profit" });
     expect(b.lines[1]).toMatchObject({ pct: 7, pctOf: "sale" });
+  });
+});
+
+describe("batch dates", () => {
+  const sale = (id: string, date: string, qty: number) => ({
+    id,
+    date,
+    qty,
+    unitPrice: 1,
+    channel: "market" as const,
+    feePct: 0,
+  });
+
+  it("closedAt = the date of the sale that sold the last unit (sales in date order)", () => {
+    const b = batch({
+      createdAt: "2026-12-01T10:00:00.000Z",
+      sales: [sale("c", "2026-12-09", 3), sale("a", "2026-12-03", 4), sale("b", "2026-12-05", 6)],
+    });
+    const d = batchDates(b);
+    expect(d.firstSaleAt).toBe("2026-12-03");
+    expect(d.lastSaleAt).toBe("2026-12-09");
+    expect(d.closedAt).toBe("2026-12-05"); // 4 + 6 ≥ 10
+    expect(d.daysToClose).toBe(4); // Dec 1 → Dec 5
+  });
+
+  it("not fully sold: no close date; days open counted to now", () => {
+    const b = batch({ createdAt: "2026-12-01T10:00:00.000Z", sales: [sale("a", "2026-12-03", 4)] });
+    const d = batchDates(b, new Date("2026-12-11T09:00:00.000Z"));
+    expect(d.closedAt).toBeNull();
+    expect(d.daysToClose).toBeNull();
+    expect(d.daysOpen).toBe(10);
+  });
+
+  it("no sales: no sale dates", () => {
+    const d = batchDates(batch({ createdAt: "2026-12-01T10:00:00.000Z" }), new Date("2026-12-01T12:00:00.000Z"));
+    expect(d).toMatchObject({ firstSaleAt: null, lastSaleAt: null, closedAt: null, daysOpen: 0 });
+  });
+
+  it("quantity 0: never closed", () => {
+    expect(batchDates(batch({ quantity: 0, sales: [sale("a", "2026-12-03", 1)] })).closedAt).toBeNull();
   });
 });

@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
+import dayjs from "dayjs";
 import { Alert, Button, Segmented, Space, Table, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { batchesConfigured, type BatchRow } from "../api/batches";
-import { batchTotals, type BatchStatus, type BatchTotals } from "../domain/batches";
+import { batchDates, batchTotals, type BatchStatus, type BatchTotals } from "../domain/batches";
 import { formatQuantity } from "../domain/format";
 import { isk, profitColor } from "../components/batchFormat";
 import { useSaleFees } from "../store/saleFees";
@@ -44,6 +45,21 @@ function BatchList() {
       title: t("batches.col.date"),
       key: "date",
       render: (_, r) => new Date(r.batch.createdAt || r.createdAt).toLocaleDateString(),
+    },
+    {
+      title: t("batches.col.closed"),
+      key: "closed",
+      render: (_, r) => {
+        const d = batchDates(r.batch);
+        return d.closedAt ? (
+          <span>
+            {dayjs(d.closedAt).toDate().toLocaleDateString()}{" "}
+            <Text type="secondary">{t("batches.dates.inDays", { days: d.daysToClose })}</Text>
+          </span>
+        ) : (
+          <Text type="secondary">{t("batches.dates.openDays", { days: d.daysOpen })}</Text>
+        );
+      },
     },
     { title: t("batches.col.qty"), key: "qty", align: "right", render: (_, r) => formatQuantity(r.batch.quantity) },
     { title: t("batches.col.cost"), key: "cost", align: "right", render: (_, r) => isk(r.totals.cost) },
