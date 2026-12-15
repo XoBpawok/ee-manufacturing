@@ -28,7 +28,7 @@ function BatchList() {
   const { fees } = useSaleFees();
   const { rows, loading, error, reload } = useBatchList();
   const [status, setStatus] = useState<BatchStatus | "all">("all");
-  const prices = useBatchSellPrices(useMemo(() => rows.map((r) => r.batch.itemId), [rows]));
+  const { prices } = useBatchSellPrices(useMemo(() => rows.map((r) => r.batch.itemId), [rows]));
 
   const data: Row[] = useMemo(
     () =>
@@ -67,8 +67,17 @@ function BatchList() {
       align: "right",
       render: (_, r) => (
         <Space size={4}>
-          <Text style={{ color: profitColor(r.totals.expectedProfit) }}>{isk(r.totals.expectedProfit)}</Text>
-          {r.totals.remaining > 0 && r.totals.expectedProfit != null && <Tag>{t("batches.forecastTag")}</Tag>}
+          {r.totals.expectedProfit == null && r.totals.soldQty > 0 ? (
+            <>
+              <Text style={{ color: profitColor(r.totals.realizedProfit) }}>{isk(r.totals.realizedProfit)}</Text>
+              <Tag>{t("batches.soldOnlyTag")}</Tag>
+            </>
+          ) : (
+            <>
+              <Text style={{ color: profitColor(r.totals.expectedProfit) }}>{isk(r.totals.expectedProfit)}</Text>
+              {r.totals.remaining > 0 && r.totals.expectedProfit != null && <Tag>{t("batches.forecastTag")}</Tag>}
+            </>
+          )}
         </Space>
       ),
     },

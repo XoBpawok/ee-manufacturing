@@ -56,7 +56,8 @@ export function BatchCard({ id }: { id: string }) {
   const { row, loading, error, reload, update, saving, saveError, retry } = useBatch(id);
   const productId = row?.batch.itemId;
   const itemIds = useMemo(() => (productId != null ? [productId] : []), [productId]);
-  const sellPrice = useBatchSellPrices(itemIds).get(productId ?? -1) ?? null;
+  const { prices, loading: priceLoading } = useBatchSellPrices(itemIds);
+  const sellPrice = prices.get(productId ?? -1) ?? null;
 
   if (loading) return <Spin />;
   if (error)
@@ -138,8 +139,11 @@ export function BatchCard({ id }: { id: string }) {
             <Statistic title={t("batches.stat.unitCost")} value={isk(totals.unitCost)} />
           </Col>
           <Col>
-            <Tooltip title={t("batches.stat.breakevenHint", { pct: totals.feePct })}>
-              <Statistic title={`${t("batches.stat.breakeven")} (${totals.feePct}%)`} value={isk(totals.breakeven)} />
+            <Tooltip title={t("batches.stat.breakevenHint", { pct: Number(totals.feePct.toFixed(2)) })}>
+              <Statistic
+                title={`${t("batches.stat.breakeven")} (${Number(totals.feePct.toFixed(2))}%)`}
+                value={isk(totals.breakeven)}
+              />
             </Tooltip>
           </Col>
           <Col>
@@ -159,6 +163,7 @@ export function BatchCard({ id }: { id: string }) {
               <Tooltip title={t("batches.stat.forecastHint")}>
                 <Statistic
                   title={t("batches.stat.forecast")}
+                  loading={priceLoading}
                   value={totals.forecast == null ? t("batches.stat.noPrice") : formatISK(totals.forecast)}
                 />
               </Tooltip>
@@ -198,7 +203,7 @@ export function BatchCard({ id }: { id: string }) {
         <LineGroup key={kind} kind={kind} batch={b} set={set} />
       ))}
 
-      <Sales batch={b} set={set} sellPrice={sellPrice} remaining={totals.remaining} />
+      <Sales batch={b} set={set} sellPrice={sellPrice} priceLoading={priceLoading} remaining={totals.remaining} />
     </Space>
   );
 }
@@ -388,11 +393,13 @@ function Sales({
   batch,
   set,
   sellPrice,
+  priceLoading,
   remaining,
 }: {
   batch: Batch;
   set: (fn: (b: Batch) => Batch) => void;
   sellPrice: number | null;
+  priceLoading: boolean;
   remaining: number;
 }) {
   const { t } = useTranslation();
@@ -490,6 +497,7 @@ function Sales({
       extra={
         <Button
           size="small"
+          loading={priceLoading}
           onClick={() =>
             set((b) =>
               addSale(b, {

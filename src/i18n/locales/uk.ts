@@ -711,6 +711,7 @@ const uk = {
       revenue: "Отримано",
       profit: "Прибуток",
     },
+    soldOnlyTag: "лише продане",
     forecastTag: "прогноз",
     back: "Партії",
     notFound: "Партію не знайдено (можливо, її видалено).",

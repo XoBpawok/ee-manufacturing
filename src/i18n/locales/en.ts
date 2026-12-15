@@ -712,6 +712,7 @@ const en: Resource = {
       revenue: "Received",
       profit: "Profit",
     },
+    soldOnlyTag: "sold part only",
     forecastTag: "forecast",
     back: "Batches",
     notFound: "Batch not found (it may have been deleted).",
