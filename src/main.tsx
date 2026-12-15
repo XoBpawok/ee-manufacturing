@@ -22,6 +22,7 @@ import { CheapOrdersPage } from "./pages/CheapOrdersPage";
 import { StockPage } from "./pages/StockPage";
 import { PlexPage } from "./pages/PlexPage";
 import { SkillsValuePage } from "./pages/SkillsValuePage";
+import { BatchesPage } from "./pages/BatchesPage";
 
 // Best-effort geo-block; runs in the background and never blocks rendering.
 void blockRussianFederation();
@@ -47,6 +48,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
                           <Route path="skills-value" element={<SkillsValuePage />} />
                           <Route path="facility" element={<FacilityPage />} />
                           <Route path="stock" element={<StockPage />} />
+                          <Route path="batches" element={<BatchesPage />} />
+                          <Route path="batches/:id" element={<BatchesPage />} />
                         </Route>
                       </Routes>
                     </HashRouter>

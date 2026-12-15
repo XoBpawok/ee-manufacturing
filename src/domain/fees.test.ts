@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SALE_FEES, netSale, parseSaleFees, saleFeeFraction, saleProfit } from "./fees";
+import {
+  channelFeeFraction,
+  channelFeePct,
+  DEFAULT_SALE_FEES,
+  netSale,
+  parseSaleFees,
+  saleFeeFraction,
+  saleProfit,
+} from "./fees";
 
 describe("saleFeeFraction", () => {
   it("is 0 when fees are off", () => {
@@ -72,5 +80,26 @@ describe("saleProfit", () => {
   it("null without a price or cost", () => {
     expect(saleProfit(null, 600, 1, 0)).toBeNull();
     expect(saleProfit(1000, null, 1, 0)).toBeNull();
+  });
+});
+
+describe("channelFeeFraction (batches: always the channel fee)", () => {
+  const off = { ...DEFAULT_SALE_FEES, enabled: false, undercutPct: 10 };
+
+  it("ignores the fees switch: market = tax + broker", () => {
+    expect(channelFeeFraction(off, "market", false)).toBeCloseTo(0.13);
+  });
+
+  it("contract = contract fee", () => {
+    expect(channelFeeFraction(off, "contract", false)).toBeCloseTo(0.04);
+  });
+
+  it("adds the undercut only when asked", () => {
+    expect(channelFeeFraction(off, "market", true)).toBeCloseTo(1 - 0.87 * 0.9);
+  });
+
+  it("channelFeePct = the channel's rate in %", () => {
+    expect(channelFeePct(DEFAULT_SALE_FEES, "market")).toBe(13);
+    expect(channelFeePct(DEFAULT_SALE_FEES, "contract")).toBe(4);
   });
 });

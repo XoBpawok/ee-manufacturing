@@ -10,6 +10,7 @@ const ja: Resource = {
     plex: "PLEX",
     skills: "スキル",
     skillsValue: en.nav.skillsValue, // not translated (user, 2026-12-14)
+    batches: en.nav.batches, // not translated (user, 2026-12-14)
     settings: "設定",
     manualPricesHint:
       "オン — 自分の価格を入力でき（全員で共有）、市場価格の代わりに使われます。オフ — すべての価格はライブ注文から。",
@@ -683,6 +684,7 @@ const ja: Resource = {
       best: "最良 — {{best}}: 手数料後 {{trades}} 往復で {{result}}。",
     },
   },
+  batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };
 

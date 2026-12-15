@@ -10,6 +10,7 @@ const pl: Resource = {
     plex: "PLEX",
     skills: "Umiejętności",
     skillsValue: en.nav.skillsValue, // not translated (user, 2026-12-14)
+    batches: en.nav.batches, // not translated (user, 2026-12-14)
     settings: "Ustawienia",
     manualPricesHint:
       "Włączone — możesz wpisać własne ceny (wspólne dla wszystkich), zastępują rynkowe. Wyłączone — wszystkie ceny z aktywnych zleceń.",
@@ -691,6 +692,7 @@ const pl: Resource = {
       best: "Najlepsza — {{best}}: {{result}} w {{trades}} cyklach po opłatach.",
     },
   },
+  batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };
 
