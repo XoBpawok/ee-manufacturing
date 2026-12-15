@@ -18,7 +18,9 @@ export function CorpStockControl() {
         ? t("corp.loading")
         : state.status === "error"
           ? t("corp.error", { error: state.error })
-          : t("corp.loaded", { count: stocked, updated: state.sheet.updatedAt ?? "—" });
+          : state.sheet.updatedAt
+            ? t("corp.loaded", { count: stocked, updated: state.sheet.updatedAt })
+            : t("corp.loadedNoDate", { count: stocked });
 
   const content = (
     <Space direction="vertical" size="middle" style={{ width: 320 }}>
