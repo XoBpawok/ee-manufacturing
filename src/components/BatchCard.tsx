@@ -37,6 +37,8 @@ import {
   type Batch,
   type CostLine,
   type CostLineKind,
+  type BatchTotals,
+  type PctBase,
   type Sale,
 } from "../domain/batches";
 import { channelFeePct, type SaleChannel } from "../domain/fees";
@@ -178,9 +180,14 @@ export function BatchCard({ id }: { id: string }) {
               })}
             />
           </Col>
-          {totals.salePct > 0 && (
+          {totals.salePct + totals.profitPct > 0 && (
             <Col>
-              <Tooltip title={t("batches.stat.intermediaryHint", { pct: Number(totals.salePct.toFixed(2)) })}>
+              <Tooltip
+                title={t("batches.stat.intermediaryHint", {
+                  sale: Number(totals.salePct.toFixed(2)),
+                  profit: Number(totals.profitPct.toFixed(2)),
+                })}
+              >
                 <Statistic title={t("batches.stat.intermediary")} value={isk(totals.intermediary)} />
               </Tooltip>
             </Col>
@@ -237,8 +244,7 @@ export function BatchCard({ id }: { id: string }) {
           set={set}
           prices={prices}
           priceLoading={priceLoading}
-          intermediary={totals.intermediary}
-          salePct={totals.salePct}
+          totals={totals}
         />
       ))}
 
@@ -275,23 +281,21 @@ function LineGroup({
   set,
   prices,
   priceLoading,
-  intermediary,
-  salePct,
+  totals,
 }: {
   kind: CostLineKind;
   batch: Batch;
   set: (fn: (b: Batch) => Batch) => void;
   prices: Map<number, number | null>;
   priceLoading: boolean;
-  intermediary: number; // paid to middlemen in total (BatchTotals)
-  salePct: number; // their total share, %
+  totals: BatchTotals;
 }) {
   const { t } = useTranslation();
   const lines = batch.lines.filter((l) => l.kind === kind);
   if (lines.length === 0 && kind !== "other") return null;
   // A % line's amount: its share of everything paid to middlemen.
   const amount = (l: CostLine) =>
-    l.salePct != null ? (salePct > 0 ? (intermediary * l.salePct) / salePct : 0) : l.qty * l.unitPrice;
+    l.pct != null ? (l.pct / 100) * (l.pctOf === "profit" ? totals.profitBase : totals.saleBase) : l.qty * l.unitPrice;
   const sum = lines.reduce((s, l) => s + amount(l), 0);
   const hasItems = lines.some((l) => l.itemId != null && kind !== "job");
   const columns = [
@@ -303,6 +307,7 @@ function LineGroup({
           {kind === "other" ? (
             <Input
               size="small"
+              placeholder={t("batches.line.otherPlaceholder")}
               value={l.name}
               onChange={(e) => set((b) => updateLine(b, l.id, { name: e.target.value }))}
             />
@@ -321,7 +326,7 @@ function LineGroup({
       key: "qty",
       align: "right" as const,
       render: (_: unknown, l: CostLine) =>
-        l.salePct != null ? null : (
+        l.pct != null ? null : (
           <Space size={4}>
             <InputNumber
               size="small"
@@ -338,20 +343,22 @@ function LineGroup({
       key: "price",
       align: "right" as const,
       render: (_: unknown, l: CostLine) =>
-        l.salePct != null ? (
+        l.pct != null ? (
           <Space size={4}>
+            {kind === "other" && <OtherMode line={l} set={set} />}
             <InputNumber
               size="small"
               min={0}
               max={100}
               style={{ width: 90 }}
-              value={l.salePct}
-              onChange={(v) => set((b) => updateLine(b, l.id, { salePct: Math.min(100, Math.max(0, v ?? 0)) }))}
+              addonAfter="%"
+              value={l.pct}
+              onChange={(v) => set((b) => updateLine(b, l.id, { pct: Math.min(100, Math.max(0, v ?? 0)) }))}
             />
-            <Text type="secondary">{t("batches.line.pctOfSale")}</Text>
           </Space>
         ) : (
           <Space size={4}>
+            {kind === "other" && <OtherMode line={l} set={set} />}
             <InputNumber
               size="small"
               min={0}
@@ -404,9 +411,7 @@ function LineGroup({
       key: "actions",
       render: (_: unknown, l: CostLine) => (
         <Space size={0}>
-          {l.salePct == null && l.qty > 1 && (
-            <SplitButton line={l} onSplit={(q) => set((b) => splitLine(b, l.id, q))} />
-          )}
+          {l.pct == null && l.qty > 1 && <SplitButton line={l} onSplit={(q) => set((b) => splitLine(b, l.id, q))} />}
           <Tooltip title={t("batches.line.remove")}>
             <Button
               size="small"
@@ -425,14 +430,12 @@ function LineGroup({
       addLine(b, {
         kind,
         itemId: kind === "other" ? undefined : first?.itemId,
-        name: kind === "other" ? t("batches.line.newOther") : (first?.name ?? ""),
+        name: kind === "other" ? "" : (first?.name ?? ""),
         qty: kind === "other" ? 1 : 0,
         unitPrice: kind === "other" ? 0 : (first?.unitPrice ?? 0),
       }),
     );
   };
-  const addPct = () =>
-    set((b) => addLine(b, { kind: "other", name: t("batches.line.pctName"), qty: 1, unitPrice: 0, salePct: 5 }));
   return (
     <Card
       size="small"
@@ -443,11 +446,6 @@ function LineGroup({
           <Button size="small" onClick={add}>
             {t("batches.line.add")}
           </Button>
-          {kind === "other" && (
-            <Button size="small" onClick={addPct}>
-              {t("batches.line.addPct")}
-            </Button>
-          )}
         </Space>
       }
     >
@@ -462,6 +460,31 @@ function LineGroup({
         />
       )}
     </Card>
+  );
+}
+
+type OtherModeValue = "isk" | PctBase;
+
+/** "Other" line: a fixed sum in ISK, or a % of the sale / of the profit. */
+function OtherMode({ line, set }: { line: CostLine; set: (fn: (b: Batch) => Batch) => void }) {
+  const { t } = useTranslation();
+  const value: OtherModeValue = line.pct == null ? "isk" : (line.pctOf ?? "sale");
+  return (
+    <Select<OtherModeValue>
+      size="small"
+      style={{ width: 150 }}
+      value={value}
+      onChange={(v) =>
+        set((b) =>
+          updateLine(b, line.id, v === "isk" ? { pct: undefined, pctOf: undefined } : { pct: line.pct ?? 0, pctOf: v }),
+        )
+      }
+      options={[
+        { value: "isk", label: t("batches.line.modeIsk") },
+        { value: "sale", label: t("batches.line.modeSale") },
+        { value: "profit", label: t("batches.line.modeProfit") },
+      ]}
+    />
   );
 }
 

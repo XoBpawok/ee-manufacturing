@@ -724,9 +724,10 @@ const uk = {
     saved: "Збережено",
     saveError: "Не збережено: {{error}}",
     stat: {
-      intermediary: "Посередникам",
-      intermediaryHint: "{{pct}}% від повної ціни продажу: з проданого й з прогнозу залишку",
-      breakevenPctHint: "Плюс {{pct}}% посередникам.",
+      intermediary: "Інше у %",
+      intermediaryHint:
+        "{{sale}}% від повної ціни продажу (з проданого й прогнозу залишку) і {{profit}}% від прибутку (лише якщо він є)",
+      breakevenPctHint: "Плюс {{pct}}% від продажу з «Інше» (відсоток від прибутку на беззбитковість не впливає).",
       cost: "Собівартість",
       unitCost: "Собівартість штуки",
       breakeven: "Беззбитковість",
@@ -751,11 +752,12 @@ const uk = {
       other: "Інше",
     },
     line: {
+      otherPlaceholder: "Що і за що",
+      modeIsk: "Сума, ISK",
+      modeSale: "% від продажу",
+      modeProfit: "% від прибутку",
       marketNow: "Ринок зараз",
       marketNowHint: "Найдешевший ордер зараз; уся кількість за цією ціною — {{total}}",
-      addPct: "+ % посереднику",
-      pctName: "Посередник",
-      pctOfSale: "% від продажу",
       name: "Назва",
       qty: "Кількість",
       price: "Ціна, ISK",
@@ -770,7 +772,6 @@ const uk = {
       remove: "Видалити рядок",
       add: "+ рядок",
       runs: "прогонів",
-      newOther: "Доставка",
     },
     sales: {
       title: "Продажі",

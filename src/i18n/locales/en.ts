@@ -725,9 +725,10 @@ const en: Resource = {
     saved: "Saved",
     saveError: "Not saved: {{error}}",
     stat: {
-      intermediary: "To middlemen",
-      intermediaryHint: "{{pct}}% of the gross sale price: of what is sold and of the forecast for the rest",
-      breakevenPctHint: "Plus {{pct}}% to middlemen.",
+      intermediary: "Other in %",
+      intermediaryHint:
+        "{{sale}}% of the gross sale price (sold and the forecast for the rest) and {{profit}}% of the profit (only when there is one)",
+      breakevenPctHint: "Plus {{pct}}% of the sale from “Other” (a % of the profit does not move the breakeven).",
       cost: "Cost",
       unitCost: "Cost per unit",
       breakeven: "Breakeven",
@@ -752,11 +753,12 @@ const en: Resource = {
       other: "Other",
     },
     line: {
+      otherPlaceholder: "What and what for",
+      modeIsk: "Sum, ISK",
+      modeSale: "% of the sale",
+      modeProfit: "% of the profit",
       marketNow: "Market now",
       marketNowHint: "Cheapest order now; the whole quantity at this price — {{total}}",
-      addPct: "+ % to a middleman",
-      pctName: "Middleman",
-      pctOfSale: "% of the sale",
       name: "Name",
       qty: "Quantity",
       price: "Price, ISK",
@@ -771,7 +773,6 @@ const en: Resource = {
       remove: "Delete line",
       add: "+ line",
       runs: "runs",
-      newOther: "Delivery",
     },
     sales: {
       title: "Sales",
