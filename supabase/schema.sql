@@ -110,3 +110,44 @@ create table if not exists public.plex_state (
   updated_at timestamptz not null default now()
 );
 alter table public.plex_state enable row level security;
+
+-- Production batches (#/batches): a snapshot of what is being made, its cost lines and its sales.
+-- data = the whole batch (src/domain/batches.ts `Batch`). user_id stays null until accounts exist
+-- (then: RLS by user_id). Until then anyone with the anon key may read and change batches — accepted
+-- by the user (2026-12-15). A too large batch raises an error (never a silent drop: the page shows it).
+create table if not exists public.batches (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid,
+  item_id    bigint not null,
+  data       jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists batches_created_at on public.batches (created_at desc);
+
+alter table public.batches enable row level security;
+
+drop policy if exists "anon read batches" on public.batches;
+create policy "anon read batches"   on public.batches for select to anon using (true);
+drop policy if exists "anon insert batches" on public.batches;
+create policy "anon insert batches" on public.batches for insert to anon with check (true);
+drop policy if exists "anon update batches" on public.batches;
+create policy "anon update batches" on public.batches for update to anon using (true) with check (true);
+drop policy if exists "anon delete batches" on public.batches;
+create policy "anon delete batches" on public.batches for delete to anon using (true);
+
+create or replace function public.batches_guard() returns trigger
+language plpgsql as $$
+begin
+  if pg_column_size(new.data) > 1048576 then
+    raise exception 'batch too large (% bytes, max 1 MB)', pg_column_size(new.data);
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists batches_guard on public.batches;
+create trigger batches_guard before insert or update on public.batches
+  for each row execute function public.batches_guard();
