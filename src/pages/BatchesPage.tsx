@@ -5,7 +5,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { batchesConfigured, type BatchRow } from "../api/batches";
 import { batchTotals, type BatchStatus, type BatchTotals } from "../domain/batches";
-import { formatISK, formatQuantity } from "../domain/format";
+import { formatQuantity } from "../domain/format";
+import { isk, profitColor } from "../components/batchFormat";
 import { useSaleFees } from "../store/saleFees";
 import { useBatchList, useBatchSellPrices } from "../store/useBatches";
 import { BatchCard } from "../components/BatchCard";
@@ -13,12 +14,6 @@ import { BatchCard } from "../components/BatchCard";
 const { Title, Text } = Typography;
 
 type Row = BatchRow & { totals: BatchTotals };
-
-/** ISK, or "—" when unknown. */
-export const isk = (v: number | null) => (v == null ? "—" : formatISK(v));
-
-/** Profit colour: CSS vars of the theme (plus / minus). */
-export const profitColor = (v: number | null) => (v == null ? undefined : v >= 0 ? "var(--ec-pos)" : "var(--ec-neg)");
 
 export function BatchesPage() {
   const { id } = useParams();
