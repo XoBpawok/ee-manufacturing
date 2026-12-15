@@ -163,3 +163,38 @@ describe("line operations", () => {
     expect(b.sales[0].id).toBeTruthy();
   });
 });
+
+describe("batchTotals with an intermediary's % of the sale", () => {
+  // 10 units, fixed cost 1000; a middleman takes 5% of every sale (of the gross price).
+  const mid: CostLine = { id: "m", kind: "other", name: "Middleman", qty: 1, unitPrice: 0, salePct: 5 };
+  const withMid = (over: Partial<Batch> = {}) => batch({ lines: [line("a", 4, 100), line("b", 1, 600), mid], ...over });
+
+  it("the % line is not a fixed cost; the breakeven covers fee and %", () => {
+    const t = batchTotals(withMid(), 150, fees);
+    expect(t.cost).toBe(1000);
+    expect(t.unitCost).toBe(100);
+    expect(t.salePct).toBe(5);
+    expect(t.breakeven).toBeCloseTo(100 / (1 - 0.13 - 0.05));
+  });
+
+  it("forecast: the % of the expected gross (after undercut) is paid out", () => {
+    const t = batchTotals(withMid(), 150, fees);
+    const gross = 10 * 150 * 0.9;
+    expect(t.intermediary).toBeCloseTo(0.05 * gross);
+    expect(t.expectedProfit).toBeCloseTo(gross * 0.87 - 0.05 * gross - 1000);
+  });
+
+  it("sales: the % of each sale's gross amount", () => {
+    const b = withMid({
+      sales: [{ id: "s", date: "2026-12-15", qty: 4, unitPrice: 200, channel: "market", feePct: 13 }],
+    });
+    const t = batchTotals(b, null, fees);
+    expect(t.realizedProfit).toBeCloseTo(800 * 0.87 - 400 - 0.05 * 800);
+    expect(t.intermediary).toBeCloseTo(0.05 * 800); // the rest unknown without a price
+  });
+
+  it("parseBatch keeps salePct (0..100)", () => {
+    const b = parseBatch({ lines: [{ id: "m", kind: "other", name: "M", qty: 1, unitPrice: 0, salePct: 150 }] });
+    expect(b.lines[0].salePct).toBe(100);
+  });
+});
