@@ -1,26 +1,27 @@
-// Batch write queue that outlives the batch card: writes run one after another (edits queued
-// meanwhile collapse into the latest), a failed write keeps its unsaved copy and error until a
+// Write queue for documents saved whole (batches, skill / stock profiles). It outlives the component
+// that edits them: writes run one after another (edits queued meanwhile collapse into the latest), a failed write keeps its unsaved copy and error until a
 // retry succeeds, and readers can wait for pending writes (idle) so they never load stale data.
-import type { Batch } from "../domain/batches";
 
-export interface BatchSaver {
-  /** Queue `b` as the batch's latest state; resolves once this queue entry is processed. */
-  save(id: string, b: Batch): Promise<void>;
+export interface WriteQueue<T> {
+  /** Queue `b` as the document's latest state; resolves once this queue entry is processed. */
+  save(id: string, b: T): Promise<void>;
   /** Writes the unsaved copy again (after a failure). */
   retry(id: string): Promise<void>;
-  /** The batch's state not yet confirmed by the server (queued, in flight or failed). */
-  unsaved(id: string): Batch | undefined;
+  /** The document's state not yet confirmed by the server (queued, in flight or failed). */
+  unsaved(id: string): T | undefined;
   error(id: string): string | null;
-  /** Any batch with unsaved changes. */
+  /** Drops the unsaved copy and its error (the document was deleted). */
+  forget(id: string): void;
+  /** Any document with unsaved changes. */
   dirty(): boolean;
   /** Resolves when every queued write has been processed. */
   idle(): Promise<void>;
   subscribe(fn: () => void): () => void;
 }
 
-export function createBatchSaver(write: (id: string, b: Batch) => Promise<void>): BatchSaver {
-  const queued = new Map<string, Batch>();
-  const unsaved = new Map<string, Batch>();
+export function createWriteQueue<T>(write: (id: string, b: T) => Promise<void>): WriteQueue<T> {
+  const queued = new Map<string, T>();
+  const unsaved = new Map<string, T>();
   const errors = new Map<string, string>();
   const subs = new Set<() => void>();
   let chain: Promise<void> = Promise.resolve();
@@ -42,7 +43,7 @@ export function createBatchSaver(write: (id: string, b: Batch) => Promise<void>)
     notify();
   };
 
-  const save = (id: string, b: Batch) => {
+  const save = (id: string, b: T) => {
     unsaved.set(id, b);
     queued.set(id, b);
     errors.delete(id);
@@ -59,6 +60,12 @@ export function createBatchSaver(write: (id: string, b: Batch) => Promise<void>)
     },
     unsaved: (id) => unsaved.get(id),
     error: (id) => errors.get(id) ?? null,
+    forget: (id) => {
+      queued.delete(id);
+      unsaved.delete(id);
+      errors.delete(id);
+      notify();
+    },
     dirty: () => unsaved.size > 0,
     idle: async () => {
       let seen: Promise<void> | null = null;

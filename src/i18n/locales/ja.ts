@@ -101,7 +101,7 @@ const ja: Resource = {
   skillsPage: {
     effectMoney: "ジョブ費用 −{{pct}}%（キャピタル艦コンポーネント）",
     title: "自分の製造スキル",
-    hint: "レベルはこのブラウザに保存されます。ランキングと計算機で使われます（計算機では一時的に別のレベルを設定できます）。Advancedは基本Lv4、ExpertはAdvanced Lv5で解放。",
+    hint: "ランキングと計算機で使われます（計算機では一時的に別のレベルを設定できます）。Advancedは基本Lv4、ExpertはAdvanced Lv5で解放。",
     search: "スキルを検索",
     allZero: "すべて0",
     familyMax: "すべて5",
@@ -519,7 +519,7 @@ const ja: Resource = {
     switch: "マイ倉庫",
     switchHint: "計算機はマイ倉庫のアイテムを無料で使います（{{count}} 件）。名前をクリックすると倉庫を開きます。",
     title: "マイ倉庫",
-    hint: "所持しているアイテム（倉庫ごと）。ヘッダーの「マイ倉庫」スイッチをオンにすると、計算機はチェックした倉庫のアイテムを無料で使い、不足分だけを購入/製造します。このブラウザにのみ保存されます。",
+    hint: "所持しているアイテム（倉庫ごと）。ヘッダーの「マイ倉庫」スイッチをオンにすると、計算機はチェックした倉庫のアイテムを無料で使い、不足分だけを購入/製造します。",
     disabled: "「マイ倉庫」スイッチがオフです — 計算機は倉庫を使いません。",
     enable: "オンにする",
     item: "アイテム",
@@ -530,7 +530,6 @@ const ja: Resource = {
     total: "合計",
     totalHint:
       "「合計」は「計算機に含める」にチェックした倉庫の合計です（計算機が使う量）。灰色の列はチェックなしの倉庫です。",
-    defaultStation: "倉庫",
     newStation: "倉庫 {{n}}",
     stationName: "名前",
     stationEnabled: "計算機に含める",
@@ -684,6 +683,7 @@ const ja: Resource = {
       best: "最良 — {{best}}: 手数料後 {{trades}} 往復で {{result}}。",
     },
   },
+  profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };

@@ -104,7 +104,7 @@ const tr: Resource = {
   skillsPage: {
     effectMoney: "iş maliyeti −%{{pct}} (kapital gemi bileşenleri)",
     title: "Endüstri becerilerim",
-    hint: "Seviyeler bu tarayıcıda saklanır. Sıralama ve hesaplayıcı bunları kullanır (hesaplayıcıda geçici olarak başka seviyeler ayarlayabilirsiniz). Advanced temel 4'te, Expert Advanced 5'te açılır.",
+    hint: "Sıralama ve hesaplayıcı bunları kullanır (hesaplayıcıda geçici olarak başka seviyeler ayarlayabilirsiniz). Advanced temel 4'te, Expert Advanced 5'te açılır.",
     search: "Beceri ara",
     allZero: "Hepsi 0",
     familyMax: "hepsi 5",
@@ -526,7 +526,7 @@ const tr: Resource = {
     switch: "Depom",
     switchHint: "Hesaplayıcı depomdaki eşyaları ücretsiz kullanır ({{count}} kalem). Depoyu açmak için ada tıklayın.",
     title: "Depom",
-    hint: "Zaten sahip olduğunuz eşyalar, depolara göre. Başlıktaki “Depom” anahtarı açıkken hesaplayıcı işaretli depolardaki eşyaları ücretsiz kullanır ve yalnızca eksiği satın alır/üretir. Yalnızca bu tarayıcıda saklanır.",
+    hint: "Zaten sahip olduğunuz eşyalar, depolara göre. Başlıktaki “Depom” anahtarı açıkken hesaplayıcı işaretli depolardaki eşyaları ücretsiz kullanır ve yalnızca eksiği satın alır/üretir.",
     disabled: "“Depom” anahtarı kapalı — hesaplayıcı depoyu yok sayıyor.",
     enable: "Aç",
     item: "Eşya",
@@ -537,7 +537,6 @@ const tr: Resource = {
     total: "Toplam",
     totalHint:
       "“Toplam”, “Hesaplayıcıda say” işaretli depoların toplamıdır (hesaplayıcının kullandığı); gri sütunlar işaretsiz depolardır.",
-    defaultStation: "Depo",
     newStation: "Depo {{n}}",
     stationName: "Ad",
     stationEnabled: "Hesaplayıcıda say",
@@ -695,6 +694,7 @@ const tr: Resource = {
       best: "En iyisi — {{best}}: komisyonlardan sonra {{trades}} turda {{result}}.",
     },
   },
+  profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };

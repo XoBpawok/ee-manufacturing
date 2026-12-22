@@ -151,3 +151,45 @@ $$;
 drop trigger if exists batches_guard on public.batches;
 create trigger batches_guard before insert or update on public.batches
   for each row execute function public.batches_guard();
+
+-- Player profiles: skill levels (kind 'skills', data = {levels: {skill name: 0..5}}) and stock (kind
+-- 'stock', data = {stations: [{id, name, enabled, items: {type_id: units}}]}), so they are the same on
+-- every device. Which profile is active is each browser's own choice. Shared like `batches`: anyone with
+-- the anon key may read and change them (accepted by the user 2026-12-22); user_id is for future accounts.
+create table if not exists public.player_profiles (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid,
+  kind       text not null check (kind in ('skills', 'stock')),
+  name       text not null check (length(name) between 1 and 80),
+  data       jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists player_profiles_kind on public.player_profiles (kind, created_at);
+
+alter table public.player_profiles enable row level security;
+
+drop policy if exists "anon read player_profiles" on public.player_profiles;
+create policy "anon read player_profiles"   on public.player_profiles for select to anon using (true);
+drop policy if exists "anon insert player_profiles" on public.player_profiles;
+create policy "anon insert player_profiles" on public.player_profiles for insert to anon with check (true);
+drop policy if exists "anon update player_profiles" on public.player_profiles;
+create policy "anon update player_profiles" on public.player_profiles for update to anon using (true) with check (true);
+drop policy if exists "anon delete player_profiles" on public.player_profiles;
+create policy "anon delete player_profiles" on public.player_profiles for delete to anon using (true);
+
+create or replace function public.player_profiles_guard() returns trigger
+language plpgsql as $$
+begin
+  if pg_column_size(new.data) > 1048576 then
+    raise exception 'profile too large (% bytes, max 1 MB)', pg_column_size(new.data);
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists player_profiles_guard on public.player_profiles;
+create trigger player_profiles_guard before insert or update on public.player_profiles
+  for each row execute function public.player_profiles_guard();

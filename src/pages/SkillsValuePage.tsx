@@ -44,6 +44,7 @@ import { useProductionLines, MAX_PRODUCTION_LINES } from "../store/productionLin
 import { useReverseLines } from "../store/reverseLines";
 import { loadSellBasis } from "../store/useCalculator";
 import { useSkillsValue } from "../store/useSkillsValue";
+import { ProfileField } from "../components/ProfileControl";
 import { ValueBars } from "../components/ValueBars";
 import { skillsValueView } from "./skillsValueState";
 
@@ -174,6 +175,7 @@ export function SkillsValuePage() {
       )}
 
       <Space wrap size="middle" align="center">
+        <ProfileField kind="skills" />
         <Space>
           <Text>{t("skillsValue.manLines")}</Text>
           <InputNumber min={1} max={MAX_PRODUCTION_LINES} value={lines} onChange={(v) => v != null && setLines(v)} />
@@ -218,16 +220,19 @@ export function SkillsValuePage() {
 
       {view === "loading" && <Spin />}
       {result && (
-        <Results
-          result={result}
-          lines={lines}
-          revLines={revLines}
-          tab={tab}
-          setTab={setTab}
-          showAll={showAll}
-          setShowAll={setShowAll}
-          colors={{ a: token.colorPrimary, b: token.colorWarning }}
-        />
+        // Dimmed while recomputing: the numbers are still for the previous profile / inputs.
+        <div style={{ opacity: progress ? 0.45 : 1 }}>
+          <Results
+            result={result}
+            lines={lines}
+            revLines={revLines}
+            tab={tab}
+            setTab={setTab}
+            showAll={showAll}
+            setShowAll={setShowAll}
+            colors={{ a: token.colorPrimary, b: token.colorWarning }}
+          />
+        </div>
       )}
 
       <Collapse

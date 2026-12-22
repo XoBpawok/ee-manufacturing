@@ -104,7 +104,7 @@ const de: Resource = {
   skillsPage: {
     effectMoney: "Auftragskosten −{{pct}}% (Capital-Schiffskomponenten)",
     title: "Meine Industrie-Skills",
-    hint: "Die Stufen werden in diesem Browser gespeichert. Rangliste und Rechner nutzen sie (im Rechner kannst du vorübergehend andere setzen). Advanced ab Basisstufe 4, Expert ab Advanced 5.",
+    hint: "Rangliste und Rechner nutzen sie (im Rechner kannst du vorübergehend andere setzen). Advanced ab Basisstufe 4, Expert ab Advanced 5.",
     search: "Skill suchen",
     allZero: "Alle auf 0",
     familyMax: "alle auf 5",
@@ -528,7 +528,7 @@ const de: Resource = {
     switchHint:
       "Der Rechner nimmt Gegenstände aus meinem Lager kostenlos ({{count}} Posten). Klick auf den Namen öffnet das Lager.",
     title: "Mein Lager",
-    hint: "Gegenstände, die du schon hast, nach Lagern. Ist der Schalter „Mein Lager“ oben an, nimmt der Rechner die Gegenstände der markierten Lager kostenlos und kauft/baut nur den Fehlbestand. Nur in diesem Browser gespeichert.",
+    hint: "Gegenstände, die du schon hast, nach Lagern. Ist der Schalter „Mein Lager“ oben an, nimmt der Rechner die Gegenstände der markierten Lager kostenlos und kauft/baut nur den Fehlbestand.",
     disabled: "Der Schalter „Mein Lager“ ist aus — der Rechner ignoriert das Lager.",
     enable: "Einschalten",
     item: "Gegenstand",
@@ -539,7 +539,6 @@ const de: Resource = {
     total: "Gesamt",
     totalHint:
       "„Gesamt“ ist die Summe der Lager mit „Im Rechner berücksichtigen“ (das nimmt der Rechner); graue Spalten sind nicht markierte Lager.",
-    defaultStation: "Lager",
     newStation: "Lager {{n}}",
     stationName: "Name",
     stationEnabled: "Im Rechner berücksichtigen",
@@ -700,6 +699,7 @@ const de: Resource = {
       best: "Am besten — {{best}}: {{result}} über {{trades}} Runden nach Gebühren.",
     },
   },
+  profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };

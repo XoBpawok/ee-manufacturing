@@ -229,6 +229,13 @@ export function useCalculator(): Calculator {
   });
   const profile = useSkillProfile();
   const [customLevels, setCustomLevels] = useState<Map<string, number> | null>(null);
+  // Another skill profile picked: it replaces the levels set for this calculation only.
+  const profileId = profile.profiles.activeId;
+  const [levelsProfile, setLevelsProfile] = useState(profileId);
+  if (levelsProfile !== profileId) {
+    setLevelsProfile(profileId);
+    setCustomLevels(null);
+  }
   const skillLevels = customLevels ?? profile.levels;
   const [materialEfficiency, setMaterialEfficiency] = useState<number | null>(null);
   const [manualBuildSet, setManualBuildSet] = useState<Set<number>>(new Set());

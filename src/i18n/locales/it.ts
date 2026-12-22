@@ -104,7 +104,7 @@ const it: Resource = {
   skillsPage: {
     effectMoney: "costo del lavoro −{{pct}}% (componenti di navi capitali)",
     title: "Le mie abilità di industria",
-    hint: "I livelli sono salvati in questo browser. La classifica e il calcolatore li usano (nel calcolatore puoi impostarne altri temporaneamente). Advanced si sblocca con la base al 4, Expert con Advanced al 5.",
+    hint: "La classifica e il calcolatore li usano (nel calcolatore puoi impostarne altri temporaneamente). Advanced si sblocca con la base al 4, Expert con Advanced al 5.",
     search: "Cerca abilità",
     allZero: "Tutte a 0",
     familyMax: "tutte a 5",
@@ -527,7 +527,7 @@ const it: Resource = {
     switchHint:
       "Il calcolatore prende gratis gli oggetti dal mio magazzino ({{count}} oggetti). Clicca il nome per aprire il magazzino.",
     title: "Il mio magazzino",
-    hint: "Oggetti che possiedi già, per magazzino. Con l’interruttore «Il mio magazzino» nell’intestazione attivo, il calcolatore prende gratis gli oggetti dei magazzini spuntati e compra/produce solo ciò che manca. Salvato solo in questo browser.",
+    hint: "Oggetti che possiedi già, per magazzino. Con l’interruttore «Il mio magazzino» nell’intestazione attivo, il calcolatore prende gratis gli oggetti dei magazzini spuntati e compra/produce solo ciò che manca.",
     disabled: "L’interruttore «Il mio magazzino» è spento: il calcolatore ignora il magazzino.",
     enable: "Attiva",
     item: "Oggetto",
@@ -538,7 +538,6 @@ const it: Resource = {
     total: "Totale",
     totalHint:
       "«Totale» è la somma dei magazzini con «Conta nel calcolatore» spuntato (ciò che usa il calcolatore); le colonne grigie sono magazzini non spuntati.",
-    defaultStation: "Magazzino",
     newStation: "Magazzino {{n}}",
     stationName: "Nome",
     stationEnabled: "Conta nel calcolatore",
@@ -696,6 +695,7 @@ const it: Resource = {
       best: "Migliore — {{best}}: {{result}} in {{trades}} cicli dopo le commissioni.",
     },
   },
+  profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };

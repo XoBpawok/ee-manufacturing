@@ -23,6 +23,7 @@ import { formatQuantity } from "../domain/format";
 import { enabledTotal, type StockStation } from "../domain/myStock";
 import { useMyStock } from "../store/myStock";
 import { StockImportModal } from "../components/StockImportModal";
+import { ProfileBar } from "../components/ProfileControl";
 import { ItemIcon } from "../components/ItemIcon";
 import { StockBlueprints } from "../components/StockBlueprints";
 
@@ -38,12 +39,12 @@ interface Row {
 }
 
 /**
- * "My stock": items the player owns, by station (this browser only). With the switch on, the
- * calculator takes the enabled stations; "Total" shows the sum and each station's share.
+ * "My stock": items the player owns, by station (the active profile from the
+ * database). With the switch on, the calculator takes the enabled stations; "Total" shows the sum and each station's share.
  */
 export function StockPage() {
   const { t } = useTranslation();
-  const { enabled, setEnabled, stock, stations, addStation } = useMyStock();
+  const { enabled, setEnabled, stock, stations, addStation, profiles } = useMyStock();
   const [data, setData] = useState<GameData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -99,6 +100,7 @@ export function StockPage() {
         <Paragraph type="secondary" style={{ margin: 0 }}>
           {t("stock.hint")}
         </Paragraph>
+        <ProfileBar kind="stock" />
         {!enabled && stock.size > 0 && (
           <Alert
             type="info"
@@ -111,36 +113,42 @@ export function StockPage() {
             }
           />
         )}
-        <Tabs
-          type="editable-card"
-          activeKey={activeKey}
-          onChange={setTab}
-          onEdit={(_, action) => {
-            if (action === "add") setTab(addStation(t("stock.newStation", { n: stations.length + 1 })));
-          }}
-          items={[
-            {
-              key: TOTAL,
-              label: t("stock.total"),
-              closable: false,
-              children: <TotalTable data={data} stations={stations} />,
-            },
-            {
-              key: BLUEPRINTS,
-              label: t("stock.bp.tab"),
-              closable: false,
-              children: <StockBlueprints data={data} />,
-            },
-            ...stations.map((s, i) => ({
-              key: s.id,
-              closable: false,
-              label: <span style={s.enabled ? undefined : { opacity: 0.5 }}>{s.name.trim() || `#${i + 1}`}</span>,
-              children: (
-                <StationPane data={data} station={s} index={i} onRemoved={() => setTab(TOTAL)} options={options} />
-              ),
-            })),
-          ]}
-        />
+        {/* Editable once the profile is loaded (a failed load is shown in the profile bar). */}
+        {!profiles.ready && !profiles.loadError && <Spin />}
+        {profiles.ready && (
+          <Tabs
+            // Station ids repeat between profiles: a fresh pane (its inputs) for every profile.
+            key={profiles.activeId ?? "none"}
+            type="editable-card"
+            activeKey={activeKey}
+            onChange={setTab}
+            onEdit={(_, action) => {
+              if (action === "add") setTab(addStation(t("stock.newStation", { n: stations.length + 1 })));
+            }}
+            items={[
+              {
+                key: TOTAL,
+                label: t("stock.total"),
+                closable: false,
+                children: <TotalTable data={data} stations={stations} />,
+              },
+              {
+                key: BLUEPRINTS,
+                label: t("stock.bp.tab"),
+                closable: false,
+                children: <StockBlueprints data={data} />,
+              },
+              ...stations.map((s, i) => ({
+                key: s.id,
+                closable: false,
+                label: <span style={s.enabled ? undefined : { opacity: 0.5 }}>{s.name.trim() || `#${i + 1}`}</span>,
+                children: (
+                  <StationPane data={data} station={s} index={i} onRemoved={() => setTab(TOTAL)} options={options} />
+                ),
+              })),
+            ]}
+          />
+        )}
       </Space>
     </Card>
   );
