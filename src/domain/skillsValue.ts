@@ -181,7 +181,7 @@ export interface SkillsValueResult {
   profileFamilies: { family: string; level: string }[];
 }
 
-interface ItemEval {
+export interface ItemEval {
   profit: number;
   unitCost: number;
   tm: number;
@@ -200,16 +200,29 @@ const levelString = (tiers: string[], levels: SkillLevels) =>
 /** One line's throughput of an item, units/day (∞ when it takes no job time). */
 const capacity = (e: ItemEval) => (e.tm + e.tr > 0 ? DAY / (e.tm + e.tr) : Infinity);
 
-export function evaluateSkillsValue(
-  input: SkillsValueInput,
-  onProgress?: (done: number, total: number) => void,
-): SkillsValueResult {
-  const { data, books, priceOverrides, sales, levels, saleFee, sellBasis, manLines, revLines, meta, asOf } = input;
-  const families = skillFamilies(data);
-  const reach = familyReach(data);
+interface SoldItem {
+  id: number;
+  name: string;
+  /** Sell price after fees. */
+  sell: number;
+  demand: number;
+}
 
+/** The parts of the evaluation shared with the SP planner (skillPlan.ts). */
+export interface SkillsEvaluator {
+  sold: SoldItem[];
+  reach: Map<number, Set<string>>;
+  evalItem: (item: SoldItem, levels: SkillLevels) => ItemEval | null;
+  /** The best production plan over the given lines. */
+  summarize: (evals: Map<number, ItemEval | null>, manLines: number, revLines: number) => PlanSummary;
+}
+
+export function createSkillsEvaluator(
+  input: Pick<SkillsValueInput, "data" | "books" | "priceOverrides" | "sales" | "saleFee" | "sellBasis" | "asOf">,
+): SkillsEvaluator {
+  const { data, books, priceOverrides, sales, saleFee, sellBasis, asOf } = input;
   // Items the market buys: a sell order, deals in the last 7 days, a demand estimate.
-  const sold: { id: number; name: string; sell: number; demand: number }[] = [];
+  const sold: SoldItem[] = [];
   for (const [id, recipe] of data.recipeByItemId) {
     const sell = itemSellPrice(id, { books, priceOverrides, sales, sellBasis });
     if (!sell || !((sales?.real.get(id)?.units ?? 0) > 0)) continue;
@@ -217,7 +230,7 @@ export function evaluateSkillsValue(
     if (demand > 0) sold.push({ id, name: recipe.name, sell: sell.price * (1 - saleFee), demand });
   }
 
-  const evalItem = (id: number, sell: number, lv: SkillLevels): ItemEval | null => {
+  const evalItem = ({ id, sell }: SoldItem, lv: SkillLevels): ItemEval | null => {
     const recipe = data.recipeByItemId.get(id)!;
     const { summary } = computeCalculation({
       ...ratingCalcParams(data, books, priceOverrides, lv, id),
@@ -233,9 +246,6 @@ export function evaluateSkillsValue(
       runUnits: recipe.outputNumber,
     };
   };
-
-  const base = new Map<number, ItemEval | null>();
-  for (const s of sold) base.set(s.id, evalItem(s.id, s.sell, levels));
 
   const summarize = (evals: Map<number, ItemEval | null>, m: number, r: number): PlanSummary => {
     const items: PlanItem[] = [];
@@ -268,6 +278,32 @@ export function evaluateSkillsValue(
       usedR: plan.usedR,
     };
   };
+  return { sold, reach: familyReach(data), evalItem, summarize };
+}
+
+/** Families worth looking at: they touch a sold item, or they give job slots. */
+export function relevantFamilies(
+  families: Map<string, string[]>,
+  sold: { id: number }[],
+  reach: Map<number, Set<string>>,
+  meta: SkillMeta,
+): string[] {
+  return [...families.keys()].filter(
+    (f) => sold.some((s) => reach.get(s.id)?.has(f)) || families.get(f)!.some((t) => meta.jobsByName.has(t)),
+  );
+}
+
+export function evaluateSkillsValue(
+  input: SkillsValueInput,
+  onProgress?: (done: number, total: number) => void,
+): SkillsValueResult {
+  const { data, books, levels, manLines, revLines, meta } = input;
+  const families = skillFamilies(data);
+  const { sold, reach, evalItem, summarize } = createSkillsEvaluator(input);
+
+  const base = new Map<number, ItemEval | null>();
+  for (const s of sold) base.set(s.id, evalItem(s, levels));
+
   const baseline = summarize(base, manLines, revLines);
   const diff = (a: PlanSummary, b: PlanSummary): PlanSummary => ({
     perDay: a.perDay - b.perDay,
@@ -279,10 +315,7 @@ export function evaluateSkillsValue(
     usedR: a.usedR - b.usedR,
   });
 
-  // Families worth looking at: they touch a sold item, or they give job slots.
-  const relevant = [...families.keys()].filter(
-    (f) => sold.some((s) => reach.get(s.id)?.has(f)) || families.get(f)!.some((t) => meta.jobsByName.has(t)),
-  );
+  const relevant = relevantFamilies(families, sold, reach, meta);
   const kits = skillKits(data).filter((k) => relevant.includes(k.manufacture));
 
   const jobs: { kind: "single" | "kit"; fams: string[]; target: Target }[] = [];
@@ -311,7 +344,7 @@ export function evaluateSkillsValue(
     const touched = new Set(job.fams);
     const evals = new Map(base);
     for (const s of sold) {
-      if ([...(reach.get(s.id) ?? [])].some((f) => touched.has(f))) evals.set(s.id, evalItem(s.id, s.sell, next));
+      if ([...(reach.get(s.id) ?? [])].some((f) => touched.has(f))) evals.set(s.id, evalItem(s, next));
     }
     const tiers = job.fams.flatMap((f) => families.get(f) ?? []);
     const lines = lineBonus(meta.jobsByName, tiers, levels, next);
