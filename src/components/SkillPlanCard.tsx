@@ -1,7 +1,6 @@
 import { Alert, Button, Card, InputNumber, Space, Spin, Table, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import type { SkillMeta } from "../api/skillMeta";
-import type { GameData } from "../api/types";
 import { formatQuantity } from "../domain/format";
 import { formatISKShort } from "../domain/shortNumber";
 import type { SkillPlanStep } from "../domain/skillPlan";
@@ -9,7 +8,7 @@ import { useFreeSp } from "../store/freeSp";
 import { MAX_PRODUCTION_LINES } from "../store/productionLines";
 import { useSkillPlan } from "../store/useSkillPlan";
 import { useSkillProfile } from "../store/skillProfile";
-import { useSkillsValueInput } from "../store/useSkillsValueInput";
+import type { SkillsValueSource } from "../store/useSkillsValueInput";
 
 const { Text, Paragraph } = Typography;
 
@@ -28,15 +27,23 @@ function StepSkills({ step }: { step: SkillPlanStep }) {
   );
 }
 
-/** «What to train now»: the unspent SP → the training that adds the most profit per day. */
-export function SkillPlanCard({ data, meta }: { data: GameData; meta: SkillMeta | null }) {
+/**
+ * «What to train now»: the unspent SP → the training that adds the most profit per day.
+ * `embedded`: the page itself has the line fields and the profile / market warnings.
+ */
+export function SkillPlanCard({
+  source,
+  meta,
+  embedded = false,
+}: {
+  source: SkillsValueSource;
+  meta: SkillMeta | null;
+  embedded?: boolean;
+}) {
   const { t } = useTranslation();
   const { isSet, profiles } = useSkillProfile();
   const [sp, setSp] = useFreeSp(profiles.activeId);
-  const { input, loadError, loaded, hasBooks, lines, setLines, revLines, setRevLines } = useSkillsValueInput(
-    data,
-    meta,
-  );
+  const { input, loadError, loaded, hasBooks, lines, setLines, revLines, setRevLines } = source;
   const { plan, done, error, run, stop } = useSkillPlan();
   const running = done != null;
   const ranksMissing = meta != null && meta.rankByName.size === 0;
@@ -62,7 +69,7 @@ export function SkillPlanCard({ data, meta }: { data: GameData; meta: SkillMeta 
       <Paragraph type="secondary" style={{ marginBottom: 12 }}>
         {t("skillPlan.hint")}
       </Paragraph>
-      {!isSet && profiles.ready && (
+      {!embedded && !isSet && profiles.ready && (
         <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={t("skillPlan.profileWarning")} />
       )}
       <Space wrap size="middle">
@@ -79,19 +86,28 @@ export function SkillPlanCard({ data, meta }: { data: GameData; meta: SkillMeta 
             style={{ width: 160 }}
           />
         </Space>
-        <Space>
-          <Text>{t("skillsValue.manLines")}</Text>
-          <InputNumber min={1} max={MAX_PRODUCTION_LINES} value={lines} onChange={(v) => v != null && setLines(v)} />
-        </Space>
-        <Space>
-          <Text>{t("skillsValue.revLines")}</Text>
-          <InputNumber
-            min={1}
-            max={MAX_PRODUCTION_LINES}
-            value={revLines}
-            onChange={(v) => v != null && setRevLines(v)}
-          />
-        </Space>
+        {!embedded && (
+          <>
+            <Space>
+              <Text>{t("skillsValue.manLines")}</Text>
+              <InputNumber
+                min={1}
+                max={MAX_PRODUCTION_LINES}
+                value={lines}
+                onChange={(v) => v != null && setLines(v)}
+              />
+            </Space>
+            <Space>
+              <Text>{t("skillsValue.revLines")}</Text>
+              <InputNumber
+                min={1}
+                max={MAX_PRODUCTION_LINES}
+                value={revLines}
+                onChange={(v) => v != null && setRevLines(v)}
+              />
+            </Space>
+          </>
+        )}
         {running ? (
           <Space>
             <Button onClick={stop}>{t("skillPlan.stop")}</Button>
@@ -111,10 +127,10 @@ export function SkillPlanCard({ data, meta }: { data: GameData; meta: SkillMeta 
       </Space>
 
       <Space direction="vertical" size="middle" style={{ width: "100%", marginTop: 12 }}>
-        {(error || loadError) && (
+        {(error || (loadError && !embedded)) && (
           <Alert type="error" showIcon message={t("skillsValue.error", { message: error ?? loadError })} />
         )}
-        {loaded && !hasBooks && <Alert type="warning" showIcon message={t("skillsValue.noBooks")} />}
+        {!embedded && loaded && !hasBooks && <Alert type="warning" showIcon message={t("skillsValue.noBooks")} />}
         {ranksMissing && <Alert type="warning" showIcon message={t("skillPlan.noRanks")} />}
         {result && (
           <div style={{ opacity: stale || running ? 0.45 : 1 }}>
