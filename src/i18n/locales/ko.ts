@@ -100,7 +100,7 @@ const ko: Resource = {
   skillsPage: {
     effectMoney: "작업 비용 −{{pct}}% (캐피탈 함선 부품)",
     title: "내 산업 스킬",
-    hint: "레벨은 이 브라우저에 저장됩니다. 랭킹과 계산기가 사용합니다(계산기에서는 확인용으로 다른 레벨을 임시 설정 가능). Advanced는 기본 4레벨, Expert는 Advanced 5레벨에서 해제.",
+    hint: "랭킹과 계산기가 사용합니다(계산기에서는 확인용으로 다른 레벨을 임시 설정 가능). Advanced는 기본 4레벨, Expert는 Advanced 5레벨에서 해제.",
     search: "스킬 검색",
     allZero: "모두 0",
     familyMax: "모두 5",
@@ -517,7 +517,7 @@ const ko: Resource = {
     switch: "내 창고",
     switchHint: "계산기가 내 창고의 아이템을 무료로 사용합니다({{count}}개 항목). 이름을 누르면 창고가 열립니다.",
     title: "내 창고",
-    hint: "이미 보유한 아이템(창고별). 헤더의 “내 창고” 스위치를 켜면 계산기는 체크된 창고의 아이템을 무료로 사용하고 부족분만 구매/제작합니다. 이 브라우저에만 저장됩니다.",
+    hint: "이미 보유한 아이템(창고별). 헤더의 “내 창고” 스위치를 켜면 계산기는 체크된 창고의 아이템을 무료로 사용하고 부족분만 구매/제작합니다.",
     disabled: "“내 창고” 스위치가 꺼져 있습니다 — 계산기가 창고를 사용하지 않습니다.",
     enable: "켜기",
     item: "아이템",
@@ -528,7 +528,6 @@ const ko: Resource = {
     total: "합계",
     totalHint:
       "“합계”는 “계산기에 포함”이 체크된 창고의 합입니다(계산기가 사용하는 양). 회색 열은 체크되지 않은 창고입니다.",
-    defaultStation: "창고",
     newStation: "창고 {{n}}",
     stationName: "이름",
     stationEnabled: "계산기에 포함",
@@ -681,6 +680,7 @@ const ko: Resource = {
       best: "최고 — {{best}}: 수수료 후 {{trades}}회전에 {{result}}.",
     },
   },
+  profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };

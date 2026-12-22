@@ -4,13 +4,13 @@ import { useMarketBooks } from "./useMarketBooks";
 import { usePrices } from "./usePrices";
 import { useManualPrices } from "./manualPrices";
 import { deleteBatch, getBatch, listBatches, saveBatch, type BatchRow } from "../api/batches";
-import { createBatchSaver } from "./batchSaver";
+import { createWriteQueue } from "./writeQueue";
 import type { Batch } from "../domain/batches";
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** The app's batch write queue (survives leaving the batch card). */
-export const batchSaver = createBatchSaver(saveBatch);
+export const batchSaver = createWriteQueue(saveBatch);
 
 // Closing or reloading the tab with unsaved batch edits: the browser asks to confirm.
 if (typeof window !== "undefined") {

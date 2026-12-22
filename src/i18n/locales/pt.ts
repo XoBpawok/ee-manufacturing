@@ -104,7 +104,7 @@ const pt: Resource = {
   skillsPage: {
     effectMoney: "custo do trabalho −{{pct}}% (componentes de naves capitais)",
     title: "Minhas habilidades de indústria",
-    hint: "Os níveis ficam salvos neste navegador. O ranking e a calculadora os usam (na calculadora dá para definir outros temporariamente). Advanced libera com a base no 4, Expert com Advanced no 5.",
+    hint: "O ranking e a calculadora os usam (na calculadora dá para definir outros temporariamente). Advanced libera com a base no 4, Expert com Advanced no 5.",
     search: "Buscar habilidade",
     allZero: "Todas em 0",
     familyMax: "todas em 5",
@@ -526,7 +526,7 @@ const pt: Resource = {
     switchHint:
       "A calculadora usa os itens do meu estoque de graça ({{count}} itens). Clique no nome para abrir o estoque.",
     title: "Meu estoque",
-    hint: "Itens que você já tem, por estoque. Com o interruptor “Meu estoque” no cabeçalho ligado, a calculadora usa de graça os itens dos estoques marcados e compra/fabrica só o que falta. Salvo apenas neste navegador.",
+    hint: "Itens que você já tem, por estoque. Com o interruptor “Meu estoque” no cabeçalho ligado, a calculadora usa de graça os itens dos estoques marcados e compra/fabrica só o que falta.",
     disabled: "O interruptor “Meu estoque” está desligado — a calculadora ignora o estoque.",
     enable: "Ligar",
     item: "Item",
@@ -537,7 +537,6 @@ const pt: Resource = {
     total: "Total",
     totalHint:
       "“Total” é a soma dos estoques com “Contar na calculadora” marcado (o que a calculadora usa); colunas cinzas são estoques desmarcados.",
-    defaultStation: "Estoque",
     newStation: "Estoque {{n}}",
     stationName: "Nome",
     stationEnabled: "Contar na calculadora",
@@ -693,6 +692,7 @@ const pt: Resource = {
       best: "Melhor — {{best}}: {{result}} em {{trades}} ciclos após taxas.",
     },
   },
+  profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };

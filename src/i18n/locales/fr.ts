@@ -104,7 +104,7 @@ const fr: Resource = {
   skillsPage: {
     effectMoney: "coût du travail −{{pct}}% (composants de vaisseaux capitaux)",
     title: "Mes compétences d'industrie",
-    hint: "Les niveaux sont enregistrés dans ce navigateur. Le classement et le calculateur les utilisent (le calculateur peut en définir d'autres temporairement). Advanced se débloque au niveau 4 de base, Expert au niveau 5 d'Advanced.",
+    hint: "Le classement et le calculateur les utilisent (le calculateur peut en définir d'autres temporairement). Advanced se débloque au niveau 4 de base, Expert au niveau 5 d'Advanced.",
     search: "Chercher une compétence",
     allZero: "Toutes à 0",
     familyMax: "toutes à 5",
@@ -527,7 +527,7 @@ const fr: Resource = {
     switchHint:
       "Le calculateur prend gratuitement les objets de mon stock ({{count}} objets). Cliquez sur le nom pour ouvrir le stock.",
     title: "Mon stock",
-    hint: "Les objets que vous possédez déjà, par stock. Avec l’interrupteur « Mon stock » de l’en-tête activé, le calculateur prend gratuitement les objets des stocks cochés et n’achète/fabrique que le manque. Enregistré dans ce navigateur uniquement.",
+    hint: "Les objets que vous possédez déjà, par stock. Avec l’interrupteur « Mon stock » de l’en-tête activé, le calculateur prend gratuitement les objets des stocks cochés et n’achète/fabrique que le manque.",
     disabled: "L’interrupteur « Mon stock » est désactivé : le calculateur ignore le stock.",
     enable: "Activer",
     item: "Objet",
@@ -538,7 +538,6 @@ const fr: Resource = {
     total: "Total",
     totalHint:
       "« Total » est la somme des stocks cochés « Compter dans le calculateur » (ce que prend le calculateur) ; les colonnes grises sont les stocks non cochés.",
-    defaultStation: "Stock",
     newStation: "Stock {{n}}",
     stationName: "Nom",
     stationEnabled: "Compter dans le calculateur",
@@ -696,6 +695,7 @@ const fr: Resource = {
       best: "Meilleure — {{best}} : {{result}} sur {{trades}} allers-retours après frais.",
     },
   },
+  profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };

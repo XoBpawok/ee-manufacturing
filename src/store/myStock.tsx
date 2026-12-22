@@ -1,12 +1,13 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import i18n from "i18next";
-import { enabledTotal, newStationId, parseStations, serializeStations, type StockStation } from "../domain/myStock";
+import { profilesApi } from "../api/profiles";
+import { enabledTotal, newStationId, stationsFrom, stationsToJson, type StockStation } from "../domain/myStock";
+import { useProfileStore, type ProfilesControl } from "./useProfileStore";
 
-// "My stock" (#/stock): items the player owns, split into named stations, saved in this browser.
-// With the header switch on, the calculator takes the enabled stations free of charge (see
-// domain/myStock.ts). Off by default. The flat v1 stock is migrated into one station (and kept).
-const STATIONS_KEY = "ec-manufacturing:myStock:v2";
-const LEGACY_KEY = "ec-manufacturing:myStock:v1";
+// "My stock" (#/stock): items the player owns, split into named stations: the active stock profile from
+// the database. With the header switch on, the calculator takes the
+// enabled stations free of charge (see domain/myStock.ts). Off by default.
+const CACHE_KEY = "ec-manufacturing:activeStockProfile:v1";
 const ENABLED_KEY = "ec-manufacturing:myStockEnabled:v1";
 
 function read(key: string): string | null {
@@ -25,6 +26,13 @@ function write(key: string, value: string) {
   }
 }
 
+// The stock used to live in this browser only; the database replaced it (user, 2026-12-22).
+try {
+  for (const v of ["v1", "v2"]) localStorage.removeItem(`ec-manufacturing:myStock:${v}`);
+} catch {
+  // ignore
+}
+
 interface Value {
   enabled: boolean;
   setEnabled: (on: boolean) => void;
@@ -41,44 +49,34 @@ interface Value {
   setStationQty: (id: string, itemId: number, qty: number) => void;
   /** Replaces everything at a station (import from the game). */
   replaceStationItems: (id: string, items: Map<number, number>) => void;
+  profiles: ProfilesControl;
 }
 
-const noop = () => {};
-const Ctx = createContext<Value>({
-  enabled: false,
-  setEnabled: noop,
-  stock: new Map(),
-  stations: [],
-  addStation: () => "",
-  renameStation: noop,
-  setStationEnabled: noop,
-  removeStation: noop,
-  clearStation: noop,
-  setStationQty: noop,
-  replaceStationItems: noop,
-});
+const Ctx = createContext<Value | null>(null);
 
 export function MyStockProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabledState] = useState(() => read(ENABLED_KEY) === "1");
-  const [stations, setStations] = useState(() =>
-    parseStations(read(STATIONS_KEY), read(LEGACY_KEY), i18n.t("stock.defaultStation")),
-  );
+  const {
+    value: stations,
+    store,
+    control: profiles,
+  } = useProfileStore<StockStation[]>(() => ({
+    api: profilesApi("stock"),
+    codec: {
+      parse: (d) => stationsFrom((d as { stations?: unknown } | null)?.stations),
+      toJson: (v) => ({ stations: stationsToJson(v) }),
+    },
+    empty: () => [],
+    defaultName: () => i18n.t("profiles.defaultName"),
+    cacheKey: CACHE_KEY,
+  }));
 
   const setEnabled = useCallback((on: boolean) => {
     setEnabledState(on);
     write(ENABLED_KEY, on ? "1" : "0");
   }, []);
 
-  // Latest stations, so addStation can pick a fresh id synchronously.
-  const stationsRef = useRef(stations);
-  const update = useCallback((fn: (prev: StockStation[]) => StockStation[]) => {
-    setStations((prev) => {
-      const next = fn(prev);
-      stationsRef.current = next;
-      write(STATIONS_KEY, serializeStations(next));
-      return next;
-    });
-  }, []);
+  const update = store.update;
   const patch = useCallback(
     (id: string, fn: (s: StockStation) => StockStation) => update((prev) => prev.map((s) => (s.id === id ? fn(s) : s))),
     [update],
@@ -86,11 +84,11 @@ export function MyStockProvider({ children }: { children: ReactNode }) {
 
   const addStation = useCallback(
     (name: string) => {
-      const id = newStationId(stationsRef.current);
+      const id = newStationId(store.getState().value);
       update((prev) => [...prev, { id, name, enabled: true, items: new Map() }]);
       return id;
     },
-    [update],
+    [store, update],
   );
   const renameStation = useCallback((id: string, name: string) => patch(id, (s) => ({ ...s, name })), [patch]);
   const setStationEnabled = useCallback(
@@ -128,6 +126,7 @@ export function MyStockProvider({ children }: { children: ReactNode }) {
       clearStation,
       setStationQty,
       replaceStationItems,
+      profiles,
     }),
     [
       enabled,
@@ -141,11 +140,14 @@ export function MyStockProvider({ children }: { children: ReactNode }) {
       clearStation,
       setStationQty,
       replaceStationItems,
+      profiles,
     ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 export function useMyStock(): Value {
-  return useContext(Ctx);
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useMyStock outside MyStockProvider");
+  return v;
 }

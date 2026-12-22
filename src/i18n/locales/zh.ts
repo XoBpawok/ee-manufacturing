@@ -96,7 +96,7 @@ const zh: Resource = {
   skillsPage: {
     effectMoney: "任务费用 −{{pct}}%（旗舰组件）",
     title: "我的工业技能",
-    hint: "等级保存在此浏览器中。排行和计算器都会使用（计算器中可临时设置其他等级用于验证）。Advanced 需基础 4 级，Expert 需 Advanced 5 级。",
+    hint: "排行和计算器都会使用（计算器中可临时设置其他等级用于验证）。Advanced 需基础 4 级，Expert 需 Advanced 5 级。",
     search: "搜索技能",
     allZero: "全部为 0",
     familyMax: "全部 5 级",
@@ -503,7 +503,7 @@ const zh: Resource = {
     switch: "我的仓库",
     switchHint: "计算器免费使用我仓库中的物品（{{count}} 项）。点击名称打开仓库。",
     title: "我的仓库",
-    hint: "你已拥有的物品，按仓库分。开启页眉中的“我的仓库”开关后，计算器会免费使用勾选仓库中的物品，只购买/制造缺少的部分。仅保存在此浏览器中。",
+    hint: "你已拥有的物品，按仓库分。开启页眉中的“我的仓库”开关后，计算器会免费使用勾选仓库中的物品，只购买/制造缺少的部分。",
     disabled: "“我的仓库”开关已关闭——计算器不使用仓库。",
     enable: "开启",
     item: "物品",
@@ -513,7 +513,6 @@ const zh: Resource = {
     empty: "仓库为空",
     total: "合计",
     totalHint: "“合计”是勾选“计入计算器”的仓库之和（即计算器使用的数量）；灰色列为未勾选的仓库。",
-    defaultStation: "仓库",
     newStation: "仓库 {{n}}",
     stationName: "名称",
     stationEnabled: "计入计算器",
@@ -664,6 +663,7 @@ const zh: Resource = {
       best: "最佳 — {{best}}：扣除费用后 {{trades}} 轮 {{result}}。",
     },
   },
+  profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };

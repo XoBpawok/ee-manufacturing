@@ -14,6 +14,7 @@ import { useAutoOptimize } from "../store/autoOptimize";
 import { useManualPrices } from "../store/manualPrices";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeControl } from "./ThemeControl";
+import { ProfileField } from "./ProfileControl";
 
 const { Text } = Typography;
 
@@ -71,6 +72,8 @@ export function AdvancedControl({ label = false }: { label?: boolean }) {
         {page("/stock", <InboxOutlined />, t("nav.stock"))}
         {page("/skills-value", <RiseOutlined />, t("nav.skillsValue"))}
       </Space>
+      <ProfileField kind="skills" />
+      <ProfileField kind="stock" />
       <Divider style={{ margin: 0 }} />
       {field(t("lang.label"), <LanguageSwitcher />)}
       {field(t("theme.label"), <ThemeControl />)}

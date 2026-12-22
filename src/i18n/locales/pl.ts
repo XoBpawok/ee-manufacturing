@@ -104,7 +104,7 @@ const pl: Resource = {
   skillsPage: {
     effectMoney: "koszt zlecenia −{{pct}}% (komponenty okrętów kapitałowych)",
     title: "Moje umiejętności przemysłowe",
-    hint: "Poziomy są zapisywane w tej przeglądarce. Ranking i kalkulator z nich korzystają (w kalkulatorze możesz tymczasowo ustawić inne). Advanced od poziomu 4 bazowej, Expert od Advanced 5.",
+    hint: "Ranking i kalkulator z nich korzystają (w kalkulatorze możesz tymczasowo ustawić inne). Advanced od poziomu 4 bazowej, Expert od Advanced 5.",
     search: "Szukaj umiejętności",
     allZero: "Wszystkie na 0",
     familyMax: "wszystkie na 5",
@@ -525,7 +525,7 @@ const pl: Resource = {
     switchHint:
       "Kalkulator bierze przedmioty z mojego magazynu za darmo ({{count}} pozycji). Kliknij nazwę, aby otworzyć magazyn.",
     title: "Mój magazyn",
-    hint: "Przedmioty, które już masz, według magazynów. Gdy przełącznik „Mój magazyn” w nagłówku jest włączony, kalkulator bierze za darmo przedmioty z zaznaczonych magazynów i kupuje/produkuje tylko brakujące. Zapisane tylko w tej przeglądarce.",
+    hint: "Przedmioty, które już masz, według magazynów. Gdy przełącznik „Mój magazyn” w nagłówku jest włączony, kalkulator bierze za darmo przedmioty z zaznaczonych magazynów i kupuje/produkuje tylko brakujące.",
     disabled: "Przełącznik „Mój magazyn” jest wyłączony — kalkulator pomija magazyn.",
     enable: "Włącz",
     item: "Przedmiot",
@@ -536,7 +536,6 @@ const pl: Resource = {
     total: "Razem",
     totalHint:
       "„Razem” to suma magazynów z zaznaczonym „Uwzględniaj w kalkulatorze” (to bierze kalkulator); szare kolumny to magazyny niezaznaczone.",
-    defaultStation: "Magazyn",
     newStation: "Magazyn {{n}}",
     stationName: "Nazwa",
     stationEnabled: "Uwzględniaj w kalkulatorze",
@@ -692,6 +691,7 @@ const pl: Resource = {
       best: "Najlepsza — {{best}}: {{result}} w {{trades}} cyklach po opłatach.",
     },
   },
+  profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };

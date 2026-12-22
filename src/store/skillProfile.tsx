@@ -1,20 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { SkillLevels } from "../domain/skills";
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import i18n from "i18next";
+import { profilesApi } from "../api/profiles";
+import { levelsFrom, type SkillLevels } from "../domain/skills";
+import { useProfileStore, type ProfilesControl } from "./useProfileStore";
 
-// The player's own industry skill levels (skills page). Used by the rating and, unless the
-// calculator sets custom levels for one check, by the calculator. Missing skill = level 5.
-// Same key the calculator used before, so levels set there carry over.
-const KEY = "ec-manufacturing:skillLevels:v1";
+// The player's industry skill levels (skills page): the active skill profile from the database.
+// Used by the rating and, unless the calculator sets custom levels for one check,
+// by the calculator. Missing skill = level 5.
+const CACHE_KEY = "ec-manufacturing:activeSkillProfile:v1";
 
-function load(): SkillLevels {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return new Map();
-    const obj = JSON.parse(raw) as Record<string, number>;
-    return new Map(Object.entries(obj).filter(([, v]) => Number.isFinite(v)));
-  } catch {
-    return new Map();
-  }
+// Levels used to live in this browser only; the database replaced them (user, 2026-12-22).
+try {
+  localStorage.removeItem("ec-manufacturing:skillLevels:v1");
+} catch {
+  // ignore
 }
 
 interface SkillProfile {
@@ -25,6 +24,7 @@ interface SkillProfile {
   isSet: boolean;
   setLevel: (name: string, level: number) => void;
   setLevels: (levels: SkillLevels) => void;
+  profiles: ProfilesControl;
 }
 
 const Ctx = createContext<SkillProfile | null>(null);
@@ -34,25 +34,31 @@ export function skillLevelsKey(levels: SkillLevels): string {
 }
 
 export function SkillProfileProvider({ children }: { children: ReactNode }) {
-  const [levels, setLevelsState] = useState<SkillLevels>(load);
+  const {
+    value: levels,
+    store,
+    control: profiles,
+  } = useProfileStore<SkillLevels>(() => ({
+    api: profilesApi("skills"),
+    codec: {
+      parse: (d) => levelsFrom((d as { levels?: unknown } | null)?.levels),
+      toJson: (v) => ({ levels: Object.fromEntries(v) }),
+    },
+    empty: () => new Map(),
+    defaultName: () => i18n.t("profiles.defaultName"),
+    cacheKey: CACHE_KEY,
+  }));
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(levels)));
-    } catch {
-      // ignore
-    }
-  }, [levels]);
-
-  const setLevel = useCallback((name: string, level: number) => {
-    setLevelsState((prev) => new Map(prev).set(name, level));
-  }, []);
-  const setLevels = useCallback((next: SkillLevels) => setLevelsState(new Map(next)), []);
+  const setLevel = useCallback(
+    (name: string, level: number) => store.update((prev) => new Map(prev).set(name, level)),
+    [store],
+  );
+  const setLevels = useCallback((next: SkillLevels) => store.update(() => new Map(next)), [store]);
   const levelsKey = useMemo(() => skillLevelsKey(levels), [levels]);
 
   const value = useMemo(
-    () => ({ levels, levelsKey, isSet: levels.size > 0, setLevel, setLevels }),
-    [levels, levelsKey, setLevel, setLevels],
+    () => ({ levels, levelsKey, isSet: levels.size > 0, setLevel, setLevels, profiles }),
+    [levels, levelsKey, setLevel, setLevels, profiles],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

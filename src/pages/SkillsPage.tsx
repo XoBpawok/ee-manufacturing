@@ -16,14 +16,15 @@ import {
   sortSkillsByTier,
 } from "../domain/skills";
 import { useSkillProfile } from "../store/skillProfile";
+import { ProfileBar } from "../components/ProfileControl";
 import { BonusOption, skillLevelBonus } from "../components/BonusOption";
 
 const { Text, Paragraph } = Typography;
 
-/** The player's industry skills (saved in this browser): the rating and the calculator use them. */
+/** The player's industry skills (the active profile from the database): the rating and the calculator use them. */
 export function SkillsPage() {
   const { t } = useTranslation();
-  const { levels, setLevel, setLevels } = useSkillProfile();
+  const { levels, setLevel, setLevels, profiles } = useSkillProfile();
   const [data, setData] = useState<GameData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -86,6 +87,7 @@ export function SkillsPage() {
   return (
     <Space direction="vertical" size="middle" style={{ width: "100%" }}>
       <Card size="small" title={t("skillsPage.title")}>
+        <ProfileBar kind="skills" />
         <Paragraph type="secondary" style={{ marginBottom: 12 }}>
           {t("skillsPage.hint")}
         </Paragraph>
@@ -98,14 +100,19 @@ export function SkillsPage() {
             onChange={(e) => setQuery(e.target.value)}
             style={{ width: 240 }}
           />
-          <Button type="primary" onClick={() => setAll(MAX_SKILL_LEVEL)}>
+          <Button type="primary" disabled={!profiles.ready} onClick={() => setAll(MAX_SKILL_LEVEL)}>
             {t("skills.allMax")}
           </Button>
-          <Button onClick={() => setAll(0)}>{t("skillsPage.allZero")}</Button>
+          <Button disabled={!profiles.ready} onClick={() => setAll(0)}>
+            {t("skillsPage.allZero")}
+          </Button>
         </Space>
       </Card>
 
+      {/* Editable once the profile is loaded (a failed load is shown in the profile bar). */}
+      {!profiles.ready && !profiles.loadError && <Spin />}
       {([false, true] as const).map((reverse) => {
+        if (!profiles.ready) return null;
         const section = shown.filter(([, names]) => isReverse(names) === reverse);
         if (section.length === 0) return null;
         return (

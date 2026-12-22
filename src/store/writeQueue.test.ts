@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createBatchSaver } from "./batchSaver";
+import { createWriteQueue } from "./writeQueue";
 import { parseBatch, type Batch } from "../domain/batches";
 
 const batch = (note: string): Batch => ({ ...parseBatch({}), note });
@@ -12,10 +12,10 @@ function deferredSave() {
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-describe("batchSaver", () => {
+describe("writeQueue", () => {
   it("writes one after another and coalesces edits queued meanwhile into the latest", async () => {
     const { calls, save } = deferredSave();
-    const s = createBatchSaver(save);
+    const s = createWriteQueue(save);
     void s.save("a", batch("1"));
     await tick();
     void s.save("a", batch("2"));
@@ -33,7 +33,7 @@ describe("batchSaver", () => {
 
   it("idle() waits for pending writes (a reload after Back sees the saved data)", async () => {
     const { calls, save } = deferredSave();
-    const s = createBatchSaver(save);
+    const s = createWriteQueue(save);
     void s.save("a", batch("x"));
     let idle = false;
     void s.idle().then(() => (idle = true));
@@ -47,7 +47,7 @@ describe("batchSaver", () => {
 
   it("a failed write keeps the unsaved copy and its error until a retry succeeds", async () => {
     const { calls, save } = deferredSave();
-    const s = createBatchSaver(save);
+    const s = createWriteQueue(save);
     const p = s.save("a", batch("lost?"));
     await tick();
     calls[0].reject(new Error("boom"));
@@ -66,7 +66,7 @@ describe("batchSaver", () => {
 
   it("notifies subscribers of state changes", async () => {
     const { calls, save } = deferredSave();
-    const s = createBatchSaver(save);
+    const s = createWriteQueue(save);
     let n = 0;
     const off = s.subscribe(() => n++);
     const p = s.save("a", batch("1"));

@@ -3,16 +3,6 @@
 // the stock quantity of its item for that calculation only. The stock is split into named
 // stations (one per in-game station); the calculator takes the sum of the enabled ones.
 
-/** Reads the stored stock; anything malformed (or not a positive quantity) is dropped. */
-export function parseStock(raw: string | null): Map<number, number> {
-  if (!raw) return new Map();
-  try {
-    return itemsFrom(JSON.parse(raw));
-  } catch {
-    return new Map();
-  }
-}
-
 /** `{itemId: qty}` → Map of the positive quantities; anything else → empty. */
 function itemsFrom(obj: unknown): Map<number, number> {
   const out = new Map<number, number>();
@@ -22,10 +12,6 @@ function itemsFrom(obj: unknown): Map<number, number> {
     if (Number.isFinite(id) && id > 0 && typeof v === "number" && Number.isFinite(v) && v > 0) out.set(id, v);
   }
   return out;
-}
-
-export function serializeStock(stock: Map<number, number>): string {
-  return JSON.stringify(Object.fromEntries(stock));
 }
 
 /** What the calculator owns: the stock (null = switched off) with the tree's marks on top. */
@@ -44,38 +30,24 @@ export interface StockStation {
   items: Map<number, number>;
 }
 
-/**
- * Reads the stations (v2). No valid v2 → the flat v1 stock becomes one enabled station named
- * `defaultName` (nothing in v1 → no stations). Malformed stations and items are dropped.
- */
-export function parseStations(rawV2: string | null, rawV1: string | null, defaultName: string): StockStation[] {
-  if (rawV2) {
-    let arr: unknown;
-    try {
-      arr = JSON.parse(rawV2);
-    } catch {
-      arr = null;
-    }
-    if (Array.isArray(arr)) {
-      const out: StockStation[] = [];
-      for (const s of arr) {
-        if (!s || typeof s !== "object" || typeof s.id !== "string" || !s.id) continue;
-        out.push({
-          id: s.id,
-          name: typeof s.name === "string" ? s.name : s.id,
-          enabled: s.enabled !== false,
-          items: itemsFrom(s.items),
-        });
-      }
-      return out;
-    }
+/** Plain JSON stations → StockStation[]; malformed stations and items are dropped. */
+export function stationsFrom(raw: unknown): StockStation[] {
+  if (!Array.isArray(raw)) return [];
+  const out: StockStation[] = [];
+  for (const s of raw) {
+    if (!s || typeof s !== "object" || typeof s.id !== "string" || !s.id) continue;
+    out.push({
+      id: s.id,
+      name: typeof s.name === "string" ? s.name : s.id,
+      enabled: s.enabled !== false,
+      items: itemsFrom(s.items),
+    });
   }
-  const items = parseStock(rawV1);
-  return items.size > 0 ? [{ id: "g1", name: defaultName, enabled: true, items }] : [];
+  return out;
 }
 
-export function serializeStations(stations: StockStation[]): string {
-  return JSON.stringify(stations.map((s) => ({ ...s, items: Object.fromEntries(s.items) })));
+export function stationsToJson(stations: StockStation[]): unknown[] {
+  return stations.map((s) => ({ ...s, items: Object.fromEntries(s.items) }));
 }
 
 /** What the calculator owns from the stock: the sum over the enabled stations. */

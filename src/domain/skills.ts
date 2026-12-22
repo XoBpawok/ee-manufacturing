@@ -4,6 +4,12 @@ export const MAX_SKILL_LEVEL = 5;
 
 export type SkillLevels = Map<string, number>; // skill name → level 0..5
 
+/** `{skill name: level}` → levels; anything malformed is dropped. */
+export function levelsFrom(obj: unknown): SkillLevels {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return new Map();
+  return new Map(Object.entries(obj).filter(([, v]) => Number.isInteger(v) && v >= 0 && v <= MAX_SKILL_LEVEL));
+}
+
 /**
  * Total material-amend reduction (points) for a set of skills at the given levels.
  * The points of each skill are summed. Level 0 → no contribution.
