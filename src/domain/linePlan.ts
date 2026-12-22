@@ -67,7 +67,7 @@ export function planLines(items: PlanItem[], manLines: number, revLines: number)
     // λ high enough that no reverse-using item is worth taking.
     let hi = Math.max(...useful.filter((i) => i.tr > 0).map((i) => i.profit / i.tr)) * 1.000001;
     let lo = 0;
-    for (let k = 0; k < 100; k++) {
+    for (let k = 0; k < 100 && hi - lo > hi * 1e-12; k++) {
       const mid = (lo + hi) / 2;
       if (reverseUse(useful, knapsack(useful, capM, mid)) > capR) lo = mid;
       else hi = mid;

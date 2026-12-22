@@ -24,34 +24,19 @@ import { ReloadOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import type { GameData } from "../api/types";
 import { loadGameData } from "../api/client";
-import { loadBooksSnapshot, type BooksSnapshot } from "../api/orderbook";
-import { loadSales } from "../api/sales";
 import { loadSkillMeta, type SkillMeta } from "../api/skillMeta";
-import { fetchPlexTicks } from "../api/plexTicks";
-import type { Books } from "../domain/orderbook";
-import type { SalesData } from "../domain/sales";
-import type { SkillOption, SkillsValueInput, SkillsValueResult } from "../domain/skillsValue";
+import type { SkillOption, SkillsValueResult } from "../domain/skillsValue";
 import { formatISK, formatQuantity } from "../domain/format";
 import { formatISKShort } from "../domain/shortNumber";
-import { useFacilityData } from "../store/facilityProfile";
-import { usePickedBooks } from "../store/liveBooks";
-import { useCorpBooks } from "../store/corpStock";
-import { useManualPrices } from "../store/manualPrices";
-import { usePrices } from "../store/usePrices";
-import { useSaleFees } from "../store/saleFees";
 import { useSkillProfile } from "../store/skillProfile";
-import { useProductionLines, MAX_PRODUCTION_LINES } from "../store/productionLines";
-import { useReverseLines } from "../store/reverseLines";
-import { loadSellBasis } from "../store/useCalculator";
+import { MAX_PRODUCTION_LINES } from "../store/productionLines";
 import { useSkillsValue } from "../store/useSkillsValue";
+import { useSkillsValueInput } from "../store/useSkillsValueInput";
 import { ProfileField } from "../components/ProfileControl";
 import { ValueBars } from "../components/ValueBars";
 import { skillsValueView } from "./skillsValueState";
 
 const { Title, Paragraph, Text } = Typography;
-const NO_BOOKS: Books = new Map();
-const NO_OVERRIDES = new Map<number, number>();
-const DAY_MS = 86_400_000;
 
 const isk = (v: number) => `${formatISKShort(v)} ISK`;
 const sign = (v: number) => (v > 0 ? `+${formatISKShort(v)}` : formatISKShort(v));
@@ -64,75 +49,48 @@ export function SkillsValuePage() {
   const { t, i18n } = useTranslation();
   const { token } = theme.useToken();
   const [rawData, setRawData] = useState<GameData | null>(null);
-  const data = useFacilityData(rawData);
-  const [ciSnapshot, setSnapshot] = useState<BooksSnapshot | null>(null);
-  const { snapshot: picked } = usePickedBooks(ciSnapshot);
-  const corpBooks = useCorpBooks(picked?.books ?? NO_BOOKS, data);
-  const [sales, setSales] = useState<SalesData | null>(null);
   const [meta, setMeta] = useState<SkillMeta | null>(null);
-  const [plexPrice, setPlexPrice] = useState<number | null | undefined>(undefined);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [dataError, setDataError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const { manual } = useManualPrices();
-  const { priceOverrides: stored } = usePrices();
-  const priceOverrides = manual ? stored : NO_OVERRIDES;
-  const overridesKey = JSON.stringify([...priceOverrides].sort((a, b) => a[0] - b[0]));
-  const { feeFraction } = useSaleFees();
-  const { levels, levelsKey, isSet } = useSkillProfile();
-  const [lines, setLines] = useProductionLines();
-  const [revLines, setRevLines] = useReverseLines();
-  const [sellBasis] = useState(loadSellBasis);
+  const { isSet } = useSkillProfile();
+  const {
+    input,
+    sales,
+    loadError: marketError,
+    loaded,
+    hasBooks,
+    lines,
+    setLines,
+    revLines,
+    setRevLines,
+    feeFraction,
+    sellBasis,
+  } = useSkillsValueInput(rawData, meta, reloadKey);
+  const loadError = dataError ?? marketError;
   const [tab, setTab] = useState<"single" | "kit">("single");
   const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     let active = true;
-    setLoadError(null);
-    Promise.all([loadGameData(reloadKey > 0), loadBooksSnapshot(), loadSales()])
-      .then(([d, snap, sold]) => {
+    setDataError(null);
+    loadGameData(reloadKey > 0)
+      .then((d) => {
         if (!active) return;
         setRawData(d);
-        setSnapshot(snap);
-        setSales(sold);
         loadSkillMeta(d.skillByName).then((m) => active && setMeta(m));
       })
-      .catch((e: unknown) => active && setLoadError(e instanceof Error ? e.message : String(e)));
-    fetchPlexTicks(Date.now() - 3 * DAY_MS)
-      .then((ticks) => active && setPlexPrice([...ticks].reverse().find((k) => k.ask != null)?.ask ?? null))
-      .catch(() => active && setPlexPrice(null));
+      .catch((e: unknown) => active && setDataError(e instanceof Error ? e.message : String(e)));
     return () => {
       active = false;
     };
   }, [reloadKey]);
 
-  const input = useMemo<SkillsValueInput | null>(
-    () =>
-      data && picked && meta && plexPrice !== undefined
-        ? {
-            data,
-            books: corpBooks,
-            priceOverrides,
-            sales,
-            levels,
-            saleFee: feeFraction,
-            sellBasis,
-            manLines: lines,
-            revLines,
-            meta,
-            asOf: Date.parse(picked.fetchedAt) || Date.now(),
-            plexPrice,
-          }
-        : null,
-    // priceOverrides / levels are tracked by content
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, picked, corpBooks, overridesKey, sales, levelsKey, feeFraction, sellBasis, lines, revLines, meta, plexPrice],
-  );
   const { result, progress, error, run } = useSkillsValue(input);
   const view = skillsValueView({
     loadError,
     workerError: error,
-    loaded: rawData != null,
-    hasBooks: picked != null,
+    loaded,
+    hasBooks,
     hasResult: result != null,
   });
 

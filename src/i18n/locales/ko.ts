@@ -682,6 +682,7 @@ const ko: Resource = {
   },
   profiles: en.profiles, // not translated (user, 2026-12-14)
   batches: en.batches, // not translated (user, 2026-12-14)
+  skillPlan: en.skillPlan, // not translated (user, 2026-12-14)
   skillsValue: en.skillsValue, // not translated (user, 2026-12-14)
 };
 

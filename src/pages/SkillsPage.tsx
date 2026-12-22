@@ -3,7 +3,10 @@ import { Alert, Button, Card, Col, Input, Row, Segmented, Space, Spin, Tooltip, 
 import { ReloadOutlined, SearchOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { loadGameData } from "../api/client";
+import { loadSkillMeta, type SkillMeta } from "../api/skillMeta";
 import type { GameData } from "../api/types";
+import { formatQuantity } from "../domain/format";
+import { skillPointsAt } from "../domain/skillPoints";
 import {
   baseSkillName,
   combineEfficiency,
@@ -17,6 +20,7 @@ import {
 } from "../domain/skills";
 import { useSkillProfile } from "../store/skillProfile";
 import { ProfileBar } from "../components/ProfileControl";
+import { SkillPlanCard } from "../components/SkillPlanCard";
 import { BonusOption, skillLevelBonus } from "../components/BonusOption";
 
 const { Text, Paragraph } = Typography;
@@ -26,6 +30,7 @@ export function SkillsPage() {
   const { t } = useTranslation();
   const { levels, setLevel, setLevels, profiles } = useSkillProfile();
   const [data, setData] = useState<GameData | null>(null);
+  const [meta, setMeta] = useState<SkillMeta | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [query, setQuery] = useState("");
@@ -34,7 +39,11 @@ export function SkillsPage() {
     let active = true;
     setError(null);
     loadGameData(reloadKey > 0)
-      .then((d) => active && setData(d))
+      .then((d) => {
+        if (!active) return;
+        setData(d);
+        loadSkillMeta(d.skillByName).then((m) => active && setMeta(m));
+      })
       .catch((e: unknown) => active && setError(e instanceof Error ? e.message : String(e)));
     return () => {
       active = false;
@@ -84,6 +93,32 @@ export function SkillsPage() {
 
   const setAll = (level: number) => setLevels(new Map([...data.skillByName.keys()].map((n) => [n, level])));
 
+  // SP put into the skills at the levels shown (a locked tier counts as 0); null = rank unknown.
+  const spOf = (name: string, level = effectiveSkillLevel(name, levels)): number | null => {
+    const rank = meta?.rankByName.get(name);
+    return level === 0 ? 0 : rank == null ? null : skillPointsAt(rank, level);
+  };
+  const spTotal = (names: Iterable<string>) => {
+    let known = 0;
+    let missing = 0;
+    for (const n of names) {
+      const sp = spOf(n);
+      if (sp == null) missing++;
+      else known += sp;
+    }
+    return `${missing > 0 ? "≥ " : ""}${formatQuantity(known)} SP`;
+  };
+  const spLine = (name: string) => {
+    const level = effectiveSkillLevel(name, levels);
+    const now = spOf(name);
+    if (now == null) return t("skillPlan.unknownSp");
+    const next = level < MAX_SKILL_LEVEL ? spOf(name, level + 1) : null;
+    const line = `${formatQuantity(now)} SP`;
+    return next == null
+      ? line
+      : `${line} · ${t("skillPlan.nextLevel", { level: level + 1, sp: formatQuantity(next - now) })}`;
+  };
+
   return (
     <Space direction="vertical" size="middle" style={{ width: "100%" }}>
       <Card size="small" title={t("skillsPage.title")}>
@@ -106,8 +141,15 @@ export function SkillsPage() {
           <Button disabled={!profiles.ready} onClick={() => setAll(0)}>
             {t("skillsPage.allZero")}
           </Button>
+          {meta && profiles.ready && (
+            <Text>
+              {t("skillPlan.invested")}: <Text strong>{spTotal(data.skillByName.keys())}</Text>
+            </Text>
+          )}
         </Space>
       </Card>
+
+      <SkillPlanCard data={data} meta={meta} />
 
       {/* Editable once the profile is loaded (a failed load is shown in the profile bar). */}
       {!profiles.ready && !profiles.loadError && <Spin />}
@@ -155,6 +197,11 @@ export function SkillsPage() {
                           const row = (
                             <div key={name} style={{ opacity: unlocked ? 1 : 0.5 }}>
                               <Text style={{ fontSize: 13 }}>{name}</Text>
+                              {meta && (
+                                <Text type="secondary" style={{ fontSize: 12, display: "block" }}>
+                                  {spLine(name)}
+                                </Text>
+                              )}
                               <Segmented
                                 block
                                 size="small"
@@ -190,6 +237,7 @@ export function SkillsPage() {
                             : isMoney
                               ? t("skillsPage.effectMoney", { pct: moneyPct })
                               : t("skillsPage.effect", { eff: reduction, time: timePct })}
+                          {meta && ` · ${spTotal(names)}`}
                         </Text>
                       </Space>
                     </Card>

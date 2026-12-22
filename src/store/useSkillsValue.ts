@@ -34,7 +34,7 @@ export function useSkillsValue(input: SkillsValueInput | null): SkillsValueState
         setResult(m.result);
         setProgress(null);
         w.terminate();
-      } else {
+      } else if (m.type === "error") {
         setError(m.message);
         setProgress(null);
         w.terminate();
