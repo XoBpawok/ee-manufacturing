@@ -110,3 +110,5 @@ export function useSkillsValueInput(rawData: GameData | null, meta: SkillMeta | 
     sellBasis,
   };
 }
+
+export type SkillsValueSource = ReturnType<typeof useSkillsValueInput>;

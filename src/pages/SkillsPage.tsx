@@ -19,6 +19,7 @@ import {
   sortSkillsByTier,
 } from "../domain/skills";
 import { useSkillProfile } from "../store/skillProfile";
+import { useSkillsValueInput } from "../store/useSkillsValueInput";
 import { ProfileBar } from "../components/ProfileControl";
 import { SkillPlanCard } from "../components/SkillPlanCard";
 import { BonusOption, skillLevelBonus } from "../components/BonusOption";
@@ -34,6 +35,7 @@ export function SkillsPage() {
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [query, setQuery] = useState("");
+  const planSource = useSkillsValueInput(data, meta, reloadKey);
 
   useEffect(() => {
     let active = true;
@@ -149,7 +151,7 @@ export function SkillsPage() {
         </Space>
       </Card>
 
-      <SkillPlanCard data={data} meta={meta} />
+      <SkillPlanCard source={planSource} meta={meta} />
 
       {/* Editable once the profile is loaded (a failed load is shown in the profile bar). */}
       {!profiles.ready && !profiles.loadError && <Spin />}

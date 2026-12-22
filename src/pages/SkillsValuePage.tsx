@@ -33,6 +33,7 @@ import { MAX_PRODUCTION_LINES } from "../store/productionLines";
 import { useSkillsValue } from "../store/useSkillsValue";
 import { useSkillsValueInput } from "../store/useSkillsValueInput";
 import { ProfileField } from "../components/ProfileControl";
+import { SkillPlanCard } from "../components/SkillPlanCard";
 import { ValueBars } from "../components/ValueBars";
 import { skillsValueView } from "./skillsValueState";
 
@@ -53,6 +54,7 @@ export function SkillsValuePage() {
   const [dataError, setDataError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const { isSet } = useSkillProfile();
+  const source = useSkillsValueInput(rawData, meta, reloadKey);
   const {
     input,
     sales,
@@ -65,7 +67,7 @@ export function SkillsValuePage() {
     setRevLines,
     feeFraction,
     sellBasis,
-  } = useSkillsValueInput(rawData, meta, reloadKey);
+  } = source;
   const loadError = dataError ?? marketError;
   const [tab, setTab] = useState<"single" | "kit">("single");
   const [showAll, setShowAll] = useState(false);
@@ -162,6 +164,8 @@ export function SkillsValuePage() {
           </Space>
         )}
       </Space>
+
+      <SkillPlanCard source={source} meta={meta} embedded />
 
       {sales && result && (
         <Text type="secondary">
